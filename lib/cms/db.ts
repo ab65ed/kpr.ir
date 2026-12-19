@@ -1,0 +1,124 @@
+import { DatabaseSync } from "node:sqlite";
+import crypto from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+export const DATA_DIR = path.join(process.cwd(), "data");
+export const DB_PATH = path.join(DATA_DIR, "kprc-cms.sqlite");
+export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
+
+let cachedDb: DatabaseSync | null = null;
+
+function initSchema(db: DatabaseSync) {
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 5000;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id TEXT PRIMARY KEY,
+      username TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      display_name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'admin',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS content_items (
+      id TEXT PRIMARY KEY,
+      collection TEXT NOT NULL,
+      slug TEXT,
+      title TEXT NOT NULL,
+      subtitle TEXT,
+      summary TEXT,
+      body_json TEXT NOT NULL DEFAULT '{}',
+      image TEXT,
+      status TEXT NOT NULL DEFAULT 'ACTIVE',
+      priority INTEGER NOT NULL DEFAULT 0,
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      views_count INTEGER NOT NULL DEFAULT 0,
+      lang TEXT NOT NULL DEFAULT 'fa',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_content_col_status_prio
+      ON content_items(collection, status, priority, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      label TEXT NOT NULL,
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS form_submissions (
+      id TEXT PRIMARY KEY,
+      form_type TEXT NOT NULL,
+      full_name TEXT,
+      email TEXT,
+      phone TEXT,
+      payload_json TEXT NOT NULL,
+      attachment_path TEXT,
+      status TEXT NOT NULL DEFAULT 'NEW',
+      tracking_code TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_submissions_type_date
+      ON form_submissions(form_type, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS uploads (
+      id TEXT PRIMARY KEY,
+      filename TEXT NOT NULL UNIQUE,
+      original_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+  `);
+}
+
+function ensureBootstrapAdmin(db: DatabaseSync) {
+  const row = db.prepare("SELECT COUNT(*) AS cnt FROM admin_users").get() as { cnt: number };
+  if (row.cnt > 0) return;
+
+  const username = (process.env.KPRC_ADMIN_USER || "admin").trim();
+  const envPass = process.env.KPRC_ADMIN_PASSWORD?.trim();
+  const password = envPass || crypto.randomBytes(12).toString("base64url");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  const ts = new Date().toISOString();
+
+  db.prepare(
+    `INSERT INTO admin_users (id, username, password_hash, display_name, role, created_at)
+     VALUES (?, ?, ?, ?, 'admin', ?)`,
+  ).run("admin-primary", username, `${salt}:${derived}`, "مدیر سامانه پتروپالایش کنگان", ts);
+
+  if (!envPass) {
+    writeFileSync(
+      path.join(DATA_DIR, ".admin-bootstrap.txt"),
+      `KPRC Admin Bootstrap Credentials\nUsername: ${username}\nPassword: ${password}\nGeneratedAt: ${ts}\nDelete this file after changing password in /admin.\n`,
+      "utf8",
+    );
+  }
+}
+
+export function getDb(): DatabaseSync {
+  if (cachedDb) return cachedDb;
+  mkdirSync(DATA_DIR, { recursive: true });
+  mkdirSync(UPLOADS_DIR, { recursive: true });
+  const db = new DatabaseSync(DB_PATH);
+  initSchema(db);
+  ensureBootstrapAdmin(db);
+  cachedDb = db;
+  return db;
+}

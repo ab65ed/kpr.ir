@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/_nuxt/entry.CSg4Gd_w.css" crossorigin>
+<link rel="modulepreload" as="script" crossorigin href="/_nuxt/P8cYlUXs.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DWW2kBJ3.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CCkY8tGz.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/Dvio-cVX.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/B9K5rw8f.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CCKz5vRQ.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DJzTOe-Z.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/C9CC8MLv.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DOcG5jdZ.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DPhUmqsR.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/oUW49lDR.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/C2vvyHau.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/v9gueRqB.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/Xq6LAxRN.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/lkoqc3Hb.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/BzQNfy60.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CsEZjjLy.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DnG5nUdX.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/GKfGDq5x.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CQVay-Lg.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CZ1myfMf.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/Czv_RJau.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/Bm2m_ah1.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/5wj7btsV.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CI2rDTCC.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/D4CnQrs1.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/B-vKbZoK.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/Btk0-6W0.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DfS2OYx8.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/ZqamT3kD.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DlYArRR9.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/CUR7oKmq.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/DdfPFlhL.js">
+<link rel="prefetch" as="style" crossorigin href="/_nuxt/error-404.aNCZ2L4y.css">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/bTjsVQby.js">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/BtjnODqF.js">
+<link rel="prefetch" as="style" crossorigin href="/_nuxt/error-500.JESWioAZ.css">
+<link rel="prefetch" as="script" crossorigin href="/_nuxt/NHhst7Xb.js">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/_nuxt/P8cYlUXs.js" crossorigin></script></head><body><div id="__nuxt"></div><div id="teleports"></div><script type="application/json" data-nuxt-data="nuxt-app" data-ssr="false" id="__NUXT_DATA__">[{"prerenderedAt":1,"serverRendered":2},1780946420448,false]</script>
+<script>window.__NUXT__={};window.__NUXT__.config={public:{device:{defaultUserAgent:"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/64.0.3282.39 Safari/537.36",enabled:true,refreshOnResize:false},i18n:{baseUrl:"",defaultLocale:"fa",defaultDirection:"ltr",strategy:"no_prefix",lazy:false,rootRedirect:"",routesNameSeparator:"___",defaultLocaleRouteNameSuffix:"default",skipSettingLocaleOnNavigate:false,differentDomains:false,trailingSlash:false,locales:[{code:"fa",name:"فا",language:"fa-IR",dir:"rtl",files:[{path:"D:/programming/petroleum/i18n/locales/fa.json",cache:""}]},{code:"en",name:"En",language:"en-US",dir:"ltr",files:[{path:"D:/programming/petroleum/i18n/locales/en.json",cache:""}]}],detectBrowserLanguage:false,experimental:{localeDetector:"",switchLocalePathLinkSSR:false,autoImportTranslationFunctions:false,typedPages:true,typedOptionsAndMessages:false,generatedLocaleFilePathFormat:"absolute",alternateLinkCanonicalQueries:false,hmr:true},multiDomainLocales:false}},app:{baseURL:"/",buildId:"d9bf847a-1ee0-40f9-9f05-462b054f521b",buildAssetsDir:"/_nuxt/",cdnURL:""}}</script></body></html>
