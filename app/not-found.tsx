@@ -4,7 +4,7 @@ import Link from "next/link";
  * The original site's 404 page is the custom Nuxt error page (spotlight
  * background + gradient-border button), reproduced 1:1.
  */
-export const metadata = { title: "404 - Not Found | Nuxt" };
+export const metadata = { title: "صفحه مورد نظر یافت نشد | پتروپالایش کنگان" };
 
 export default function NotFound() {
   return (

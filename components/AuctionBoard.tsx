@@ -97,7 +97,7 @@ export function AuctionBoard({ auctions }: { auctions: Auction[] }) {
         </span>
       </div>
 
-      <div className="kprc-port-card">
+      <div className="kprc-port-card kprc-auc-desktop-wrap">
         <div className="kprc-auc-table-scroll">
           <table className="kprc-auc-table" dir="rtl">
             <thead>
@@ -183,6 +183,91 @@ export function AuctionBoard({ auctions }: { auctions: Auction[] }) {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="kprc-auc-mobile-list" dir="rtl">
+        {rows.length === 0 ? (
+          <div className="kprc-port-card p-8 text-center kprc-text-muted font-bold">
+            در حال حاضر آگهی {typeLabel} فعالی ثبت نشده است.
+          </div>
+        ) : (
+          rows.map((item) => (
+            <article
+              key={`${item.id}-card`}
+              className="kprc-port-card kprc-auc-mcard"
+              onClick={() => router.push(`/auction/${item.id}`)}
+            >
+              <div className="kprc-auc-mcard-head">
+                <span
+                  className={
+                    STATUS_BADGE[item.status] ??
+                    "kprc-badge kprc-badge--cancelled"
+                  }
+                >
+                  {STATUS_LABELS[item.status] ?? item.status}
+                </span>
+                <span className="kprc-auc-mcard-num" dir="ltr">
+                  {item.number}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="kprc-auc-subject-btn text-start"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setSelected(item);
+                }}
+              >
+                {item.subject}
+              </button>
+
+              <dl className="kprc-auc-mcard-meta">
+                <div>
+                  <dt>نوع آگهی</dt>
+                  <dd>{typeLabel}</dd>
+                </div>
+                <div>
+                  <dt>واحد مربوطه</dt>
+                  <dd>{UNIT_LABELS[item.unit] || "—"}</dd>
+                </div>
+                <div>
+                  <dt>پایان فروش اسناد</dt>
+                  <dd>{date(item.docsSaleEnd)}</dd>
+                </div>
+                <div>
+                  <dt>مهلت پیشنهاد</dt>
+                  <dd>{date(item.offerDue)}</dd>
+                </div>
+              </dl>
+
+              <div className="kprc-auc-mcard-actions">
+                <button
+                  type="button"
+                  className="kprc-btn-primary flex-1"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    router.push(`/auction/${item.id}`);
+                  }}
+                >
+                  مشاهده جزئیات
+                </button>
+                {item.file ? (
+                  <a
+                    href={item.file}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="kprc-job-cta"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <Icon name="download" className="w-4 h-4" />
+                    <span>فرم</span>
+                  </a>
+                ) : null}
+              </div>
+            </article>
+          ))
+        )}
       </div>
 
       {selected ? (

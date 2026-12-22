@@ -1807,28 +1807,44 @@ p > .sico, li > .sico { vertical-align: middle; }
 .kprc-hero-arrow.next { left: 22px; }
 .kprc-hero-dots {
   position: absolute;
-  bottom: 26px;
+  bottom: 14px;
   left: 0;
   right: 0;
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 2px;
   z-index: 3;
 }
 .kprc-hero-dot {
-  width: 15px;
-  height: 15px;
+  position: relative;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.75);
+  border: 0;
   background: transparent;
   cursor: pointer;
   padding: 0;
-  transition: background-color 250ms ease, transform 250ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.kprc-hero-dot.active {
+.kprc-hero-dot::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: transparent;
+  transition: background-color 250ms ease, transform 250ms ease, border-color 250ms ease;
+}
+.kprc-hero-dot.active::before {
   background: #6EE7B7;
   border-color: #6EE7B7;
   transform: scale(1.15);
+}
+.kprc-hero-dot:focus-visible {
+  outline: 2px solid #6EE7B7;
+  outline-offset: -4px;
 }
 
 /* --- 3) Our Work / #row-4box + icon-box10 --- */
@@ -5965,7 +5981,7 @@ a.eager-sys-row {
   min-width: 116px;
   display: flex;
   flex-direction: column;
-  align-items: start;
+  align-items: flex-start;
 }
 #odcc-story .home_Story_Branch_Count {
   background: linear-gradient(270deg, #008cbc 0%, #009658 100%);
@@ -16274,5 +16290,79 @@ button.kprc-adm-kpi:hover {
     flex-direction: column;
     align-items: flex-start;
   }
+  #row-news-ann .kprc-nsl-controls {
+    top: calc(var(--na-pic-h) - 52px);
+  }
+  #row-news-ann .kprc-nsl-btn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+  }
 }
 
+/* Auction board: desktop table (>= 768px) vs mobile cards (< 768px) */
+.kprc-auc-mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+}
+@media (max-width: 767.9px) {
+  .kprc-auc-desktop-wrap {
+    display: none;
+  }
+  .kprc-auc-mobile-list {
+    display: flex;
+  }
+}
+.kprc-auc-mcard {
+  box-sizing: border-box;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  cursor: pointer;
+  border-top: 3px solid #003413;
+}
+.kprc-auc-mcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.kprc-auc-mcard-num {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #094c22;
+  background: #f2f6f4;
+  border: 1px solid rgba(0, 52, 19, 0.12);
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+}
+.kprc-auc-mcard-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 0.85rem;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.85rem;
+  background: #fafcfb;
+  border: 1px solid rgba(0, 52, 19, 0.08);
+}
+.kprc-auc-mcard-meta dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #55685d;
+  margin-bottom: 0.15rem;
+}
+.kprc-auc-mcard-meta dd {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #141414;
+}
+.kprc-auc-mcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}

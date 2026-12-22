@@ -13,12 +13,44 @@ const ALLOWED_TYPES = new Set([
   "auction_bid",
 ]);
 
+const MAX_SUBMISSIONS = 20;
+const SUBMISSION_WINDOW_MS = 10 * 60 * 1000;
+const submissionAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function checkSubmissionLimit(req: Request): { allowed: true } | { allowed: false; retryAfterSec: number } {
+  const now = Date.now();
+  if (submissionAttempts.size > 500) {
+    for (const [k, v] of submissionAttempts) {
+      if (v.resetAt <= now) submissionAttempts.delete(k);
+    }
+  }
+  const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const key = fwd || req.headers.get("x-real-ip")?.trim() || "local";
+  const entry = submissionAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    submissionAttempts.set(key, { count: 1, resetAt: now + SUBMISSION_WINDOW_MS });
+    return { allowed: true };
+  }
+  if (entry.count >= MAX_SUBMISSIONS) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+  }
+  submissionAttempts.set(key, { count: entry.count + 1, resetAt: entry.resetAt });
+  return { allowed: true };
+}
+
 function isEmailValid(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export async function POST(req: Request) {
   try {
+    const gate = checkSubmissionLimit(req);
+    if (!gate.allowed) {
+      return NextResponse.json(
+        { error: "تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید." },
+        { status: 429, headers: { "Retry-After": String(gate.retryAfterSec) } },
+      );
+    }
     const contentType = req.headers.get("content-type") ?? "";
     let formType = "";
     let fullName: string | null = null;

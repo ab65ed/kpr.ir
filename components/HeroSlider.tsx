@@ -45,9 +45,11 @@ export function HeroSlider({ slides }: { slides: HeroSlideItem[] }) {
             <div className="kprc-hero-caption">
               <div className="education-banner-text">
                 <h1 className="title">
-                  {s.title[0]}
-                  <span className="color-accent">{s.title[1]}</span>
-                  {s.title[2]}
+                  {s.title[0]?.trim() ? `${s.title[0].trim()} ` : ""}
+                  {s.title[1]?.trim() ? (
+                    <span className="color-accent">{s.title[1].trim()}</span>
+                  ) : null}
+                  {s.title[2]?.trim() ? ` ${s.title[2].trim()}` : ""}
                 </h1>
                 {s.desc ? <p className="description">{s.desc}</p> : null}
               </div>

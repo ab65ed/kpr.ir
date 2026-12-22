@@ -35,7 +35,7 @@ export function CertificateSlider({ items }: { items: Certificate[] }) {
                 <div className="kprc-cert-media-frame">
                   <img
                     alt={item.title}
-                    className="absolute w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-contain bg-white"
                     src={asset(item.image)}
                   />
                 </div>

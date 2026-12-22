@@ -2,9 +2,22 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "پتروپالایش کنگان",
-  description: "شرکت پتروپالایش کنگان",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://kpr-co.com"),
+  title: {
+    default: "شرکت پتروپالایش کنگان (KPRC)",
+    template: "%s | پتروپالایش کنگان",
+  },
+  description:
+    "پورتال رسمی شرکت پتروپالایش کنگان (سهامی خاص) — بزرگ‌ترین طرح استحصال اتان و تکمیل زنجیره ارزش گاز در منطقه ویژه اقتصادی انرژی پارس.",
   icons: { icon: "/images/logo.png" },
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    siteName: "شرکت پتروپالایش کنگان",
+    title: "شرکت پتروپالایش کنگان (KPRC)",
+    description:
+      "پورتال رسمی شرکت پتروپالایش کنگان (سهامی خاص) — اخبار، مناقصات، فرصت‌های شغلی و خدمات الکترونیک.",
+  },
 };
 
 export const viewport: Viewport = {
