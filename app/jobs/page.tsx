@@ -3,12 +3,17 @@ import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
 import { JobCard } from "@/components/JobCard";
 import { Icon } from "@/components/Icon";
-import { getJobs, getJobsPageData } from "@/lib/api";
+import { getJobs, getJobsPageData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobsPage() {
-  const [jobs, pageData] = await Promise.all([getJobs(), getJobsPageData()]);
+  const [jobs, pageData, headers] = await Promise.all([
+    getJobs(),
+    getJobsPageData(),
+    getPageHeaders(),
+  ]);
+  const h = headers.jobs;
   const intro = pageData.intro ?? {
     heroImage: "/images/jobs-banner-1.png",
     sideImage: "/images/jobs-banner.png",
@@ -19,10 +24,10 @@ export default async function JobsPage() {
   return (
     <PageShell stretch minH breadcrumbs={["تماس با ما", "فرصت‌های شغلی"]}>
       <PageHero
-        image={intro.heroImage}
-        title="همکاری با پتروپالایش کنگان"
-        subtitle="همراه هم به سوی پیشرفت، تخصص‌گرایی و رشد پایدار"
-        en="Careers"
+        image={h.image || intro.heroImage}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-port-shell">
@@ -54,7 +59,7 @@ export default async function JobsPage() {
 
         <section className="flex flex-col gap-6 items-stretch kprc-rv" aria-label="فهرست موقعیت‌های شغلی">
           <SectionTitle small="(سهامی خاص)">
-            فرصت‌های شغلی شرکت پتروپالایش کنگان
+            {h.sectionTitle || "فرصت‌های شغلی شرکت پتروپالایش کنگان"}
           </SectionTitle>
           <div className="grid grid-cols-2 <md:grid-cols-1 gap-5">
             {jobs.map((job) => (

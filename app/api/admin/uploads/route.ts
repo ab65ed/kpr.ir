@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/cms/auth";
+import { canUpload, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import { logAudit } from "@/lib/cms/repo";
 import { listUploads, saveUploadedFile } from "@/lib/cms/uploads";
 
 export const runtime = "nodejs";
@@ -15,6 +16,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
+  if (!canUpload(auth.user.role)) return forbiddenResponse();
 
   try {
     const fd = await req.formData();
@@ -26,6 +28,13 @@ export async function POST(req: Request) {
     if (!saved.ok) {
       return NextResponse.json({ error: saved.error }, { status: 400 });
     }
+    logAudit({
+      user: auth.user,
+      action: "UPLOAD_CREATE",
+      entityType: "upload",
+      entityId: saved.record.id,
+      summary: `آپلود فایل «${saved.record.originalName}»`,
+    });
     return NextResponse.json({ ok: true, data: saved.record }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "خطا در آپلود فایل." }, { status: 500 });

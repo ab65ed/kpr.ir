@@ -1,11 +1,15 @@
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
-import { getRoutingData } from "@/lib/api";
+import { getPageHeaders, getRoutingData } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function RoutingBasisPage() {
-  const { overview, pillars, values } = await getRoutingData();
+  const [{ overview, pillars, values }, headers] = await Promise.all([
+    getRoutingData(),
+    getPageHeaders(),
+  ]);
+  const h = headers.routingBasis;
   const ov = overview ?? {
     heroImage: "/images/routing-banner.png",
     heroSubtitle: "",
@@ -19,10 +23,10 @@ export default async function RoutingBasisPage() {
   return (
     <PageShell stretch minH gap="gap-12" breadcrumbs={["درباره ما", "ارکان جهت‌ساز"]}>
       <PageHero
-        image={ov.heroImage}
-        title="ارکان جهت‌ساز"
-        en="Corporate Pillars"
-        subtitle={ov.heroSubtitle}
+        image={h.image || ov.heroImage}
+        title={h.title}
+        en={h.en}
+        subtitle={h.subtitle || ov.heroSubtitle}
       />
 
       <div className="kprc-rt-shell">

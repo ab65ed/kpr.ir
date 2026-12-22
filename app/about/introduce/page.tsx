@@ -1,11 +1,15 @@
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
-import { getIntroduceData } from "@/lib/api";
+import { getIntroduceData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function IntroducePage() {
-  const { overview, phases, milestones, identity } = await getIntroduceData();
+  const [{ overview, phases, milestones, identity }, headers] = await Promise.all([
+    getIntroduceData(),
+    getPageHeaders(),
+  ]);
+  const h = headers.introduce;
   const ov = overview ?? {
     heroImage: "/images/introduce-banner.jpg",
     aboutImage: "/images/introduce-about.png",
@@ -26,10 +30,10 @@ export default async function IntroducePage() {
   return (
     <PageShell gap="gap-12" stretch minH breadcrumbs={["درباره ما", "معرفی شرکت"]}>
       <PageHero
-        image={ov.heroImage}
-        title="معرفی شرکت"
-        subtitle="شناخت جامع مجتمع پتروپالایش کنگان، فازهای توسعه، مسیر پیشرفت و شناسنامه سازمانی"
-        en="About Us"
+        image={h.image || ov.heroImage}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-intro-shell">

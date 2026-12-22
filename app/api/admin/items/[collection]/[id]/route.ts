@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/cms/auth";
-import { isValidCollection } from "@/lib/cms/collections";
-import { getItem, updateItem, deleteItem } from "@/lib/cms/repo";
+import { canEditCollection, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import { COLLECTION_MAP, isValidCollection } from "@/lib/cms/collections";
+import { getItem, updateItem, deleteItem, logAudit } from "@/lib/cms/repo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +33,7 @@ export async function PATCH(
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
   }
+  if (!canEditCollection(auth.user.role, collection)) return forbiddenResponse();
 
   try {
     const body = (await req.json()) as Record<string, unknown>;
@@ -49,6 +50,14 @@ export async function PATCH(
       createdAt: body.createdAt !== undefined ? String(body.createdAt) : undefined,
     });
     if (!updated) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
+
+    logAudit({
+      user: auth.user,
+      action: "ITEM_UPDATE",
+      entityType: collection,
+      entityId: updated.id,
+      summary: `ویرایش «${updated.title}» در ${COLLECTION_MAP.get(collection)?.label ?? collection}`,
+    });
     return NextResponse.json({ ok: true, data: updated });
   } catch {
     return NextResponse.json({ error: "خطا در ویرایش آیتم." }, { status: 500 });
@@ -66,7 +75,18 @@ export async function DELETE(
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
   }
+  if (!canEditCollection(auth.user.role, collection)) return forbiddenResponse();
+
+  const existing = getItem(collection, id);
   const ok = deleteItem(collection, id);
   if (!ok) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
+
+  logAudit({
+    user: auth.user,
+    action: "ITEM_TRASH",
+    entityType: collection,
+    entityId: id,
+    summary: `انتقال «${existing?.title ?? id}» به سطل زباله (${COLLECTION_MAP.get(collection)?.label ?? collection})`,
+  });
   return NextResponse.json({ ok: true });
 }

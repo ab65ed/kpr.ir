@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { getDb } from "./db";
 import type { CollectionKey } from "./collections";
+import type { AdminUser } from "./auth";
 
 export type ContentRecord = {
   id: string;
@@ -18,6 +19,7 @@ export type ContentRecord = {
   lang: string;
   createdAt: string;
   updatedAt: string;
+  deletedAt: string | null;
 };
 
 type RawContentRow = {
@@ -36,6 +38,7 @@ type RawContentRow = {
   lang: string;
   created_at: string;
   updated_at: string;
+  deleted_at?: string | null;
 };
 
 function safeJson(raw: string | null | undefined): Record<string, unknown> {
@@ -65,20 +68,32 @@ function mapRow(row: RawContentRow): ContentRecord {
     lang: row.lang,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    deletedAt: row.deleted_at ?? null,
   };
 }
 
 export function listItems(
   collection: CollectionKey,
-  options?: { activeOnly?: boolean; q?: string; limit?: number; orderByDate?: boolean },
+  options?: {
+    activeOnly?: boolean;
+    includeDeleted?: boolean;
+    q?: string;
+    limit?: number;
+    orderByDate?: boolean;
+  },
 ): ContentRecord[] {
   const db = getDb();
   const activeOnly = options?.activeOnly ?? false;
+  const includeDeleted = options?.includeDeleted ?? false;
   const limit = Math.min(Math.max(options?.limit ?? 200, 1), 500);
   const q = (options?.q ?? "").trim();
 
   const clauses: string[] = ["collection = ?"];
   const params: (string | number)[] = [collection];
+
+  if (!includeDeleted) {
+    clauses.push("deleted_at IS NULL");
+  }
 
   if (activeOnly) {
     if (collection === "auctions") {
@@ -110,11 +125,16 @@ export function listItems(
   return rows.map(mapRow);
 }
 
-export function getItem(collection: CollectionKey, id: string): ContentRecord | null {
+export function getItem(
+  collection: CollectionKey,
+  id: string,
+  options?: { includeDeleted?: boolean },
+): ContentRecord | null {
   const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM content_items WHERE collection = ? AND id = ? LIMIT 1")
-    .get(collection, id) as RawContentRow | undefined;
+  const sql = options?.includeDeleted
+    ? "SELECT * FROM content_items WHERE collection = ? AND id = ? LIMIT 1"
+    : "SELECT * FROM content_items WHERE collection = ? AND id = ? AND deleted_at IS NULL LIMIT 1";
+  const row = db.prepare(sql).get(collection, id) as RawContentRow | undefined;
   return row ? mapRow(row) : null;
 }
 
@@ -141,8 +161,8 @@ export function createItem(
 
   db.prepare(
     `INSERT INTO content_items
-     (id, collection, slug, title, subtitle, summary, body_json, image, status, priority, is_featured, views_count, lang, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'fa', ?, ?)`,
+     (id, collection, slug, title, subtitle, summary, body_json, image, status, priority, is_featured, views_count, lang, created_at, updated_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'fa', ?, ?, NULL)`,
   ).run(
     id,
     collection,
@@ -189,7 +209,7 @@ export function updateItem(
     `UPDATE content_items
      SET slug = ?, title = ?, subtitle = ?, summary = ?, body_json = ?,
          image = ?, status = ?, priority = ?, is_featured = ?, created_at = ?, updated_at = ?
-     WHERE collection = ? AND id = ?`,
+     WHERE collection = ? AND id = ? AND deleted_at IS NULL`,
   ).run(
     input.slug !== undefined ? (input.slug?.trim() || null) : existing.slug,
     input.title !== undefined ? input.title.trim() : existing.title,
@@ -209,12 +229,45 @@ export function updateItem(
   return getItem(collection, id);
 }
 
+/** Soft-delete moves record to recycle bin so it can be restored later. */
 export function deleteItem(collection: CollectionKey, id: string): boolean {
+  const db = getDb();
+  const ts = new Date().toISOString();
+  const res = db
+    .prepare(
+      "UPDATE content_items SET deleted_at = ?, updated_at = ? WHERE collection = ? AND id = ? AND deleted_at IS NULL",
+    )
+    .run(ts, ts, collection, id);
+  return res.changes > 0;
+}
+
+export function restoreItem(collection: CollectionKey, id: string): boolean {
+  const db = getDb();
+  const ts = new Date().toISOString();
+  const res = db
+    .prepare(
+      "UPDATE content_items SET deleted_at = NULL, updated_at = ? WHERE collection = ? AND id = ? AND deleted_at IS NOT NULL",
+    )
+    .run(ts, collection, id);
+  return res.changes > 0;
+}
+
+export function purgeItem(collection: CollectionKey, id: string): boolean {
   const db = getDb();
   const res = db
     .prepare("DELETE FROM content_items WHERE collection = ? AND id = ?")
     .run(collection, id);
   return res.changes > 0;
+}
+
+export function listTrash(limit = 200): ContentRecord[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      "SELECT * FROM content_items WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT ?",
+    )
+    .all(Math.min(Math.max(limit, 1), 500)) as RawContentRow[];
+  return rows.map(mapRow);
 }
 
 export function getSetting<T = unknown>(key: string): T | null {
@@ -311,7 +364,11 @@ export function createSubmission(input: {
   };
 }
 
-export function listSubmissions(options?: { formType?: string; status?: string; limit?: number }): SubmissionRecord[] {
+export function listSubmissions(options?: {
+  formType?: string;
+  status?: string;
+  limit?: number;
+}): SubmissionRecord[] {
   const db = getDb();
   const clauses: string[] = [];
   const params: (string | number)[] = [];
@@ -327,9 +384,7 @@ export function listSubmissions(options?: { formType?: string; status?: string; 
   const limit = Math.min(Math.max(options?.limit ?? 150, 1), 500);
 
   const rows = db
-    .prepare(
-      `SELECT * FROM form_submissions ${where} ORDER BY created_at DESC LIMIT ?`,
-    )
+    .prepare(`SELECT * FROM form_submissions ${where} ORDER BY created_at DESC LIMIT ?`)
     .all(...params, limit) as {
     id: string;
     form_type: string;
@@ -371,15 +426,111 @@ export function deleteSubmission(id: string): boolean {
   return res.changes > 0;
 }
 
+export type AuditLogRecord = {
+  id: string;
+  userId: string | null;
+  username: string | null;
+  displayName: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  summary: string;
+  createdAt: string;
+};
+
+export function logAudit(input: {
+  user: AdminUser | null;
+  action: string;
+  entityType: string;
+  entityId?: string | null;
+  summary: string;
+}) {
+  try {
+    const db = getDb();
+    const id = crypto.randomBytes(10).toString("hex");
+    const ts = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO audit_logs
+       (id, user_id, username, display_name, action, entity_type, entity_id, summary, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      id,
+      input.user?.id ?? null,
+      input.user?.username ?? null,
+      input.user?.displayName ?? null,
+      input.action,
+      input.entityType,
+      input.entityId ?? null,
+      input.summary.slice(0, 240),
+      ts,
+    );
+  } catch {
+    // Non-fatal: never block primary CMS mutation on audit write error
+  }
+}
+
+export function listAuditLogs(options?: { action?: string; limit?: number }): AuditLogRecord[] {
+  const db = getDb();
+  const limit = Math.min(Math.max(options?.limit ?? 150, 1), 500);
+  const rows = options?.action
+    ? (db
+        .prepare("SELECT * FROM audit_logs WHERE action = ? ORDER BY created_at DESC LIMIT ?")
+        .all(options.action, limit) as {
+        id: string;
+        user_id: string | null;
+        username: string | null;
+        display_name: string | null;
+        action: string;
+        entity_type: string;
+        entity_id: string | null;
+        summary: string;
+        created_at: string;
+      }[])
+    : (db
+        .prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?")
+        .all(limit) as {
+        id: string;
+        user_id: string | null;
+        username: string | null;
+        display_name: string | null;
+        action: string;
+        entity_type: string;
+        entity_id: string | null;
+        summary: string;
+        created_at: string;
+      }[]);
+
+  return rows.map((r) => ({
+    id: r.id,
+    userId: r.user_id,
+    username: r.username,
+    displayName: r.display_name,
+    action: r.action,
+    entityType: r.entity_type,
+    entityId: r.entity_id,
+    summary: r.summary,
+    createdAt: r.created_at,
+  }));
+}
+
 export function getOverviewCounts() {
   const db = getDb();
   const colRows = db
-    .prepare("SELECT collection, COUNT(*) AS cnt FROM content_items GROUP BY collection")
+    .prepare(
+      "SELECT collection, COUNT(*) AS cnt FROM content_items WHERE deleted_at IS NULL GROUP BY collection",
+    )
     .all() as { collection: string; cnt: number }[];
+  const trashRow = db
+    .prepare("SELECT COUNT(*) AS cnt FROM content_items WHERE deleted_at IS NOT NULL")
+    .get() as { cnt: number };
   const subRows = db
     .prepare("SELECT form_type, status, COUNT(*) AS cnt FROM form_submissions GROUP BY form_type, status")
     .all() as { form_type: string; status: string; cnt: number }[];
   const uploadRow = db.prepare("SELECT COUNT(*) AS cnt FROM uploads").get() as { cnt: number };
+  const auditRow = db.prepare("SELECT COUNT(*) AS cnt FROM audit_logs").get() as { cnt: number };
+  const usersRow = db.prepare("SELECT COUNT(*) AS cnt FROM admin_users WHERE is_active = 1").get() as {
+    cnt: number;
+  };
 
   const collections: Record<string, number> = {};
   for (const r of colRows) collections[r.collection] = r.cnt;
@@ -395,9 +546,12 @@ export function getOverviewCounts() {
 
   return {
     collections,
+    trashTotal: trashRow.cnt,
     submissionsTotal,
     submissionsNew,
     submissionsByType,
     uploadsTotal: uploadRow.cnt,
+    auditTotal: auditRow.cnt,
+    usersTotal: usersRow.cnt,
   };
 }

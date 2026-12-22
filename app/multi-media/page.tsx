@@ -1,6 +1,6 @@
-﻿import { PageShell } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
-import { getMedia } from "@/lib/api";
+import { getMedia, getPageHeaders } from "@/lib/api";
 import { asset } from "@/lib/assets";
 import { formatJalali } from "@/lib/jalali";
 
@@ -14,7 +14,8 @@ export const dynamic = "force-dynamic";
  * is kept; the reference styling contract is reproduced.
  */
 export default async function MultiMediaPage() {
-  const media = await getMedia();
+  const [media, headers] = await Promise.all([getMedia(), getPageHeaders()]);
+  const h = headers.multiMedia;
   const items = [...media].reverse();
   const featured = items.slice(0, 5);
   const listing = items;
@@ -27,16 +28,17 @@ export default async function MultiMediaPage() {
       wrapperClass="w-full flex flex-col gap-12 items-stretch min-h-dvh p-6 <md:p-2 odcc-gallery-shell"
     >
       <PageHero
-        image="/images/multimedia.png"
-        title="گالری تصاویر"
-        en="Media Gallery"
+        image={h.image || "/images/multimedia.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="flex flex-col items-stretch gap-8">
         <div className="flex flex-col gap-3">
-          <span className="kprc-title-en">Gallery</span>
+          <span className="kprc-title-en">{h.en || "Gallery"}</span>
           <h3 className="m-0 font-extrabold text-3xl text-primary-500 <md:text-2xl">
-            گالری چند رسانه
+            {h.sectionTitle || "آرشیو تصاویر مجتمع"}
           </h3>
         </div>
 

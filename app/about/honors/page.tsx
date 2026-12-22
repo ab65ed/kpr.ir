@@ -1,15 +1,16 @@
-﻿import { PageShell } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
 import { HonorsSlider } from "@/components/HonorsSlider";
 import { Icon } from "@/components/Icon";
-import { getHonors } from "@/lib/api";
+import { getHonors, getPageHeaders } from "@/lib/api";
 import { asset } from "@/lib/assets";
 
 export const dynamic = "force-dynamic";
 
 export default async function HonorsPage() {
-  const honors = await getHonors();
+  const [honors, headers] = await Promise.all([getHonors(), getPageHeaders()]);
+  const h = headers.honors;
 
   return (
     <PageShell
@@ -24,14 +25,14 @@ export default async function HonorsPage() {
       />
 
       <PageHero
-        image="/images/certificate-banner.png"
-        title="افتخارات"
-        subtitle="گنجینه تندیس‌ها، لوح‌های تقدیر و افتخارات ملی و صنعتی شرکت پتروپالایش کنگان"
-        en="Honors & Awards"
+        image={h.image || "/images/certificate-banner.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-honor-shell">
-        <SectionTitle reverse>تندیس‌های دریافتی شرکت پتروپالایش کنگان</SectionTitle>
+        <SectionTitle reverse>{h.sectionTitle || "تندیس‌های دریافتی شرکت پتروپالایش کنگان"}</SectionTitle>
 
         <HonorsSlider items={honors} />
 

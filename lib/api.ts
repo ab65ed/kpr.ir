@@ -508,3 +508,41 @@ export async function getJobsPageData() {
     benefits: listItems("job_benefits", { activeOnly: true }).map((r) => r.title),
   };
 }
+
+export async function getPageHeaders() {
+  const { PAGE_HEADER_DEFAULTS } = await import("./page-headers");
+  const raw = getSetting<Partial<typeof PAGE_HEADER_DEFAULTS>>("page_headers") ?? {};
+  const merge = <K extends keyof typeof PAGE_HEADER_DEFAULTS>(k: K) => {
+    const def = PAGE_HEADER_DEFAULTS[k];
+    const over = raw[k];
+    if (typeof def === "string") {
+      return (typeof over === "string" && over.trim() ? over : def) as (typeof PAGE_HEADER_DEFAULTS)[K];
+    }
+    return {
+      ...(def as Record<string, unknown>),
+      ...(over && typeof over === "object" ? (over as Record<string, unknown>) : {}),
+    } as (typeof PAGE_HEADER_DEFAULTS)[K];
+  };
+
+  return {
+    homeNewsEn: merge("homeNewsEn"),
+    homeNewsTitle: merge("homeNewsTitle"),
+    homeAnnEn: merge("homeAnnEn"),
+    homeAnnTitle: merge("homeAnnTitle"),
+    introduce: merge("introduce"),
+    managerNote: merge("managerNote"),
+    routingBasis: merge("routingBasis"),
+    certificate: merge("certificate"),
+    honors: merge("honors"),
+    phases: merge("phases"),
+    social: merge("social"),
+    events: merge("events"),
+    multiMedia: merge("multiMedia"),
+    auction: merge("auction"),
+    jobs: merge("jobs"),
+    inviteCompanies: merge("inviteCompanies"),
+    eService: merge("eService"),
+    survey: merge("survey"),
+    contactUs: merge("contactUs"),
+  };
+}

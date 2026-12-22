@@ -1,12 +1,16 @@
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { QuoteMark } from "@/components/QuoteMark";
-import { getManagerNoteData } from "@/lib/api";
+import { getManagerNoteData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function ManagerNotePage() {
-  const { note, pillars } = await getManagerNoteData();
+  const [{ note, pillars }, headers] = await Promise.all([
+    getManagerNoteData(),
+    getPageHeaders(),
+  ]);
+  const h = headers.managerNote;
   const n = note ?? {
     heroImage: "/images/manager.png",
     portraitImage: "/images/manager.jpg",
@@ -26,10 +30,10 @@ export default async function ManagerNotePage() {
   return (
     <PageShell stretch minH breadcrumbs={["درباره ما", "پیام مدیرعامل"]}>
       <PageHero
-        image={n.heroImage}
-        title="پیام مدیرعامل"
-        subtitle={`سخن ${n.fullName} با سرمایه انسانی، ذی‌نفعان و همراهان شرکت پتروپالایش کنگان`}
-        en="CEO's Executive Message"
+        image={h.image || n.heroImage}
+        title={h.title}
+        subtitle={h.subtitle || `سخن ${n.fullName} با سرمایه انسانی، ذی‌نفعان و همراهان شرکت پتروپالایش کنگان`}
+        en={h.en}
       />
 
       <div className="kprc-ceo-shell">

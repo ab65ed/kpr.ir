@@ -1,7 +1,7 @@
-﻿import { PageShell } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
-import { getPhases } from "@/lib/api";
+import { getPageHeaders, getPhases } from "@/lib/api";
 import { asset } from "@/lib/assets";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,8 @@ function normalizeSpacing(raw: string): string {
 }
 
 export default async function PhasesPage() {
-  const phases = await getPhases();
+  const [phases, headers] = await Promise.all([getPhases(), getPageHeaders()]);
+  const h = headers.phases;
 
   // Derive genuine summary metrics directly from live phase tables (zero fabricated figures).
   const numericPhase = phases.find(
@@ -40,14 +41,14 @@ export default async function PhasesPage() {
   return (
     <PageShell stretch minH breadcrumbs={["درباره ما", "فازهای عملیاتی"]}>
       <PageHero
-        image="/images/phases.png"
-        title="فازهای عملیاتی"
-        subtitle="زنجیره ارزش بازیابی اتان از فاز ۱۲ پارس جنوبی و زیرساخت تأمین یوتیلیتی مجتمع پتروپالایش کنگان"
-        en="Operational Phases"
+        image={h.image || "/images/phases.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-port-shell">
-        <SectionTitle>ساختار و ظرفیت فازهای عملیاتی مجتمع</SectionTitle>
+        <SectionTitle>{h.sectionTitle || "ساختار و ظرفیت فازهای عملیاتی مجتمع"}</SectionTitle>
 
         <section className="kprc-ph-kpis kprc-rv" aria-label="شاخص‌های کلیدی ظرفیت">
           <div className="kprc-ph-kpi">

@@ -84,7 +84,32 @@ function initSchema(db: DatabaseSync) {
       size_bytes INTEGER NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id TEXT PRIMARY KEY,
+      user_id TEXT,
+      username TEXT,
+      display_name TEXT,
+      action TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT,
+      summary TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_audit_created_at
+      ON audit_logs(created_at DESC);
   `);
+
+  // Idempotent column migrations for existing databases
+  const contentCols = db.prepare("PRAGMA table_info(content_items)").all() as { name: string }[];
+  if (!contentCols.some((c) => c.name === "deleted_at")) {
+    db.exec("ALTER TABLE content_items ADD COLUMN deleted_at TEXT");
+  }
+  const userCols = db.prepare("PRAGMA table_info(admin_users)").all() as { name: string }[];
+  if (!userCols.some((c) => c.name === "is_active")) {
+    db.exec("ALTER TABLE admin_users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1");
+  }
 }
 
 function ensureBootstrapAdmin(db: DatabaseSync) {
@@ -99,8 +124,8 @@ function ensureBootstrapAdmin(db: DatabaseSync) {
   const ts = new Date().toISOString();
 
   db.prepare(
-    `INSERT INTO admin_users (id, username, password_hash, display_name, role, created_at)
-     VALUES (?, ?, ?, ?, 'admin', ?)`,
+    `INSERT INTO admin_users (id, username, password_hash, display_name, role, is_active, created_at)
+     VALUES (?, ?, ?, ?, 'admin', 1, ?)`,
   ).run("admin-primary", username, `${salt}:${derived}`, "مدیر سامانه پتروپالایش کنگان", ts);
 
   if (!envPass) {

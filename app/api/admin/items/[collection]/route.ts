@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/cms/auth";
-import { isValidCollection } from "@/lib/cms/collections";
-import { listItems, createItem } from "@/lib/cms/repo";
+import { canEditCollection, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import { COLLECTION_MAP, isValidCollection } from "@/lib/cms/collections";
+import { listItems, createItem, logAudit } from "@/lib/cms/repo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,6 +40,7 @@ export async function POST(
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
   }
+  if (!canEditCollection(auth.user.role, collection)) return forbiddenResponse();
 
   try {
     const body = (await req.json()) as Record<string, unknown>;
@@ -59,6 +60,14 @@ export async function POST(
       priority: body.priority !== undefined ? Number(body.priority) : 0,
       isFeatured: Boolean(body.isFeatured),
       createdAt: body.createdAt ? String(body.createdAt) : undefined,
+    });
+
+    logAudit({
+      user: auth.user,
+      action: "ITEM_CREATE",
+      entityType: collection,
+      entityId: created.id,
+      summary: `ایجاد «${created.title}» در ${COLLECTION_MAP.get(collection)?.label ?? collection}`,
     });
 
     return NextResponse.json({ ok: true, data: created }, { status: 201 });

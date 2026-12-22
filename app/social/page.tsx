@@ -2,15 +2,17 @@ import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
 import { SocialTabs } from "@/components/SocialTabs";
-import { getSocialFramework, getSocialResponsibilities } from "@/lib/api";
+import { getPageHeaders, getSocialFramework, getSocialResponsibilities } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function SocialPage() {
-  const [items, framework] = await Promise.all([
+  const [items, framework, headers] = await Promise.all([
     getSocialResponsibilities(),
     getSocialFramework(),
+    getPageHeaders(),
   ]);
+  const h = headers.social;
   const fw = framework ?? {
     heroImage: "/images/social.png",
     heading: "",
@@ -23,14 +25,14 @@ export default async function SocialPage() {
   return (
     <PageShell stretch minH breadcrumbs={["درباره ما", "مسئولیت اجتماعی"]}>
       <PageHero
-        image={fw.heroImage}
-        title="مسئولیت اجتماعی"
-        subtitle="تعهد پایدار پتروپالایش کنگان به جامعه محلی، محیط زیست و توسعه متوازن منطقه"
-        en="Social Responsibility"
+        image={h.image || fw.heroImage}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-port-shell">
-        <SectionTitle>اطلاعات پایه حوزه CSR شرکت پتروپالایش کنگان</SectionTitle>
+        <SectionTitle>{h.sectionTitle || "اطلاعات پایه حوزه CSR شرکت پتروپالایش کنگان"}</SectionTitle>
 
         <article className="kprc-port-card kprc-rv">
           <div className="kprc-ph-body">

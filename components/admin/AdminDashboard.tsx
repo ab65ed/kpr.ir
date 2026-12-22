@@ -13,6 +13,8 @@ import {
   type FieldDef,
 } from "@/lib/cms/collections";
 import { formatJalali } from "@/lib/jalali";
+import { SettingsFormEditor } from "./SettingsFormEditor";
+import { AuditPanel, TrashPanel, UsersPanel } from "./EnterprisePanels";
 
 type AdminUser = {
   id: string;
@@ -40,6 +42,9 @@ type ContentItem = {
 
 type OverviewData = {
   collections: Record<string, number>;
+  trashTotal?: number;
+  auditTotal?: number;
+  usersTotal?: number;
   submissionsTotal: number;
   submissionsNew: number;
   submissionsByType: Record<string, number>;
@@ -76,6 +81,9 @@ type ActiveView =
   | { kind: "settings"; key: string }
   | { kind: "submissions" }
   | { kind: "uploads" }
+  | { kind: "trash" }
+  | { kind: "audit" }
+  | { kind: "users" }
   | { kind: "security" };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -753,7 +761,13 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             ? "ارتباط با کاربران"
             : view.kind === "uploads"
               ? "فایل‌ها"
-              : "حساب کاربری";
+              : view.kind === "trash"
+                ? "بازیابی محتوا"
+                : view.kind === "audit"
+                  ? "پایش و کنترل"
+                  : view.kind === "users"
+                    ? "دسترسی‌ها و نقش‌ها"
+                    : "حساب کاربری";
 
   const selectView = (next: ActiveView) => {
     setView(next);
@@ -906,7 +920,45 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
 
           {!navFilter ? (
             <div className="kprc-adm-nav-group">
-              <div className="kprc-adm-nav-label">حساب کاربری</div>
+              <div className="kprc-adm-nav-label">حاکمیت و سیستم</div>
+              <button
+                type="button"
+                className={`kprc-adm-nav-item${view.kind === "trash" ? " is-active" : ""}`}
+                aria-current={view.kind === "trash" ? "page" : undefined}
+                onClick={() => selectView({ kind: "trash" })}
+              >
+                <span className="kprc-adm-nav-lead">
+                  <Icon name="trash" className="kprc-adm-nav-ic" />
+                  <span>سطل زباله</span>
+                </span>
+                {overview?.trashTotal ? <span className="kprc-adm-cnt">{faNum(overview.trashTotal)}</span> : null}
+              </button>
+              <button
+                type="button"
+                className={`kprc-adm-nav-item${view.kind === "audit" ? " is-active" : ""}`}
+                aria-current={view.kind === "audit" ? "page" : undefined}
+                onClick={() => selectView({ kind: "audit" })}
+              >
+                <span className="kprc-adm-nav-lead">
+                  <Icon name="clipboardCheck" className="kprc-adm-nav-ic" />
+                  <span>گزارش ممیزی</span>
+                </span>
+                {overview?.auditTotal ? <span className="kprc-adm-cnt">{faNum(overview.auditTotal)}</span> : null}
+              </button>
+              {user.role === "admin" ? (
+                <button
+                  type="button"
+                  className={`kprc-adm-nav-item${view.kind === "users" ? " is-active" : ""}`}
+                  aria-current={view.kind === "users" ? "page" : undefined}
+                  onClick={() => selectView({ kind: "users" })}
+                >
+                  <span className="kprc-adm-nav-lead">
+                    <Icon name="key" className="kprc-adm-nav-ic" />
+                    <span>کاربران و نقش‌ها</span>
+                  </span>
+                  {overview?.usersTotal ? <span className="kprc-adm-cnt">{faNum(overview.usersTotal)}</span> : null}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={`kprc-adm-nav-item${view.kind === "security" ? " is-active" : ""}`}
@@ -952,6 +1004,9 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 {view.kind === "settings" && SETTING_LABELS[view.key]}
                 {view.kind === "submissions" && "صندوق فرم‌های ارسالی"}
                 {view.kind === "uploads" && "کتابخانه رسانه"}
+                {view.kind === "trash" && "سطل زباله و بازیابی محتوا"}
+                {view.kind === "audit" && "گزارش ممیزی (Audit Log)"}
+                {view.kind === "users" && "مدیریت کاربران و نقش‌ها (RBAC)"}
                 {view.kind === "security" && "امنیت و رمز عبور"}
               </h1>
             </div>
@@ -1306,63 +1361,22 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             </div>
           ) : null}
 
-          {/* SETTINGS JSON EDITOR */}
+          {/* SETTINGS FORM-DRIVEN EDITOR */}
           {view.kind === "settings" ? (
-            <div className="kprc-adm-card">
-              <div className="kprc-adm-card-head">
-                <div>
-                  <h2>{SETTING_LABELS[view.key]}</h2>
-                  <p className="kprc-adm-sub">تغییرات پس از ذخیره به‌صورت زنده در سایت نمایش داده می‌شوند</p>
-                </div>
-                <div className="kprc-adm-row-acts">
-                  <button
-                    type="button"
-                    className="kprc-adm-act-btn"
-                    disabled={!jsonCheck.ok}
-                    onClick={formatSettingJson}
-                  >
-                    مرتب‌سازی
-                  </button>
-                  <button
-                    type="button"
-                    className="kprc-adm-act-btn"
-                    onClick={() => copyText(settingJson, `set:${view.key}`, "محتوای JSON کپی شد")}
-                  >
-                    <Icon name={copiedKey === `set:${view.key}` ? "check" : "copy"} className="w-3.5 h-3.5" />
-                    <span>{copiedKey === `set:${view.key}` ? "کپی شد" : "کپی"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="kprc-adm-btn-primary"
-                    disabled={savingSetting || !jsonCheck.ok}
-                    onClick={saveSetting}
-                  >
-                    {savingSetting ? "در حال ذخیره" : "ذخیره تغییرات"}
-                  </button>
-                </div>
-              </div>
-              <div className="kprc-adm-json-status-bar">
-                <span className={`kprc-adm-status ${jsonCheck.ok ? "is-ok" : "is-warn"}`}>
-                  <span className="kprc-adm-dot" aria-hidden="true" />
-                  {jsonCheck.ok ? "ساختار JSON معتبر است" : "خطای نحوی JSON"}
-                </span>
-                {!jsonCheck.ok ? (
-                  <bdi dir="ltr" className="kprc-adm-json-err">
-                    {jsonCheck.error}
-                  </bdi>
-                ) : null}
-              </div>
-              <div className="kprc-adm-pad">
-                <textarea
-                  className={`kprc-adm-json${jsonCheck.ok ? "" : " is-invalid"}`}
-                  dir="ltr"
-                  rows={22}
-                  spellCheck={false}
-                  value={settingJson}
-                  onChange={(e) => setSettingJson(e.target.value)}
-                />
-              </div>
-            </div>
+            <SettingsFormEditor
+              settingKey={view.key}
+              settingLabel={SETTING_LABELS[view.key]}
+              settingJson={settingJson}
+              setSettingJson={setSettingJson}
+              onSave={saveSetting}
+              saving={savingSetting}
+              canEdit={user.role === "admin" || user.role === "editor"}
+              jsonValid={jsonCheck.ok}
+              jsonError={!jsonCheck.ok ? jsonCheck.error : undefined}
+              onFormat={formatSettingJson}
+              onCopy={() => copyText(settingJson, `set:${view.key}`, "محتوای JSON کپی شد")}
+              copied={copiedKey === `set:${view.key}`}
+            />
           ) : null}
 
           {/* SUBMISSIONS INBOX */}
@@ -1583,6 +1597,24 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
           ) : null}
 
           {/* SECURITY */}
+          {view.kind === "trash" ? (
+            <TrashPanel
+              userRole={user.role}
+              onNotify={(kind, msg) => show(msg, kind === "ok" ? "success" : "error")}
+              onRefreshOverview={loadOverview}
+            />
+          ) : null}
+
+          {view.kind === "audit" ? <AuditPanel /> : null}
+
+          {view.kind === "users" && user.role === "admin" ? (
+            <UsersPanel
+              currentUserId={user.id}
+              onNotify={(kind, msg) => show(msg, kind === "ok" ? "success" : "error")}
+              onRefreshOverview={loadOverview}
+            />
+          ) : null}
+
           {view.kind === "security" ? (
             <form className="kprc-adm-card kprc-adm-narrow" onSubmit={doChangePassword}>
               <div className="kprc-adm-card-head">

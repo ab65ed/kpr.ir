@@ -1,15 +1,16 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { Icon } from "@/components/Icon";
 import { MapBox } from "@/components/MapBox";
 import { ContactForm } from "@/components/ContactForm";
-import { getContactUs } from "@/lib/api";
+import { getContactUs, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function ContactUsPage() {
-  const contact = await getContactUs();
+  const [contact, headers] = await Promise.all([getContactUs(), getPageHeaders()]);
+  const h = headers.contactUs;
   const [latRaw, lngRaw] = contact.projectLocation.split(",");
   const lat = Number.parseFloat(latRaw) || 35.75525;
   const lng = Number.parseFloat(lngRaw) || 51.40673;
@@ -17,10 +18,10 @@ export default async function ContactUsPage() {
   return (
     <PageShell gap="gap-12" stretch minH breadcrumbs={["تماس با ما"]}>
       <PageHero
-        image="/images/e-service.png"
-        title="با پتروپالایش کنگان در تماس باشید"
-        subtitle="درگاه رسمی ارتباط مستقیم با دفتر مرکزی تهران، مجتمع عملیاتی کنگان و روابط عمومی شرکت"
-        en="Contact Us"
+        image={h.image || "/images/e-service.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-cnt-shell">

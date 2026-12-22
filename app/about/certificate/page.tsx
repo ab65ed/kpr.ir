@@ -2,13 +2,14 @@ import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { CertificateSlider } from "@/components/CertificateSlider";
 import { Icon } from "@/components/Icon";
-import { getCertificates } from "@/lib/api";
+import { getCertificates, getPageHeaders } from "@/lib/api";
 import { asset } from "@/lib/assets";
 
 export const dynamic = "force-dynamic";
 
 export default async function CertificatePage() {
-  const certificates = await getCertificates();
+  const [certificates, headers] = await Promise.all([getCertificates(), getPageHeaders()]);
+  const h = headers.certificate;
 
   return (
     <PageShell
@@ -29,9 +30,10 @@ export default async function CertificatePage() {
       />
 
       <PageHero
-        image="/images/certificate-banner.png"
-        title="گواهینامه‌ها و جوایز"
-        en="Certificates"
+        image={h.image || "/images/certificate-banner.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <CertificateSlider items={certificates} />

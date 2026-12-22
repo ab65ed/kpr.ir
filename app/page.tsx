@@ -13,6 +13,7 @@ import {
   getCounters,
   getEvents,
   getHeroSlides,
+  getPageHeaders,
   getStoryBranches,
   getSystems,
   getValueCards,
@@ -32,6 +33,7 @@ export default async function HomePage() {
     valueCards,
     counters,
     storyBranches,
+    headers,
   ] = await Promise.all([
     getEvents(),
     getAnnouncements(),
@@ -41,6 +43,7 @@ export default async function HomePage() {
     getValueCards(),
     getCounters(),
     getStoryBranches(),
+    getPageHeaders(),
   ]);
 
   return (
@@ -58,9 +61,9 @@ export default async function HomePage() {
               <div className="kprc-na-news col-md-6">
                 <div className="mb-4 flex items-end justify-between gap-4">
                   <div className="flex flex-col gap-1">
-                    <span className="kprc-title-en">Latest News</span>
+                    <span className="kprc-title-en">{headers.homeNewsEn}</span>
                     <h3 className="text-6 font-extrabold text-primary-400">
-                      اخبار شرکت پتروپالایش کنگان
+                      {headers.homeNewsTitle}
                     </h3>
                   </div>
                   <Link
@@ -79,10 +82,10 @@ export default async function HomePage() {
                 <div className="kprc-ann-panel w-full bg-white rounded-3xl shadow-xl p-6 <md:p-4 flex flex-col gap-4">
                   <div className="flex flex-col gap-1 w-full">
                     <span className="kprc-title-en">
-                      Organizational Announcements
+                      {headers.homeAnnEn}
                     </span>
                     <h3 className="text-6 <md:text-5 font-extrabold text-primary-400">
-                      اطلاعیه‌های سازمانی
+                      {headers.homeAnnTitle}
                     </h3>
                   </div>
 

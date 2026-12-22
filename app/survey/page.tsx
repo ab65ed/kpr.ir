@@ -1,17 +1,19 @@
-﻿import { PageShell } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SurveyForm } from "@/components/SurveyForm";
+import { getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export default function SurveyPage() {
+export default async function SurveyPage() {
+  const h = (await getPageHeaders()).survey;
   return (
     <PageShell stretch minH breadcrumbs={["تماس با ما", "نظرسنجی"]}>
       <PageHero
-        image="/images/survey.jpg"
-        title="نظرسنجی رضایت مشتریان"
-        subtitle="ارزیابی کیفیت محصولات، زمان تحویل و خدمات بازرگانی شرکت پتروپالایش کنگان"
-        en="Customer Survey"
+        image={h.image || "/images/survey.jpg"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
       <SurveyForm />
     </PageShell>

@@ -1,8 +1,8 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { Icon } from "@/components/Icon";
 import { asset } from "@/lib/assets";
-import { getEvents } from "@/lib/api";
+import { getEvents, getPageHeaders } from "@/lib/api";
 import { formatJalaliFull, JALALI_MONTHS, jalaliMonthKey } from "@/lib/jalali";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,17 @@ function formatMonthLabel(key: string) {
   return JALALI_MONTHS[idx] ? `${JALALI_MONTHS[idx]} ${y}` : key;
 }
 
-function PageTitle({ current }: { current: string }) {
+function PageTitle({
+  current,
+  en,
+  title,
+  subtitle,
+}: {
+  current: string;
+  en: string;
+  title: string;
+  subtitle: string;
+}) {
   return (
     <div className="page-title-bg">
       <div id="page-title" className="page-title dark medium">
@@ -24,14 +34,10 @@ function PageTitle({ current }: { current: string }) {
             <div className="center-v">
               <div className="title-area">
                 <span className="kprc-title-en kprc-title-en--light kprc-title-en--center">
-                  KPRC NEWSROOM &amp; EVENTS
+                  {en}
                 </span>
-                <h1 className="main-title bold mt-2">
-                  رویدادهای <span>پتروپالایش کنگان</span>
-                </h1>
-                <p className="kprc-ev-hero-sub">
-                  تازه‌ترین اخبار، دستاوردهای عملیاتی و رویدادهای رسمی شرکت پتروپالایش کنگان
-                </p>
+                <h1 className="main-title bold mt-2">{title}</h1>
+                <p className="kprc-ev-hero-sub">{subtitle}</p>
                 <nav className="pagetitle-breadcrumbs-box" aria-label="مسیر صفحه">
                   <ul>
                     <li>
@@ -58,7 +64,8 @@ export default async function EventsPage({
   searchParams: Promise<{ page?: string; month?: string }>;
 }) {
   const params = await searchParams;
-  const events = await getEvents();
+  const [events, headers] = await Promise.all([getEvents(), getPageHeaders()]);
+  const h = headers.events;
 
   // Extract distinct recent Jalali months for 1-click editorial filtering
   const distinctMonths: string[] = [];
@@ -108,7 +115,12 @@ export default async function EventsPage({
 
   return (
     <PageShell stretch wrapperClass="w-full flex flex-col items-stretch">
-      <PageTitle current={monthName ?? "رویدادها"} />
+      <PageTitle
+        current={monthName ?? "رویدادها"}
+        en={h.en || "KPRC NEWSROOM & EVENTS"}
+        title={h.title}
+        subtitle={h.subtitle || ""}
+      />
 
       <div className="kprc-ev-shell">
         <div className="kprc-ev-toolbar">

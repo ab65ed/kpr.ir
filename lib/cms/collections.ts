@@ -449,6 +449,7 @@ export function isValidCollection(key: string): key is CollectionKey {
 }
 
 export const SETTING_LABELS: Record<string, string> = {
+  page_headers: "تیترها و بنرهای همه صفحات",
   footer: "فوتر و لینک‌های پایین صفحه",
   contact: "اطلاعات تماس و موقعیت مکانی",
   nav: "منوی ناوبری هدر",

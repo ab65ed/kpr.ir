@@ -1,20 +1,21 @@
-﻿import { PageShell } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { AuctionBoard } from "@/components/AuctionBoard";
-import { getAuctions } from "@/lib/api";
+import { getAuctions, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function AuctionPage() {
-  const auctions = await getAuctions();
+  const [auctions, headers] = await Promise.all([getAuctions(), getPageHeaders()]);
+  const h = headers.auction;
 
   return (
     <PageShell stretch minH breadcrumbs={["مناقصات و مزایدات"]}>
       <PageHero
-        image="/images/multimedia.png"
-        title="مناقصات و مزایدات"
-        subtitle="فهرست آگهی‌های رسمی مناقصه و مزایده شرکت پتروپالایش کنگان"
-        en="Tenders & Auctions"
+        image={h.image || "/images/multimedia.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
       <AuctionBoard auctions={auctions} />
     </PageShell>

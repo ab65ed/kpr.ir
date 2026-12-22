@@ -1,22 +1,23 @@
-﻿import { PageShell } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
 import { Icon } from "@/components/Icon";
-import { getElectronicServices } from "@/lib/api";
+import { getElectronicServices, getPageHeaders } from "@/lib/api";
 import { asset } from "@/lib/assets";
 
 export const dynamic = "force-dynamic";
 
 export default async function EServicePage() {
-  const services = await getElectronicServices();
+  const [services, headers] = await Promise.all([getElectronicServices(), getPageHeaders()]);
+  const h = headers.eService;
 
   return (
     <PageShell stretch minH breadcrumbs={["خدمات الکترونیک"]}>
       <PageHero
-        image="/images/e-service.png"
-        title="خدمات الکترونیک"
-        subtitle="کارمندان شرکت پتروپالایش کنگان از راه‌های زیر به سامانه‌ها و اطلاعات سازمانی خود دسترسی خواهند داشت"
-        en="E-Services"
+        image={h.image || "/images/e-service.png"}
+        title={h.title}
+        subtitle={h.subtitle}
+        en={h.en}
       />
 
       <div className="kprc-port-shell">
@@ -63,7 +64,7 @@ export default async function EServicePage() {
         </section>
 
         <section className="flex flex-col gap-6 kprc-rv" aria-label="الزامات دسترسی به حساب کاربری">
-          <SectionTitle>الزامات دسترسی به حساب کاربری</SectionTitle>
+          <SectionTitle>{h.sectionTitle || "الزامات دسترسی به حساب کاربری"}</SectionTitle>
           <p className="text-start kprc-text-muted font-medium m-0">
             برای دسترسی به حساب کاربری خود در هر بخش به موارد زیر نیاز خواهید داشت
           </p>
