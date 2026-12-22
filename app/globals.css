@@ -598,6 +598,7 @@ thead.bg-primary-500 {
 }
 
 .kprc-btn-primary {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -8849,6 +8850,7 @@ a.eager-sys-row {
 
 /* Act 2 — Official Executive Letterhead Sheet */
 .kprc-ceo-letter {
+  box-sizing: border-box;
   position: relative;
   overflow: hidden;
   width: 100%;
@@ -13907,6 +13909,7 @@ a.kprc-cnt-ch-val:hover {
 }
 
 .kprc-job-cta {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16223,4 +16226,53 @@ button.kprc-adm-kpi:hover {
   .kprc-adm-form-grid,
   .kprc-adm-kv-grid { grid-template-columns: 1fr; }
   .kprc-adm-kv-row { grid-template-columns: 1fr; gap: 4px; }
+  .kprc-adm-table-wrap { -webkit-overflow-scrolling: touch; }
+  .kprc-adm-table th,
+  .kprc-adm-table td { padding: 10px 12px; }
 }
+
+/* Mobile & tablet defensive box-sizing and container safety */
+.kprc-ceo-shell,
+.kprc-ceo-masthead,
+.kprc-ceo-prose,
+.kprc-cert-card,
+.kprc-cert-media,
+.kprc-cert-content,
+.kprc-btn-disabled,
+.kprc-auc-table-wrap {
+  box-sizing: border-box;
+}
+
+.kprc-ceo-prose {
+  width: 100%;
+}
+
+.kprc-auc-table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.9px) {
+  .kprc-cert-card {
+    flex-direction: column !important;
+  }
+  .kprc-cert-media,
+  .kprc-cert-content {
+    width: 100%;
+    flex-basis: auto !important;
+  }
+  .kprc-ceo-masthead {
+    padding: 1.35rem 1rem;
+  }
+  .kprc-ceo-letter {
+    padding: 1.65rem 1.1rem;
+  }
+  .kprc-ceo-gratitude,
+  .kprc-ceo-highlight {
+    padding: 1rem 1.05rem;
+  }
+  .kprc-ceo-signoff {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
