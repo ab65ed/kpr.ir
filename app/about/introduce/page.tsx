@@ -129,13 +129,29 @@ export default async function IntroducePage() {
           className="kprc-intro-export-banner kprc-intro-export shadow-xl"
           aria-label="ظرفیت صادراتی و توسعه اقتصادی"
         >
+          <svg className="kprc-intro-export-schematic" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="kprc-export-route" x1="120" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#FFFFFF" stopOpacity="0.9" />
+                <stop offset="0.55" stopColor="#6EE7B7" stopOpacity="0.75" />
+                <stop offset="1" stopColor="#6EE7B7" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(255,255,255,0.10)" strokeWidth="1">
+              <path d="M0 85H1200M0 170H1200M0 255H1200M200 0V340M400 0V340M600 0V340M800 0V340M1000 0V340" />
+            </g>
+            <path d="M560 300C440 300 360 150 220 150H120" stroke="url(#kprc-export-route)" strokeWidth="2" />
+            <circle cx="220" cy="150" r="5" fill="#6EE7B7" />
+            <circle cx="120" cy="150" r="5" fill="#FFFFFF" />
+            <path d="M138 142L120 150L138 158" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <div className="kprc-intro-export-copy">
             <span className="kprc-title-en kprc-title-en--light">
               EXPORT &amp; ECONOMIC IMPACT
             </span>
+            <h3>ظرفیت صادراتی و توسعه اقتصادی</h3>
             <p>{ov.exportText}</p>
           </div>
-          <img alt="توسعه صادرات و ارزش افزوده پتروپالایش کنگان" className="kprc-intro-export-img" src={ov.exportImage} />
         </section>
 
         <section className="kprc-intro-exhibit" aria-label="نمودار زنجیره ارزش">
