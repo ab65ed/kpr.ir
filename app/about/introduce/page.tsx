@@ -2,6 +2,7 @@ import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { ShareholderDiagram } from "@/components/ShareholderDiagram";
 import { GroupStructureDiagram } from "@/components/GroupStructureDiagram";
+import { IntroMapPanel } from "@/components/IntroMapPanel";
 import { getIntroduceData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,7 @@ export default async function IntroducePage() {
         <section className="kprc-intro-overview" aria-label="معرفی پتروپالایش کنگان">
           <div className="kprc-intro-overview-copy">
             <div className="kprc-intro-sec-head">
-              <span className="kprc-title-en">About KPRC</span>
+              <span className="kprc-title-en">ABOUT KPRC</span>
               <div className="kprc-display">
                 <span className="kprc-display-sub">{ov.subtitle}</span>
                 <h2 className="kprc-display-title">
@@ -57,13 +58,12 @@ export default async function IntroducePage() {
             ))}
           </div>
 
-          <div className="kprc-intro-media-box">
-            <img alt="مجتمع پتروپالایش کنگان" className="kprc-intro-media-img" src={ov.aboutImage} />
-            <div className="kprc-intro-loc-pill">
-              <strong>{ov.locationTitle}</strong>
-              <span>{ov.locationSub}</span>
-            </div>
-          </div>
+          <IntroMapPanel
+            locationTitle={ov.locationTitle}
+            locationSub={ov.locationSub}
+            feedstockStat={ov.feedstockStat}
+            feedstockUnit={ov.feedstockUnit}
+          />
         </section>
 
         <section
