@@ -24,11 +24,17 @@ export function Header({ nav }: { nav: NavLink[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [pinnedMenu, setPinnedMenu] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const menuBtnRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  const closeMenus = () => {
+    setPinnedMenu(null);
+    setOpenMenu(null);
+  };
 
   const closeDrawer = () => {
     setOpen(false);
@@ -36,20 +42,20 @@ export function Header({ nav }: { nav: NavLink[] }) {
   };
 
   useEffect(() => {
-    setOpenMenu(null);
+    closeMenus();
   }, [pathname]);
 
   useEffect(() => {
     if (!openMenu) return;
     const onDocDown = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
+        closeMenus();
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         const btn = menuBtnRefs.current.get(openMenu);
-        setOpenMenu(null);
+        closeMenus();
         btn?.focus();
       }
     };
@@ -113,19 +119,27 @@ export function Header({ nav }: { nav: NavLink[] }) {
   // split the menu around the centered logo (RTL: start = right side)
   const mid = Math.ceil(nav.length / 2);
 
-  const renderItem = (item: NavLink, end: boolean) => {
+  const renderItem = (item: NavLink, end: boolean, idx: number) => {
     const active = isActive(item.href);
     const hasActiveChild = Boolean(item.children?.some((c) => isActive(c.href)));
     const linkCls =
       "kprc-header-link" + (active || hasActiveChild ? " kprc-header-link--active" : "");
     if (item.children?.length) {
       const menuOpen = openMenu === item.title;
+      const dropdownId = `kprc-dropdown-${idx}`;
       return (
         <div
           className={`relative group${menuOpen ? " is-menu-open" : ""}`}
           key={item.title}
-          onMouseEnter={() => setOpenMenu(item.title)}
-          onMouseLeave={() => setOpenMenu(null)}
+          onMouseEnter={() => {
+            setPinnedMenu((cur) => (cur === item.title ? cur : null));
+            setOpenMenu(item.title);
+          }}
+          onMouseLeave={() => {
+            if (pinnedMenu !== item.title) {
+              setOpenMenu((cur) => (cur === item.title ? null : cur));
+            }
+          }}
         >
           <button
             type="button"
@@ -135,17 +149,22 @@ export function Header({ nav }: { nav: NavLink[] }) {
             }}
             aria-haspopup="true"
             aria-expanded={menuOpen}
-            aria-controls={`kprc-dropdown-${item.title}`}
+            aria-controls={dropdownId}
             className={linkCls}
-            onClick={() =>
-              setOpenMenu((cur) => (cur === item.title ? null : item.title))
-            }
+            onClick={() => {
+              if (pinnedMenu === item.title) {
+                closeMenus();
+              } else {
+                setPinnedMenu(item.title);
+                setOpenMenu(item.title);
+              }
+            }}
           >
             <span>{item.title}</span>
             <Icon name="chevronDown" className="icon text-sm kprc-nav-chevron" />
           </button>
           <div
-            id={`kprc-dropdown-${item.title}`}
+            id={dropdownId}
             className={
               "hidden kprc-dropdown-wrap absolute top-full z-20" +
               (end ? " kprc-dropdown-wrap--end" : " kprc-dropdown-wrap--start")
@@ -157,7 +176,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
                   key={child.title}
                   href={child.href}
                   aria-current={isActive(child.href) ? "page" : undefined}
-                  onClick={() => setOpenMenu(null)}
+                  onClick={closeMenus}
                   className={`kprc-dropdown-link ${
                     isActive(child.href) ? "kprc-dropdown-link--active" : ""
                   }`}
@@ -189,7 +208,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
           aria-label="منوی اصلی"
           className="kprc-header-nav kprc-header-nav--start"
         >
-          {nav.slice(0, mid).map((i) => renderItem(i, false))}
+          {nav.slice(0, mid).map((i, idx) => renderItem(i, false, idx))}
         </nav>
 
         <Link
@@ -205,7 +224,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
           aria-label="منوی اصلی ادامه"
           className="kprc-header-nav kprc-header-nav--end"
         >
-          {nav.slice(mid).map((i) => renderItem(i, true))}
+          {nav.slice(mid).map((i, idx) => renderItem(i, true, mid + idx))}
         </nav>
 
         <button
@@ -248,16 +267,17 @@ export function Header({ nav }: { nav: NavLink[] }) {
                 <Icon name="closeCircle" className="w-6 h-6" />
               </button>
             </div>
-            {nav.map((item) => {
+            {nav.map((item, idx) => {
               if (item.children?.length) {
                 const hasActiveChild = item.children.some((c) => isActive(c.href));
                 const isOpen = expanded[item.title] ?? hasActiveChild;
+                const submenuId = `kprc-submenu-${idx}`;
                 return (
                   <div className="flex flex-col text-base" key={item.title}>
                     <button
                       type="button"
                       aria-expanded={isOpen}
-                      aria-controls={`kprc-submenu-${item.title}`}
+                      aria-controls={submenuId}
                       onClick={() =>
                         setExpanded((prev) => ({
                           ...prev,
@@ -275,7 +295,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
                       />
                     </button>
                     <div
-                      id={`kprc-submenu-${item.title}`}
+                      id={submenuId}
                       className={`${isOpen ? "flex" : "hidden"} ps-4 flex-col bg-gray-50`}
                     >
                       {item.children.map((child) => (
