@@ -9773,6 +9773,269 @@ a.eager-sys-row {
   }
 }
 
+/* Act 6b — Interactive Group & Partners Structure */
+.kprc-group {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 560;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(24, 151, 72, 0.08) 0%, rgba(250, 252, 251, 0) 55%),
+    #f8faf9;
+  border: 1px solid rgba(15, 38, 28, 0.08);
+  overflow: hidden;
+}
+.kprc-group-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kprc-group-trunk {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kprc-group-bus {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+.kprc-group.is-visible .kprc-group-trunk,
+.kprc-group.is-visible .kprc-group-bus {
+  stroke-dashoffset: 0;
+}
+.kprc-group-branch {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.kprc-group-branch path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, stroke-width 0.3s ease;
+}
+.kprc-group-branch circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.3s ease;
+}
+.kprc-group.is-visible .kprc-group-branch {
+  opacity: 1;
+}
+.kprc-group.is-visible .kprc-group-branch path {
+  stroke-dashoffset: 0;
+}
+.kprc-group.is-visible .kprc-group-branch circle {
+  transform: scale(1);
+}
+.kprc-group.has-active .kprc-group-branch:not(.is-active) {
+  opacity: 0.28;
+}
+.kprc-group-root {
+  position: absolute;
+  left: 50%;
+  top: 3.9%;
+  width: 28%;
+  min-height: 98px;
+  transform: translateX(-50%) translateY(-18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  border-top: 3px solid #094C22;
+  box-shadow: 0 14px 32px -12px rgba(10, 27, 19, 0.22);
+  opacity: 0;
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.kprc-group.is-visible .kprc-group-root {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.kprc-group-root-img {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ebf8f0;
+  padding: 0.4rem;
+}
+.kprc-group-root-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.kprc-group-root-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: right;
+}
+.kprc-group-root-copy em {
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #189748;
+}
+.kprc-group-root-copy strong {
+  font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+  font-weight: 900;
+  color: #102a1e;
+  line-height: 1.4;
+}
+.kprc-group-card {
+  position: absolute;
+  top: 53.6%;
+  width: 22%;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  padding: 3.2rem 0.9rem 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  border-bottom: 3px solid #094C22;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(10, 27, 19, 0.06);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.kprc-group.is-visible .kprc-group-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+.kprc-group.is-visible .kprc-group-card.is-active,
+.kprc-group.is-visible .kprc-group-card:hover,
+.kprc-group.is-visible .kprc-group-card:focus-visible {
+  transform: translateY(-8px);
+  border-color: rgba(24, 151, 72, 0.45);
+  border-bottom-color: #52d985;
+  box-shadow: 0 20px 38px -12px rgba(10, 27, 19, 0.26);
+  transition-delay: 0ms;
+  z-index: 3;
+  outline: none;
+}
+.kprc-group.has-active .kprc-group-card:not(.is-active) {
+  opacity: 0.42;
+}
+.kprc-group-card-logo {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: #ffffff;
+  box-shadow: 0 8px 22px -6px rgba(10, 27, 19, 0.24);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.kprc-group-card.is-active .kprc-group-card-logo,
+.kprc-group-card:hover .kprc-group-card-logo,
+.kprc-group-card:focus-visible .kprc-group-card-logo {
+  transform: translateX(-50%) scale(1.1);
+  border-color: #6ee7b7;
+  box-shadow: 0 12px 28px -6px rgba(24, 151, 72, 0.42);
+}
+.kprc-group-card-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kprc-group-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.kprc-group-card-index {
+  padding: 0.16rem 0.5rem;
+  border-radius: 9999px;
+  background: #ebf8f0;
+  color: #094c22;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.kprc-group-card-code {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #64748b;
+}
+.kprc-group-card-name {
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  font-weight: 900;
+  line-height: 1.55;
+  color: #102a1e;
+}
+
+@media (max-width: 960px) {
+  .kprc-group {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2.25rem;
+    padding: 1.5rem 1.25rem;
+  }
+  .kprc-group-svg {
+    display: none;
+  }
+  .kprc-group-root,
+  .kprc-group-card {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    transform: translateY(12px);
+  }
+  .kprc-group.is-visible .kprc-group-root,
+  .kprc-group.is-visible .kprc-group-card,
+  .kprc-group.is-visible .kprc-group-card:hover,
+  .kprc-group.is-visible .kprc-group-card:focus-visible {
+    transform: none;
+  }
+  .kprc-group-card {
+    min-height: 140px;
+    padding-top: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kprc-group-trunk,
+  .kprc-group-bus,
+  .kprc-group-branch,
+  .kprc-group-branch path,
+  .kprc-group-branch circle,
+  .kprc-group-root,
+  .kprc-group-card {
+    transition-duration: 0.01ms !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .kprc-group-root {
+    transform: translateX(-50%) !important;
+  }
+}
+
 /* Act 7 — Corporate Identity Dossier */
 .kprc-intro-dossier {
   position: relative;

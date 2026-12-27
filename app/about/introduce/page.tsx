@@ -1,6 +1,7 @@
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { ShareholderDiagram } from "@/components/ShareholderDiagram";
+import { GroupStructureDiagram } from "@/components/GroupStructureDiagram";
 import { getIntroduceData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -175,14 +176,12 @@ export default async function IntroducePage() {
           <ShareholderDiagram />
         </section>
 
-        <section className="kprc-intro-exhibit" aria-label="شرکت‌های همکار">
+        <section className="kprc-intro-exhibit" aria-label="شرکت‌های همکار و ساختار مجموعه">
           <div className="kprc-intro-sec-head">
             <span className="kprc-title-en">GROUP &amp; PARTNERS</span>
-            <h3 className="kprc-intro-sec-title">شرکت‌های همکار و مجموعه</h3>
+            <h3 className="kprc-intro-sec-title">شرکت‌های همکار و ساختار مجموعه</h3>
           </div>
-          <div className="kprc-intro-exhibit-frame">
-            <img alt="شرکت‌های همکار" src={ov.companiesImage} loading="lazy" />
-          </div>
+          <GroupStructureDiagram />
         </section>
 
         <section
