@@ -105,7 +105,8 @@ export async function getFooter(): Promise<FooterFullInfo> {
   if (!quickLinks.some((l) => l.href === "/e-service")) {
     quickLinks.push({ title: "خدمات الکترونیک", href: "/e-service" });
   }
-  return { ...footer, quickLinks };
+  const usefulLinks = (footer.usefulLinks ?? []).filter((l) => l.href !== "/e-service");
+  return { ...footer, quickLinks, usefulLinks };
 }
 
 export async function getContactUs(): Promise<ContactFullInfo> {

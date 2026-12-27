@@ -9999,6 +9999,7 @@ a.eager-sys-row {
     align-items: center;
     gap: 1rem;
     padding: 1.5rem 1.25rem;
+    box-sizing: border-box;
   }
   .kprc-shareholders-svg,
   .kprc-sh-guides,
@@ -10011,6 +10012,7 @@ a.eager-sys-row {
     left: auto;
     top: auto;
     width: min(68%, 230px);
+    box-sizing: border-box;
     transform: scale(0.94);
   }
   .kprc-shareholders.is-visible .kprc-shareholders-core {
@@ -10021,7 +10023,9 @@ a.eager-sys-row {
   .kprc-sh-card--end {
     position: relative;
     inset: auto;
+    top: auto !important;
     width: 100%;
+    box-sizing: border-box;
     transform: translateY(12px);
   }
   .kprc-shareholders.is-visible .kprc-shareholders-card,
@@ -10044,6 +10048,9 @@ a.eager-sys-row {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 961px) {
   .kprc-shareholders-core {
     transform: translate(-50%, -50%) !important;
   }
@@ -10269,8 +10276,9 @@ a.eager-sys-row {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 2.25rem;
+    gap: 3.25rem;
     padding: 1.5rem 1.25rem;
+    box-sizing: border-box;
   }
   .kprc-group-svg {
     display: none;
@@ -10279,7 +10287,11 @@ a.eager-sys-row {
   .kprc-group-card {
     position: relative;
     inset: auto;
+    right: auto !important;
+    left: auto !important;
+    top: auto !important;
     width: 100%;
+    box-sizing: border-box;
     transform: translateY(12px);
   }
   .kprc-group.is-visible .kprc-group-root,
@@ -10307,6 +10319,9 @@ a.eager-sys-row {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 961px) {
   .kprc-group-root {
     transform: translateX(-50%) !important;
   }
@@ -10585,10 +10600,15 @@ a.eager-sys-row {
 
 @media (max-width: 960px) {
   .kprc-intro-overview,
+  .kprc-intro-feedstock,
   .kprc-intro-phases,
   .kprc-intro-roadmap,
   .kprc-intro-export {
     grid-template-columns: 1fr;
+  }
+  .kprc-intro-feedstock {
+    min-height: auto;
+    gap: 1.5rem;
   }
   .kprc-intro-overview,
   .kprc-intro-feedstock,
@@ -10609,10 +10629,16 @@ a.eager-sys-row {
     background-position: center, center;
   }
   .kprc-intro-feedstock-stat {
+    width: 100%;
+    box-sizing: border-box;
     padding-inline-start: 0;
     border-inline-start: 0;
     border-top: 1px solid rgba(110, 231, 183, 0.38);
     padding-top: 1.25rem;
+  }
+  .kprc-intro-feedstock-stat strong {
+    font-size: clamp(2.15rem, 10.5vw, 3.2rem);
+    max-width: 100%;
   }
 }
 
