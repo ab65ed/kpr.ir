@@ -11,8 +11,17 @@ export function Footer({
   footer: FooterFullInfo;
   contact: ContactUsInfo;
 }) {
-  const firstAddress = footer.firstAddress || contact?.address;
-  const secondAddress = footer.secondAddress || contact?.projectAddress;
+  const stripLabel = (value?: string, label?: string) => {
+    let out = (value ?? "").trim();
+    if (label && out.startsWith(label)) out = out.slice(label.length).trim();
+    return out.replace(/^[:\s\u00a0]+/, "");
+  };
+  const firstAddress = stripLabel(footer.firstAddress || contact?.address, "آدرس دفتر مرکزی:");
+  const secondAddress = stripLabel(footer.secondAddress || contact?.projectAddress, "آدرس مجتمع:");
+  const phoneNumbers = (footer.phones ?? "")
+    .split(/\s+-\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const quickLinks = footer.quickLinks ?? [];
   const usefulLinks = footer.usefulLinks ?? [];
 
@@ -35,7 +44,7 @@ export function Footer({
                     </Link>
                   </p>
                   <h3 className="bold mb-10">درباره شرکت</h3>
-                  <p>{footer.aboutText ?? ""}</p>
+                  <p className="kprc-footer-about">{footer.aboutText ?? ""}</p>
                 </div>
               </div>
             </div>
@@ -77,37 +86,39 @@ export function Footer({
               <div className="dng-column-inner">
                 <div className="dngTextBox">
                   <h3 className="bold mb-10">اطلاعات تماس</h3>
-                  <div className="icon-box17">
-                    <div className="cont">
-                      <p>
-                        <span className="sico pin">
-                          <Icon name="pin" />
-                        </span>
-                        <strong>آدرس دفتر مرکزی:</strong> {firstAddress}
-                      </p>
+                  <div className="kprc-footer-contact">
+                    <div className="kprc-footer-contact-item">
+                      <span className="kprc-footer-contact-icon" aria-hidden="true">
+                        <Icon name="pin" />
+                      </span>
+                      <div>
+                        <span className="kprc-footer-contact-label">آدرس دفتر مرکزی</span>
+                        <p className="kprc-footer-contact-val">{firstAddress}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="icon-box17">
-                    <div className="cont">
-                      <p>
-                        <span className="sico pin">
-                          <Icon name="pin" />
-                        </span>
-                        <strong>آدرس مجتمع:</strong> {secondAddress}
-                      </p>
+                    <div className="kprc-footer-contact-item">
+                      <span className="kprc-footer-contact-icon" aria-hidden="true">
+                        <Icon name="pin" />
+                      </span>
+                      <div>
+                        <span className="kprc-footer-contact-label">آدرس مجتمع</span>
+                        <p className="kprc-footer-contact-val">{secondAddress}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="icon-box17">
-                    <div className="cont">
-                      <p>
-                        <span className="sico size-21">
-                          <Icon name="phone" />
-                        </span>
-                        <strong>شماره تلفن (خط مستقیم):</strong>
-                        <a href={`tel:${footer.phones}`} title={footer.phones}>
-                          <strong>{footer.phones}</strong>
-                        </a>
-                      </p>
+                    <div className="kprc-footer-contact-item">
+                      <span className="kprc-footer-contact-icon" aria-hidden="true">
+                        <Icon name="phone" />
+                      </span>
+                      <div>
+                        <span className="kprc-footer-contact-label">شماره تلفن (خط مستقیم)</span>
+                        <div className="kprc-footer-contact-tels">
+                          {phoneNumbers.map((num) => (
+                            <a key={num} className="kprc-footer-contact-val" href={`tel:${num}`} title={num} dir="ltr">
+                              {num}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
