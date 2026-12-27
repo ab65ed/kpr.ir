@@ -1,5 +1,6 @@
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
+import { ShareholderDiagram } from "@/components/ShareholderDiagram";
 import { getIntroduceData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -166,14 +167,12 @@ export default async function IntroducePage() {
           </div>
         </section>
 
-        <section className="kprc-intro-exhibit" aria-label="نمودار زنجیره ارزش">
+        <section className="kprc-intro-exhibit" aria-label="ساختار سهامداران پتروپالایش کنگان">
           <div className="kprc-intro-sec-head">
-            <span className="kprc-title-en">VALUE CHAIN ARCHITECTURE</span>
-            <h3 className="kprc-intro-sec-title">نمودار زنجیره ارزش پتروپالایش کنگان</h3>
+            <span className="kprc-title-en">SHAREHOLDERS · OWNERSHIP STRUCTURE</span>
+            <h3 className="kprc-intro-sec-title">ساختار سهامداران پتروپالایش کنگان</h3>
           </div>
-          <div className="kprc-intro-exhibit-frame">
-            <img alt="نمودار زنجیره ارزش" src={ov.valueChainImage} loading="lazy" />
-          </div>
+          <ShareholderDiagram />
         </section>
 
         <section className="kprc-intro-exhibit" aria-label="شرکت‌های همکار">
