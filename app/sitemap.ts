@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAuctions, getEvents, getJobs } from "@/lib/api";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://kpr-co.com").replace(/\/$/, "");
+  const baseUrl = siteUrl;
   const now = new Date();
 
   const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({

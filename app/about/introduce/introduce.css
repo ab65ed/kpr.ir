@@ -1,0 +1,1391 @@
+/* Introduce-page styles, split from globals.css; loaded only on
+   /about/introduce. Cascade: after globals.css, as before. */
+/* ==========================================================================
+   Company Introduction Page (/about/introduce) — Executive Corporate Profile
+   ========================================================================== */
+.kprc-intro-shell {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+.kprc-intro-sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.kprc-intro-sec-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+  font-weight: 900;
+  line-height: 1.45;
+  color: #102a1e;
+}
+
+/* Act 1 — Executive Overview & Interactive Geolocation */
+.kprc-intro-overview {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 2.5rem;
+  align-items: center;
+  padding: 2.5rem 2.75rem;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  box-shadow: 0 4px 14px rgba(10, 27, 19, 0.04), 0 22px 48px -24px rgba(10, 27, 19, 0.16);
+}
+.kprc-intro-overview::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6EE7B7 0%, #189748 100%);
+}
+.kprc-intro-overview-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.kprc-intro-overview-copy > * {
+  animation: kprcIntroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.kprc-intro-overview-copy > :nth-child(2) { animation-delay: 0.1s; }
+.kprc-intro-overview-copy > :nth-child(3) { animation-delay: 0.18s; }
+.kprc-intro-overview-copy > :nth-child(4) { animation-delay: 0.26s; }
+@keyframes kprcIntroRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.kprc-intro-overview-copy .kprc-display-title {
+  padding-inline-end: 1rem;
+  border-inline-end: 3px solid #52D985;
+  padding-block: 0.1rem;
+}
+.kprc-intro-lead-p {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 2;
+  color: #102a1e;
+  text-align: justify;
+}
+.kprc-intro-overview-copy p:not(.kprc-intro-lead-p) {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 2.08;
+  color: #334155;
+  text-align: justify;
+}
+
+.kprc-intro-map {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  border-radius: 1.15rem;
+  background: #0A1B13;
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  padding: 0.85rem;
+  box-shadow: 0 18px 40px -18px rgba(0, 20, 10, 0.45);
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Entrance state only when JS armed it (below viewport); no-JS stays visible */
+.kprc-intro-map.is-armed:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.kprc-intro-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.15rem 0.25rem;
+}
+.kprc-intro-map-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.kprc-intro-map-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(110, 231, 183, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.kprc-intro-map-tab:hover {
+  border-color: rgba(110, 231, 183, 0.65);
+  color: #ffffff;
+}
+.kprc-intro-map-tab:focus-visible {
+  border-color: rgba(110, 231, 183, 0.65);
+  color: #ffffff;
+  outline: 2px solid #6ee7b7;
+  outline-offset: 2px;
+}
+.kprc-intro-map-tab.is-active {
+  /* white on #0f6a31 = 6.72:1 (AA); was #189748 at 3.78:1 */
+  background: #0f6a31;
+  border-color: #52d985;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(24, 151, 72, 0.45);
+}
+.kprc-intro-map-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: #071c22;
+}
+.kprc-intro-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.kprc-map-camera {
+  transform-box: view-box;
+  transform-origin: 300px 210px;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kprc-intro-map.is-kangan .kprc-map-camera {
+  transform: scale(1.32) translate(30px, 12px);
+}
+.kprc-intro-map.is-offshore .kprc-map-camera {
+  transform: scale(1.3) translate(-24px, -58px);
+}
+.kprc-map-routes path {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, stroke 0.4s ease, stroke-width 0.4s ease;
+}
+.kprc-intro-map.is-armed:not(.is-visible) .kprc-map-routes path {
+  stroke-dashoffset: 220;
+}
+.kprc-intro-map.is-offshore .kprc-map-routes path:first-child {
+  stroke: #ffffff;
+  stroke-width: 2.4;
+}
+.kprc-map-marker {
+  transition: opacity 0.45s ease;
+}
+.kprc-map-marker circle,
+.kprc-map-marker text {
+  transition: filter 0.35s ease, fill 0.35s ease, transform 0.35s ease;
+}
+.kprc-intro-map.is-kangan .kprc-map-marker--assaluyeh,
+.kprc-intro-map.is-kangan .kprc-map-marker--offshore,
+.kprc-intro-map.is-offshore .kprc-map-marker--assaluyeh {
+  opacity: 0.55;
+}
+/* SVG labels scale with the 600-unit viewBox; enlarge them on small
+   screens so they stay readable (~9–10px effective at 320px wide). */
+@media (max-width: 640px) {
+  .kprc-map-label { font-size: 17px; }
+  .kprc-map-label--lg { font-size: 19px; }
+  .kprc-map-label--sm { font-size: 15px; }
+}
+.kprc-intro-map.is-offshore .kprc-map-marker--offshore circle:last-of-type {
+  fill: #ffffff;
+}
+.kprc-map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kprcMapPulse 2.6s ease-out infinite;
+}
+@keyframes kprcMapPulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.kprc-intro-map-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  padding: 0.8rem 1rem;
+  background: rgba(6, 20, 13, 0.92);
+  border-top: 1px solid rgba(110, 231, 183, 0.24);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+.kprc-intro-map-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(82, 217, 133, 0.16);
+  border: 1px solid rgba(110, 231, 183, 0.4);
+  color: #6ee7b7;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.kprc-intro-map-readout strong {
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+.kprc-intro-map-readout > span:last-child {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kprc-intro-overview-copy > *,
+  .kprc-intro-map,
+  .kprc-map-camera,
+  .kprc-map-routes path,
+  .kprc-map-pulse {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    stroke-dashoffset: 0 !important;
+    /* final transforms preserved: map camera zoom states still apply */
+  }
+}
+
+/* Act 2 — Feedstock Spotlight Callout */
+.kprc-intro-feedstock {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 2.5rem;
+  min-height: 320px;
+  padding: 3rem 3.25rem;
+  border-radius: 1.45rem;
+  color: #ffffff;
+}
+.kprc-intro-feedstock-schematic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kprc-intro-feedstock-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.kprc-intro-feedstock-copy h3 {
+  margin: 0;
+  padding-inline-end: 1rem;
+  border-inline-end: 3px solid #52D985;
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-weight: 900;
+  line-height: 1.45;
+  color: #ffffff;
+}
+.kprc-intro-feedstock-copy p {
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  font-weight: 600;
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.94);
+  text-align: justify;
+}
+.kprc-intro-feedstock-stat {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding-inline-start: 2.25rem;
+  border-inline-start: 1px solid rgba(110, 231, 183, 0.38);
+  text-align: center;
+}
+.kprc-intro-feedstock-stat strong {
+  font-size: clamp(3.2rem, 5.8vw, 5.2rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(0, 12, 6, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+.kprc-intro-feedstock-stat span {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #6EE7B7;
+}
+
+/* Act 3 — Development Phases 2-Col Executive Grid */
+.kprc-intro-phases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+.kprc-intro-phase-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.35rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  box-shadow: 0 4px 12px rgba(10, 27, 19, 0.04), 0 18px 40px -24px rgba(10, 27, 19, 0.18);
+  transition: transform 260ms var(--ease-out-expo), box-shadow 260ms ease;
+}
+.kprc-intro-phase-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 3.5px;
+  z-index: 3;
+  background: linear-gradient(90deg, var(--kprc-brand) 0%, var(--kprc-brand-light) 68%, var(--kprc-secondary) 100%);
+}
+.kprc-intro-phase-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-elevated);
+}
+.kprc-intro-phase-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #102a1e;
+}
+.kprc-intro-phase-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms var(--ease-out-expo);
+}
+.kprc-intro-phase-card:hover .kprc-intro-phase-media img {
+  transform: scale(1.045);
+}
+.kprc-intro-phase-pill {
+  position: absolute;
+  bottom: 0.9rem;
+  inset-inline-start: 0.9rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(16, 42, 30, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.kprc-intro-phase-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kprc-brand-light);
+}
+.kprc-intro-phase-card:nth-child(2) .kprc-intro-phase-pill i {
+  background: var(--kprc-secondary-light);
+}
+.kprc-intro-phase-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 1.65rem 1.7rem;
+}
+.kprc-intro-phase-body h4 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #102a1e;
+}
+.kprc-intro-phase-body p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 2;
+  color: #475569;
+  text-align: justify;
+}
+
+/* Act 4 — 3-Column Connected Milestones Roadmap */
+.kprc-intro-roadmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.kprc-intro-milestone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.6rem 1.5rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  border-top: 3px solid var(--kprc-brand);
+  box-shadow: 0 2px 8px rgba(10, 27, 19, 0.04);
+  transition: transform 240ms var(--ease-out-expo), border-top-color 220ms ease, box-shadow 220ms ease;
+}
+.kprc-intro-milestone:hover {
+  transform: translateY(-4px);
+  border-top-color: var(--kprc-secondary);
+  box-shadow: var(--shadow-elevated);
+}
+.kprc-intro-milestone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.kprc-intro-milestone-date {
+  display: inline-flex;
+  padding: 0.22rem 0.7rem;
+  border-radius: 9999px;
+  background: var(--kprc-secondary-soft);
+  border: 1px solid var(--kprc-secondary-border);
+  color: var(--kprc-secondary-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.kprc-intro-milestone h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #102a1e;
+}
+.kprc-intro-milestone p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.95;
+  color: #475569;
+  text-align: justify;
+}
+
+/* Act 5 — Export & Economic Impact Banner */
+.kprc-intro-export {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  min-height: 310px;
+  padding: 3rem 3.25rem;
+  border-radius: 1.5rem;
+  color: #ffffff;
+}
+.kprc-intro-export-schematic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kprc-intro-export-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.kprc-intro-export-copy h3 {
+  margin: 0;
+  padding-inline-end: 1rem;
+  border-inline-end: 3px solid #52D985;
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-weight: 900;
+  line-height: 1.45;
+  color: #ffffff;
+}
+.kprc-intro-export-copy p {
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  font-weight: 600;
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.94);
+  text-align: justify;
+}
+
+/* Act 6 — Framed Exhibits (Value Chain & Partner Companies) */
+.kprc-intro-exhibit {
+  position: relative;
+  overflow: hidden;
+  padding: 2rem 2.25rem;
+  border-radius: 1.45rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  box-shadow: 0 4px 12px rgba(10, 27, 19, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+.kprc-intro-exhibit-frame {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #f8faf9;
+  border: 1px solid rgba(15, 38, 28, 0.08);
+}
+.kprc-intro-exhibit-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0.65rem;
+}
+
+/* Act 6a — Interactive Shareholder Ownership Diagram */
+.kprc-shareholders {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 640;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(24, 151, 72, 0.07) 0%, rgba(250, 252, 251, 0) 58%),
+    #f8faf9;
+  border: 1px solid rgba(15, 38, 28, 0.08);
+  overflow: hidden;
+}
+.kprc-shareholders-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kprc-sh-arc {
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, stroke-width 0.3s ease;
+  stroke-dasharray: 460;
+  stroke-dashoffset: 0;
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-sh-arc {
+  stroke-dashoffset: 460;
+  opacity: 0;
+}
+.kprc-sh-arc.is-active {
+  filter: drop-shadow(0 0 12px rgba(24, 151, 72, 0.45));
+}
+.kprc-sh-link {
+  transition: opacity 0.6s ease;
+}
+.kprc-sh-link path {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, stroke-width 0.3s ease;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 0;
+}
+.kprc-sh-link circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.3s ease, r 0.3s ease;
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-sh-link {
+  opacity: 0;
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-sh-link path {
+  stroke-dashoffset: 320;
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-sh-link circle {
+  transform: scale(0);
+}
+.kprc-shareholders.has-active .kprc-sh-arc:not(.is-active),
+.kprc-shareholders.has-active .kprc-sh-link:not(.is-active) {
+  opacity: 0.32;
+}
+.kprc-shareholders-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24.6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(1);
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 18px 46px -14px rgba(0, 20, 10, 0.48);
+  transition: opacity 0.8s ease 0.25s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-shareholders-core {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.92);
+}
+.kprc-shareholders-core-photo {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, rgba(5, 20, 12, 0.76) 0%, rgba(5, 20, 12, 0.62) 50%, rgba(5, 20, 12, 0.86) 100%),
+    url("/images/1745652891802.jpg");
+  background-size: auto, cover;
+  background-position: center, center;
+}
+.kprc-shareholders-core-en,
+.kprc-shareholders-core strong,
+.kprc-shareholders-core > span:last-child {
+  position: relative;
+  z-index: 1;
+}
+.kprc-shareholders-core-en {
+  font-size: clamp(0.52rem, 0.75vw, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #6ee7b7;
+}
+.kprc-shareholders-core strong {
+  font-size: clamp(1.15rem, 2vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+.kprc-shareholders-core > span:last-child {
+  font-size: clamp(0.65rem, 0.95vw, 0.86rem);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+.kprc-shareholders-card {
+  position: absolute;
+  width: 27%;
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  border-inline-start: 3px solid var(--kprc-brand);
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(10, 27, 19, 0.05);
+  text-align: right;
+  font: inherit;
+  transform: translateY(-50%);
+  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.kprc-sh-card--start {
+  right: 1.5%;
+}
+.kprc-sh-card--end {
+  left: 1.5%;
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-shareholders-card {
+  opacity: 0;
+  transform: translateY(-50%) translateX(28px);
+}
+.kprc-shareholders.is-armed:not(.is-visible) .kprc-sh-card--end {
+  transform: translateY(-50%) translateX(-28px);
+}
+.kprc-shareholders .kprc-shareholders-card.is-active {
+  transform: translateY(calc(-50% - 6px)) translateX(0);
+  border-color: rgba(24, 151, 72, 0.45);
+  border-inline-start-color: #52d985;
+  box-shadow: 0 16px 32px -10px rgba(10, 27, 19, 0.24);
+  transition-delay: 0ms;
+  z-index: 2;
+}
+.kprc-shareholders .kprc-shareholders-card:hover {
+  transform: translateY(calc(-50% - 6px)) translateX(0);
+  border-color: rgba(24, 151, 72, 0.45);
+  border-inline-start-color: #52d985;
+  box-shadow: 0 16px 32px -10px rgba(10, 27, 19, 0.24);
+  transition-delay: 0ms;
+  z-index: 2;
+  outline: none;
+}
+.kprc-shareholders.has-active .kprc-shareholders-card:not(.is-active) {
+  opacity: 0.85;
+}
+.kprc-sh-card-pct {
+  flex: none;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.55rem;
+  background: #094c22;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s ease;
+}
+.kprc-shareholders-card.is-active .kprc-sh-card-pct,
+.kprc-shareholders-card:hover .kprc-sh-card-pct,
+.kprc-shareholders-card:focus-visible .kprc-sh-card-pct {
+  background: #189748;
+}
+.kprc-sh-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.kprc-sh-card-body strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #102a1e;
+}
+.kprc-sh-card-body em {
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  color: #64748b;
+}
+
+@media (max-width: 960px) {
+  .kprc-shareholders {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+    box-sizing: border-box;
+  }
+  .kprc-shareholders-svg,
+  .kprc-sh-guides,
+  .kprc-sh-arcs,
+  .kprc-sh-links {
+    display: none;
+  }
+  .kprc-shareholders-core {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(68%, 230px);
+    box-sizing: border-box;
+  }
+  .kprc-shareholders.is-armed:not(.is-visible) .kprc-shareholders-core {
+    transform: scale(0.94);
+  }
+  .kprc-shareholders-card,
+  .kprc-sh-card--start,
+  .kprc-sh-card--end {
+    position: relative;
+    inset: auto;
+    top: auto !important;
+    width: 100%;
+    box-sizing: border-box;
+    transform: none;
+  }
+  .kprc-shareholders.is-armed:not(.is-visible) .kprc-shareholders-card {
+    transform: translateY(12px);
+  }
+  .kprc-shareholders .kprc-shareholders-card.is-active,
+  .kprc-shareholders .kprc-shareholders-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kprc-sh-arc,
+  .kprc-sh-link,
+  .kprc-sh-link path,
+  .kprc-sh-link circle,
+  .kprc-shareholders-core,
+  .kprc-shareholders-card {
+    transition-duration: 0.01ms !important;
+    stroke-dashoffset: 0 !important;
+    /* final transforms preserved (card translateY(-50%) centering) */
+  }
+}
+
+/* Act 6b — Interactive Group & Partners Structure */
+.kprc-group {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 560;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(24, 151, 72, 0.08) 0%, rgba(250, 252, 251, 0) 55%),
+    #f8faf9;
+  border: 1px solid rgba(15, 38, 28, 0.08);
+  overflow: hidden;
+}
+.kprc-group-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kprc-group-trunk {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kprc-group-bus {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-trunk {
+  stroke-dashoffset: 120;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-bus {
+  stroke-dashoffset: 1000;
+}
+.kprc-group-branch {
+  transition: opacity 0.5s ease;
+}
+.kprc-group-branch path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease, stroke-width 0.3s ease;
+}
+.kprc-group-branch circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.3s ease;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-branch {
+  opacity: 0;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-branch path {
+  stroke-dashoffset: 120;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-branch circle {
+  transform: scale(0);
+}
+.kprc-group.has-active .kprc-group-branch:not(.is-active) {
+  opacity: 0.28;
+}
+.kprc-group-root {
+  position: absolute;
+  left: 50%;
+  top: 3.9%;
+  width: 28%;
+  min-height: 98px;
+  transform: translateX(-50%) translateY(0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  border-top: 3px solid #094C22;
+  box-shadow: 0 14px 32px -12px rgba(10, 27, 19, 0.22);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-root {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-18px);
+}
+.kprc-group-root-img {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ebf8f0;
+  padding: 0.4rem;
+}
+.kprc-group-root-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.kprc-group-root-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: right;
+}
+.kprc-group-root-copy em {
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #0f6a31;
+}
+.kprc-group-root-copy strong {
+  font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+  font-weight: 900;
+  color: #102a1e;
+  line-height: 1.4;
+}
+.kprc-group-card {
+  position: absolute;
+  top: 53.6%;
+  width: 22%;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  padding: 3.2rem 0.9rem 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(15, 38, 28, 0.10);
+  border-bottom: 3px solid #094C22;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(10, 27, 19, 0.06);
+  font: inherit;
+  text-align: center;
+  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.kprc-group.is-armed:not(.is-visible) .kprc-group-card {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.kprc-group .kprc-group-card.is-active,
+.kprc-group .kprc-group-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(24, 151, 72, 0.45);
+  border-bottom-color: #52d985;
+  box-shadow: 0 20px 38px -12px rgba(10, 27, 19, 0.26);
+  transition-delay: 0ms;
+  z-index: 3;
+  outline: none;
+}
+.kprc-group.has-active .kprc-group-card:not(.is-active) {
+  opacity: 0.85;
+}
+.kprc-group-card-logo {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: #ffffff;
+  box-shadow: 0 8px 22px -6px rgba(10, 27, 19, 0.24);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.kprc-group-card.is-active .kprc-group-card-logo,
+.kprc-group-card:hover .kprc-group-card-logo,
+.kprc-group-card:focus-visible .kprc-group-card-logo {
+  transform: translateX(-50%) scale(1.1);
+  border-color: #6ee7b7;
+  box-shadow: 0 12px 28px -6px rgba(24, 151, 72, 0.42);
+}
+.kprc-group-card-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kprc-group-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.kprc-group-card-index {
+  padding: 0.16rem 0.5rem;
+  border-radius: 9999px;
+  background: #ebf8f0;
+  color: #094c22;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.kprc-group-card-code {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #64748b;
+}
+.kprc-group-card-name {
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  font-weight: 900;
+  line-height: 1.55;
+  color: #102a1e;
+}
+
+@media (max-width: 960px) {
+  .kprc-group {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3.25rem;
+    padding: 1.5rem 1.25rem;
+    box-sizing: border-box;
+  }
+  .kprc-group-svg {
+    display: none;
+  }
+  .kprc-group-root,
+  .kprc-group-card {
+    position: relative;
+    inset: auto;
+    right: auto !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100%;
+    box-sizing: border-box;
+    transform: none;
+  }
+  .kprc-group.is-armed:not(.is-visible) .kprc-group-root,
+  .kprc-group.is-armed:not(.is-visible) .kprc-group-card {
+    transform: translateY(12px);
+  }
+  .kprc-group .kprc-group-card:hover {
+    transform: none;
+  }
+  .kprc-group-card {
+    min-height: 140px;
+    padding-top: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kprc-group-trunk,
+  .kprc-group-bus,
+  .kprc-group-branch,
+  .kprc-group-branch path,
+  .kprc-group-branch circle,
+  .kprc-group-root,
+  .kprc-group-card {
+    transition-duration: 0.01ms !important;
+    stroke-dashoffset: 0 !important;
+    /* final transforms preserved (root translateX(-50%) centering) */
+  }
+}
+
+/* Act 7 — Corporate Identity Dossier (Executive Spec Sheet) */
+.kprc-dossier {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2.5rem 2.75rem;
+  border-radius: 1.5rem;
+  background-color: #0A1B13;
+  background-image:
+    linear-gradient(270deg, rgba(6, 20, 13, 0.96) 0%, rgba(8, 24, 16, 0.92) 55%, rgba(6, 20, 13, 0.84) 100%),
+    url("/images/1745652891802.jpg");
+  background-size: auto, cover;
+  background-position: center, center;
+  border: 1px solid rgba(110, 231, 183, 0.30);
+  box-shadow: 0 24px 52px -26px rgba(0, 20, 10, 0.55);
+  color: #ffffff;
+}
+.kprc-dossier::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6EE7B7 0%, #189748 100%);
+}
+.kprc-dossier-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kprc-dossier-head,
+.kprc-dossier-specs,
+.kprc-dossier-utility,
+.kprc-dossier-owners {
+  position: relative;
+  z-index: 1;
+}
+.kprc-dossier-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.kprc-dossier-head h3 {
+  margin: 0.55rem 0 0.6rem;
+  padding-inline-end: 1rem;
+  border-inline-end: 3px solid #52D985;
+  font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+  font-weight: 900;
+  line-height: 1.45;
+}
+.kprc-dossier-head p {
+  margin: 0;
+  max-width: 620px;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.72);
+}
+.kprc-dossier-crest {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 0.8rem;
+  background: rgba(6, 20, 13, 0.6);
+  border: 1px solid rgba(110, 231, 183, 0.25);
+}
+.kprc-dossier-crest img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.kprc-dossier-crest span {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #6ee7b7;
+  white-space: nowrap;
+}
+.kprc-dossier-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.kprc-dossier-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 138px;
+  padding: 1.1rem 1.15rem;
+  border-radius: 0.9rem;
+  background: rgba(6, 20, 13, 0.74);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  border-bottom: 2px solid rgba(82, 217, 133, 0.45);
+  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.kprc-dossier.is-armed:not(.is-visible) .kprc-dossier-spec {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.kprc-dossier-spec:hover {
+  transform: translateY(-6px);
+  background: rgba(24, 151, 72, 0.16);
+  border-color: rgba(110, 231, 183, 0.5);
+  border-bottom-color: #6ee7b7;
+  box-shadow: 0 16px 30px -12px rgba(0, 12, 6, 0.5);
+}
+.kprc-dossier-spec-index {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #6ee7b7;
+}
+.kprc-dossier-spec-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.62);
+}
+.kprc-dossier-spec strong {
+  margin-top: auto;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.6;
+  color: #ffffff;
+}
+.kprc-dossier-utility,
+.kprc-dossier-owners {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.9rem;
+  background: rgba(6, 20, 13, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(110, 231, 183, 0.20);
+  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kprc-dossier.is-armed:not(.is-visible) .kprc-dossier-utility,
+.kprc-dossier.is-armed:not(.is-visible) .kprc-dossier-owners {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.kprc-dossier-utility-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #6ee7b7;
+}
+.kprc-dossier-utility-vals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem 1.5rem;
+}
+.kprc-dossier-utility-vals p {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.92);
+}
+.kprc-dossier-owners {
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+.kprc-dossier-owners-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.kprc-dossier-owners-count {
+  padding: 0.2rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(82, 217, 133, 0.14);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+.kprc-dossier-bar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  padding: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.kprc-dossier-bar-seg {
+  border-radius: 9999px;
+  background: rgba(110, 231, 183, 0.42);
+  transition: flex-grow 0.45s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.kprc-dossier-bar-seg.is-dominant {
+  background: linear-gradient(90deg, #189748 0%, #52d985 100%);
+}
+.kprc-dossier-bar-seg.is-active {
+  background: #ffffff;
+  box-shadow: 0 0 14px rgba(110, 231, 183, 0.85);
+}
+.kprc-dossier-owner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1.25rem;
+}
+.kprc-dossier-owner-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: default;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.kprc-dossier-owner-list li i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #52d985;
+}
+.kprc-dossier-owner-list li:hover,
+.kprc-dossier-owner-list li.is-active {
+  background: rgba(82, 217, 133, 0.14);
+  color: #ffffff;
+}
+.kprc-dossier.has-active .kprc-dossier-owner-list li:not(.is-active) {
+  opacity: 0.85;
+}
+
+@media (max-width: 960px) {
+  .kprc-dossier {
+    padding: 1.5rem 1.25rem;
+  }
+  .kprc-dossier-head {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .kprc-dossier-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kprc-dossier-utility {
+    grid-template-columns: 1fr;
+  }
+  .kprc-dossier-owner-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kprc-dossier-spec,
+  .kprc-dossier-utility,
+  .kprc-dossier-owners {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .kprc-intro-overview,
+  .kprc-intro-feedstock,
+  .kprc-intro-phases,
+  .kprc-intro-roadmap,
+  .kprc-intro-export {
+    grid-template-columns: 1fr;
+  }
+  .kprc-intro-feedstock {
+    min-height: auto;
+    gap: 1.5rem;
+  }
+  .kprc-intro-overview,
+  .kprc-intro-feedstock,
+  .kprc-intro-export,
+  .kprc-intro-exhibit {
+    padding: 1.5rem 1.25rem;
+  }
+  .kprc-intro-export-banner {
+    background-image:
+      linear-gradient(270deg, rgba(6, 20, 13, 0.94) 0%, rgba(8, 24, 16, 0.82) 100%),
+      url("/images/1745664101612.jpg");
+    background-position: center, center;
+  }
+  .kprc-intro-callout-photo {
+    background-image:
+      linear-gradient(270deg, rgba(6, 20, 13, 0.94) 0%, rgba(8, 24, 16, 0.82) 100%),
+      url("/images/1764399788729.JPG");
+    background-position: center, center;
+  }
+  .kprc-intro-feedstock-stat {
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-top: 1px solid rgba(110, 231, 183, 0.38);
+    padding-top: 1.25rem;
+  }
+  .kprc-intro-feedstock-stat strong {
+    font-size: clamp(2.15rem, 10.5vw, 3.2rem);
+    max-width: 100%;
+  }
+}
+
+/* Mobile background variants via the Next image optimizer (828w) instead of
+   the full-size /public files; scrims repeated verbatim from globals.css. */
+@media (max-width: 767.9px) {
+  .kprc-intro-callout-photo {
+    background-image:
+      linear-gradient(270deg, rgba(6, 20, 13, 0.92) 0%, rgba(8, 24, 16, 0.78) 48%, rgba(8, 24, 16, 0.52) 100%),
+      url("/_next/image?url=%2Fimages%2F1764399788729.JPG&w=828&q=75");
+  }
+  .kprc-intro-export-banner {
+    background-image:
+      linear-gradient(270deg, rgba(6, 20, 13, 0.92) 0%, rgba(8, 24, 16, 0.78) 42%, rgba(9, 26, 18, 0.22) 76%, rgba(9, 26, 18, 0.04) 100%),
+      url("/_next/image?url=%2Fimages%2F1745664101612.jpg&w=828&q=75");
+  }
+  .kprc-shareholders-core-photo {
+    background-image:
+      linear-gradient(180deg, rgba(5, 20, 12, 0.76) 0%, rgba(5, 20, 12, 0.62) 50%, rgba(5, 20, 12, 0.86) 100%),
+      url("/_next/image?url=%2Fimages%2F1745652891802.jpg&w=828&q=75");
+  }
+  .kprc-dossier {
+    background-image:
+      linear-gradient(270deg, rgba(6, 20, 13, 0.96) 0%, rgba(8, 24, 16, 0.92) 55%, rgba(6, 20, 13, 0.84) 100%),
+      url("/_next/image?url=%2Fimages%2F1745652891802.jpg&w=828&q=75");
+  }
+}

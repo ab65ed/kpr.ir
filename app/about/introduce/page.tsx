@@ -1,4 +1,5 @@
 import Image from "next/image";
+import "./introduce.css";
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { ShareholderDiagram } from "@/components/ShareholderDiagram";

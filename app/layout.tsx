@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://kpr-co.com"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "شرکت پتروپالایش کنگان (KPRC)",
     template: "%s | پتروپالایش کنگان",

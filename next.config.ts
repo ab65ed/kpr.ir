@@ -21,12 +21,33 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Safe security headers for every route. A CSP is intentionally
-        // deferred: the site embeds an OpenStreetMap iframe and serves CMS
-        // images from external hosts, so a policy needs live verification
-        // (report-only first) before it can be enforced without breakage.
+        // Security headers for every route, including an enforcing CSP.
+        // External resources inventoried in code: OpenStreetMap embed iframe
+        // (components/MapBox.tsx), CMS images on s3-new.kpr-co.com and
+        // static.neshan.org (images.remotePatterns), self-hosted fonts, and
+        // same-origin /api fetches only. 'unsafe-inline' is required for
+        // Next.js hydration scripts and inline styles; no 'unsafe-eval'
+        // (production-safe; `next dev` HMR may need it locally).
         source: "/:path*",
         headers: [
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://s3-new.kpr-co.com https://static.neshan.org",
+              "font-src 'self' data:",
+              "connect-src 'self'",
+              "frame-src https://www.openstreetmap.org",
+              "media-src 'self'",
+              "worker-src 'self' blob:",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
+            ].join("; "),
+          },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
