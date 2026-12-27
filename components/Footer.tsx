@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
+import { BrandLockup } from "./BrandLockup";
 import type { ContactUsInfo } from "@/lib/types";
 import type { FooterFullInfo } from "@/lib/api";
 
@@ -30,11 +31,7 @@ export function Footer({
                 <div className="dngTextBox">
                   <p style={{ marginBottom: 12 }}>
                     <Link href="/" aria-label="صفحه اصلی پتروپالایش کنگان">
-                      <img
-                        alt="پتروپالایش کنگان"
-                        src="/images/logo.png"
-                        style={{ width: 110, height: "auto" }}
-                      />
+                      <BrandLockup variant="light" />
                     </Link>
                   </p>
                   <h3 className="bold mb-10">درباره شرکت</h3>

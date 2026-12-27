@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { BrandLockup } from "./BrandLockup";
 
 type NavLink = { title: string; href: string; children?: { title: string; href: string }[] };
 
@@ -149,12 +150,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
           aria-current={pathname === "/" ? "page" : undefined}
           className="kprc-header-logo shrink-0"
         >
-          <img
-            alt="لوگوی پتروپالایش کنگان"
-            className="object-contain"
-            loading="lazy"
-            src="/images/logo.png"
-          />
+          <BrandLockup variant="dark" />
         </Link>
 
         <nav
@@ -188,7 +184,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
             className="flex flex-col w-74 max-w-80 shadow-2xl bg-white h-full text-black-500 text-lg overflow-y-auto scrollbar-thin overscroll-contain"
           >
             <div className="flex items-center justify-between p-4 border-b-1 border-b-solid border-b-gray-200 bg-primary-900 text-white">
-              <img alt="لوگوی پتروپالایش کنگان" className="kprc-logo-mobile object-contain" src="/images/logo.png" />
+              <BrandLockup variant="light" size="sm" />
               <button
                 type="button"
                 aria-label="بستن منو"
