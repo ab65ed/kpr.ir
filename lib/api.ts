@@ -78,12 +78,17 @@ export type ContactFullInfo = ContactUsInfo & {
   workingHours?: string;
 };
 
+// Editorial policy: electronic services live in footer quick links, not the top bar.
+const HEADER_HIDDEN_HREFS = new Set(["/e-service"]);
+
 export async function getNavLinks(): Promise<NavLinkItem[]> {
-  return getSetting<NavLinkItem[]>("nav") ?? [];
+  return (getSetting<NavLinkItem[]>("nav") ?? []).filter(
+    (item) => !HEADER_HIDDEN_HREFS.has(item.href),
+  );
 }
 
 export async function getFooter(): Promise<FooterFullInfo> {
-  return (
+  const footer =
     getSetting<FooterFullInfo>("footer") ?? {
       id: "footer-fa",
       location: "",
@@ -95,8 +100,12 @@ export async function getFooter(): Promise<FooterFullInfo> {
       aboutText: "",
       quickLinks: [],
       usefulLinks: [],
-    }
-  );
+    };
+  const quickLinks = [...(footer.quickLinks ?? [])];
+  if (!quickLinks.some((l) => l.href === "/e-service")) {
+    quickLinks.push({ title: "خدمات الکترونیک", href: "/e-service" });
+  }
+  return { ...footer, quickLinks };
 }
 
 export async function getContactUs(): Promise<ContactFullInfo> {
