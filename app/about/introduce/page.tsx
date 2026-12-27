@@ -3,6 +3,7 @@ import { PageHero } from "@/components/PageHero";
 import { ShareholderDiagram } from "@/components/ShareholderDiagram";
 import { GroupStructureDiagram } from "@/components/GroupStructureDiagram";
 import { IntroMapPanel } from "@/components/IntroMapPanel";
+import { IdentityDossier } from "@/components/IdentityDossier";
 import { getIntroduceData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -184,42 +185,7 @@ export default async function IntroducePage() {
           <GroupStructureDiagram />
         </section>
 
-        <section
-          className="kprc-intro-dossier"
-          aria-label="اطلاعات شناسنامه‌ای مجتمع پتروپالایش کنگان"
-        >
-          <aside className="kprc-intro-dossier-side">
-            <div>
-              <span className="kprc-title-en kprc-title-en--light">
-                CORPORATE IDENTITY
-              </span>
-              <h3>اطلاعات شناسنامه‌ای مجتمع پتروپالایش کنگان</h3>
-              <p>
-                مشخصات رسمی طرح بازیابی اتان، ساختار تأمین یوتیلیتی و ترکیب سهامداران مجتمع پتروپالایش کنگان.
-              </p>
-            </div>
-            <div className="kprc-ceo-crest" style={{ background: "rgba(8,24,16,0.52)", borderColor: "rgba(110,231,183,0.22)" }} aria-hidden="true">
-              <img src="/images/logo.png" alt="" />
-              <div className="kprc-ceo-crest-text">
-                <strong style={{ color: "#ffffff" }}>پتروپالایش کنگان</strong>
-                <span style={{ color: "var(--kprc-secondary-light)" }}>KPRC · CORPORATE PROFILE</span>
-              </div>
-            </div>
-          </aside>
-
-          <div className="kprc-intro-dossier-body">
-            {identity.map((row) => (
-              <div key={row.label} className="kprc-intro-dossier-row">
-                <span className="kprc-intro-dossier-label">{row.label}</span>
-                <div className="kprc-intro-dossier-vals">
-                  {row.values.map((value) => (
-                    <p key={value} className="kprc-intro-dossier-val">{value}</p>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <IdentityDossier rows={identity} />
       </div>
     </PageShell>
   );

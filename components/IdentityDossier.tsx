@@ -1,0 +1,129 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Row = { label: string; values: string[] };
+
+const FA_TO_EN: Record<string, string> = {
+  "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+  "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
+};
+
+const toEn = (s: string) => s.replace(/[۰-۹]/g, (d) => FA_TO_EN[d] ?? d);
+
+const pctOf = (s: string) => {
+  const m = s.match(/(\d+(?:[.,]\d+)?)\s*٪/);
+  return m ? Number(toEn(m[1]).replace(",", ".")) : 0;
+};
+
+export function IdentityDossier({ rows }: { rows: Row[] }) {
+  const rootRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [activeOwner, setActiveOwner] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const specs = rows.filter((r) => !/Utility|تأمین|تامین|سهامداران/.test(r.label));
+  const utility = rows.find((r) => /Utility|تأمین|تامین/.test(r.label));
+  const owners = rows.find((r) => /سهامداران/.test(r.label));
+  const ownerValues = owners?.values ?? [];
+  const ownerPcts = ownerValues.map(pctOf);
+  const dominant = ownerPcts.findIndex((p) => p > 50);
+
+  return (
+    <section
+      ref={rootRef}
+      className={`kprc-dossier${visible ? " is-visible" : ""}${activeOwner !== null ? " has-active" : ""}`}
+      aria-label="اطلاعات شناسنامه‌ای مجتمع پتروپالایش کنگان"
+    >
+      <svg className="kprc-dossier-svg" viewBox="0 0 1200 620" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <g stroke="rgba(110,231,183,0.08)" strokeWidth="1">
+          <path d="M0 155H1200M0 310H1200M0 465H1200M200 0V620M400 0V620M600 0V620M800 0V620M1000 0V620" />
+        </g>
+        <path d="M1090 40H1160V110M40 580H110V510" stroke="rgba(110,231,183,0.35)" strokeWidth="1.5" />
+      </svg>
+
+      <header className="kprc-dossier-head">
+        <div>
+          <span className="kprc-title-en kprc-title-en--light">CORPORATE IDENTITY · PROFILE</span>
+          <h3>اطلاعات شناسنامه‌ای مجتمع پتروپالایش کنگان</h3>
+          <p>مشخصات رسمی طرح بازیابی اتان، ساختار تأمین یوتیلیتی و ترکیب سهامداران مجتمع پتروپالایش کنگان.</p>
+        </div>
+        <div className="kprc-dossier-crest" aria-hidden="true">
+          <img src="/images/logo.png" alt="" />
+          <span>KPRC · CORPORATE DOSSIER</span>
+        </div>
+      </header>
+
+      <div className="kprc-dossier-specs">
+        {specs.map((row, i) => (
+          <article key={row.label} className="kprc-dossier-spec" style={{ transitionDelay: `${i * 90}ms` }}>
+            <span className="kprc-dossier-spec-index">{String(i + 1).padStart(2, "0")}</span>
+            <span className="kprc-dossier-spec-label">{row.label}</span>
+            <strong>{row.values.join(" · ")}</strong>
+          </article>
+        ))}
+      </div>
+
+      {utility && (
+        <div className="kprc-dossier-utility" style={{ transitionDelay: `${specs.length * 90}ms` }}>
+          <span className="kprc-dossier-utility-label">{utility.label}</span>
+          <div className="kprc-dossier-utility-vals">
+            {utility.values.map((v) => (
+              <p key={v}>{v}</p>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {ownerValues.length > 0 && (
+        <div className="kprc-dossier-owners" style={{ transitionDelay: `${(specs.length + 1) * 90}ms` }}>
+          <div className="kprc-dossier-owners-head">
+            <span className="kprc-dossier-utility-label">{owners?.label}</span>
+            <span className="kprc-dossier-owners-count">{ownerValues.length} سهامدار</span>
+          </div>
+          <div className="kprc-dossier-bar" aria-hidden="true">
+            {ownerValues.map((v, i) => (
+              <span
+                key={v}
+                className={`kprc-dossier-bar-seg${activeOwner === i ? " is-active" : ""}${i === dominant ? " is-dominant" : ""}`}
+                style={{ flexGrow: dominant === -1 ? 1 : i === dominant ? 92 : 2 }}
+              />
+            ))}
+          </div>
+          <ul className="kprc-dossier-owner-list">
+            {ownerValues.map((v, i) => (
+              <li
+                key={v}
+                className={activeOwner === i ? "is-active" : ""}
+                onMouseEnter={() => setActiveOwner(i)}
+                onMouseLeave={() => setActiveOwner(null)}
+              >
+                <i aria-hidden="true" />
+                <span>{v}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
