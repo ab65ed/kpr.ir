@@ -33,7 +33,7 @@ function PageTitle({
           <div className="center">
             <div className="center-v">
               <div className="title-area">
-                <span className="kprc-title-en kprc-title-en--light kprc-title-en--center">
+                <span className="kprc-title-en kprc-title-en--light kprc-title-en--center" lang="en">
                   {en}
                 </span>
                 <h1 className="main-title bold mt-2">{title}</h1>

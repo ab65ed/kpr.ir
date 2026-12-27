@@ -29,6 +29,15 @@ export function IntroMapPanel({ locationTitle, locationSub, feedstockStat, feeds
       setVisible(true);
       return;
     }
+    // Progressive enhancement: content is visible by default (no-JS safe).
+    // Only arm the hidden entrance state when JS runs and the block is
+    // still below the viewport, so it never flashes or stays blank.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
+    el.classList.add("is-armed");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -53,17 +62,15 @@ export function IntroMapPanel({ locationTitle, locationSub, feedstockStat, feeds
     <div
       ref={rootRef}
       className={`kprc-intro-map is-${state}${visible ? " is-visible" : ""}`}
-      aria-label="نقشه تعاملی موقعیت مجتمع پتروپالایش کنگان"
     >
       <div className="kprc-intro-map-head">
-        <span className="kprc-title-en">GEOLOCATION · KPRC</span>
-        <div className="kprc-intro-map-tabs" role="tablist" aria-label="حالت‌های نمایش نقشه">
+        <span className="kprc-title-en" lang="en">GEOLOCATION · KPRC</span>
+        <div className="kprc-intro-map-tabs" role="group" aria-label="حالت‌های نمایش نقشه">
           {STATES.map((s) => (
             <button
               key={s.id}
               type="button"
-              role="tab"
-              aria-selected={state === s.id}
+              aria-pressed={state === s.id}
               className={`kprc-intro-map-tab${state === s.id ? " is-active" : ""}`}
               onClick={() => setState(s.id)}
             >
@@ -103,33 +110,33 @@ export function IntroMapPanel({ locationTitle, locationSub, feedstockStat, feeds
               strokeWidth="1.6"
             />
             <path d="M0 186C80 174 150 196 230 184" stroke="rgba(110,231,183,0.12)" strokeWidth="1" strokeDasharray="5 8" />
-            <text x="86" y="118" fill="rgba(255,255,255,0.28)" fontSize="13" fontWeight="800">ایران</text>
-            <text x="552" y="398" textAnchor="end" fill="rgba(110,231,183,0.35)" fontSize="10" fontWeight="700" letterSpacing="2">PERSIAN GULF</text>
+            <text x="86" y="118" fill="rgba(255,255,255,0.28)" className="kprc-map-label kprc-map-label--lg" fontSize="13" fontWeight="800">ایران</text>
+            <text x="552" y="398" textAnchor="end" fill="rgba(110,231,183,0.35)" className="kprc-map-label kprc-map-label--sm" fontSize="10" fontWeight="700" letterSpacing="2">PERSIAN GULF</text>
 
             <g className="kprc-map-routes">
               <path d="M318 338 Q 290 286 246 226" stroke="#6EE7B7" strokeWidth="1.8" strokeDasharray="6 6" />
               <path d="M246 226 Q 330 206 422 232" stroke="rgba(110,231,183,0.45)" strokeWidth="1.4" strokeDasharray="4 6" />
-              <text x="272" y="300" fill="#6EE7B7" fontSize="10" fontWeight="800">۱۵۰ کیلومتر</text>
-              <text x="360" y="208" textAnchor="middle" fill="rgba(255,255,255,0.62)" fontSize="10" fontWeight="800">۶۵ کیلومتر</text>
+              <text x="272" y="300" fill="#6EE7B7" className="kprc-map-label kprc-map-label--sm" fontSize="10" fontWeight="800">۱۵۰ کیلومتر</text>
+              <text x="360" y="208" textAnchor="middle" fill="rgba(255,255,255,0.62)" className="kprc-map-label kprc-map-label--sm" fontSize="10" fontWeight="800">۶۵ کیلومتر</text>
             </g>
 
             <g className="kprc-map-marker kprc-map-marker--assaluyeh">
               <circle cx="422" cy="232" r="5" fill="#6EE7B7" />
               <circle cx="422" cy="232" r="11" stroke="rgba(110,231,183,0.4)" strokeWidth="1" />
-              <text x="422" y="258" textAnchor="middle" fill="rgba(255,255,255,0.78)" fontSize="11" fontWeight="800">عسلویه</text>
+              <text x="422" y="258" textAnchor="middle" fill="rgba(255,255,255,0.78)" className="kprc-map-label" fontSize="11" fontWeight="800">عسلویه</text>
             </g>
 
             <g className="kprc-map-marker kprc-map-marker--offshore">
               <circle cx="318" cy="338" r="8" stroke="#6EE7B7" strokeWidth="1.6" />
               <circle cx="318" cy="338" r="3.5" fill="#6EE7B7" />
-              <text x="318" y="372" textAnchor="middle" fill="#6EE7B7" fontSize="11" fontWeight="800">فاز ۱۲ پارس جنوبی</text>
+              <text x="318" y="372" textAnchor="middle" fill="#6EE7B7" className="kprc-map-label" fontSize="11" fontWeight="800">فاز ۱۲ پارس جنوبی</text>
             </g>
 
             <g className="kprc-map-marker kprc-map-marker--site">
               <circle className="kprc-map-pulse" cx="246" cy="226" r="18" stroke="#52D985" strokeWidth="1.2" />
               <circle cx="246" cy="226" r="9" fill="#189748" stroke="#FFFFFF" strokeWidth="2" />
               <circle cx="246" cy="226" r="3" fill="#FFFFFF" />
-              <text x="246" y="196" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="900">منطقه کنگان</text>
+              <text x="246" y="196" textAnchor="middle" fill="#FFFFFF" className="kprc-map-label kprc-map-label--lg" fontSize="12" fontWeight="900">منطقه کنگان</text>
             </g>
           </g>
 
@@ -137,7 +144,7 @@ export function IntroMapPanel({ locationTitle, locationSub, feedstockStat, feeds
             <circle cx="550" cy="366" r="20" />
             <path d="M550 346V386M530 366H570" />
             <path d="M550 346L545 357H555Z" fill="#6EE7B7" stroke="none" />
-            <text x="550" y="338" textAnchor="middle" fill="#6EE7B7" fontSize="9" fontWeight="800" stroke="none">N</text>
+            <text x="550" y="338" textAnchor="middle" fill="#6EE7B7" className="kprc-map-label kprc-map-label--sm" fontSize="9" fontWeight="800" stroke="none">N</text>
           </g>
         </svg>
 

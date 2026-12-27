@@ -113,6 +113,15 @@ export function ShareholderDiagram() {
       setVisible(true);
       return;
     }
+    // Progressive enhancement: content is visible by default (no-JS safe).
+    // Only arm the hidden entrance state when JS runs and the block is
+    // still below the viewport, so it never flashes or stays blank.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
+    el.classList.add("is-armed");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -169,28 +178,25 @@ export function ShareholderDiagram() {
 
       <div className="kprc-shareholders-core">
         <div className="kprc-shareholders-core-photo" aria-hidden="true" />
-        <span className="kprc-shareholders-core-en">KPRC · SHAREHOLDERS</span>
+        <span className="kprc-shareholders-core-en" lang="en">KPRC · SHAREHOLDERS</span>
         <strong>سهامداران</strong>
         <span>شرکت پتروپالایش کنگان</span>
       </div>
 
       {HOLDERS.map((h, i) => (
-        <button
+        <article
           key={h.id}
-          type="button"
           className={`kprc-shareholders-card kprc-sh-card--${h.side}${active === h.id ? " is-active" : ""}`}
           style={{ top: `${[15, 50, 85][h.row]}%`, transitionDelay: `${i * 90}ms` }}
           onMouseEnter={() => setActive(h.id)}
           onMouseLeave={() => setActive(null)}
-          onFocus={() => setActive(h.id)}
-          onBlur={() => setActive(null)}
         >
           <span className="kprc-sh-card-pct">{h.pct}</span>
           <span className="kprc-sh-card-body">
             <strong>{h.name}</strong>
             <em>{h.kind}</em>
           </span>
-        </button>
+        </article>
       ))}
     </div>
   );

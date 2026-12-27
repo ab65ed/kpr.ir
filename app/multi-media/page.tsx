@@ -36,7 +36,7 @@ export default async function MultiMediaPage() {
 
       <div className="flex flex-col items-stretch gap-8">
         <div className="flex flex-col gap-3">
-          <span className="kprc-title-en">{h.en || "Gallery"}</span>
+          <span className="kprc-title-en" lang="en">{h.en || "Gallery"}</span>
           <h3 className="m-0 font-extrabold text-3xl text-primary-500 <md:text-2xl">
             {h.sectionTitle || "آرشیو تصاویر مجتمع"}
           </h3>

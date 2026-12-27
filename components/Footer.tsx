@@ -26,12 +26,7 @@ export function Footer({
   const usefulLinks = footer.usefulLinks ?? [];
 
   return (
-    <footer
-      className="footer"
-      id="Skip-footer"
-      role="region"
-      aria-label="اطلاعات و لینک‌های فوتر"
-    >
+    <footer className="footer" id="Skip-footer">
       <div className="container-fluid row-no-spacing">
         <div className="container">
           <div className="column-gap-0 dng-row row">
@@ -93,7 +88,7 @@ export function Footer({
                       </span>
                       <div>
                         <span className="kprc-footer-contact-label">آدرس دفتر مرکزی</span>
-                        <p className="kprc-footer-contact-val">{firstAddress}</p>
+                        {firstAddress ? <p className="kprc-footer-contact-val">{firstAddress}</p> : null}
                       </div>
                     </div>
                     <div className="kprc-footer-contact-item">
@@ -102,7 +97,7 @@ export function Footer({
                       </span>
                       <div>
                         <span className="kprc-footer-contact-label">آدرس مجتمع</span>
-                        <p className="kprc-footer-contact-val">{secondAddress}</p>
+                        {secondAddress ? <p className="kprc-footer-contact-val">{secondAddress}</p> : null}
                       </div>
                     </div>
                     <div className="kprc-footer-contact-item">
@@ -112,8 +107,14 @@ export function Footer({
                       <div>
                         <span className="kprc-footer-contact-label">شماره تلفن (خط مستقیم)</span>
                         <div className="kprc-footer-contact-tels">
-                          {phoneNumbers.map((num) => (
-                            <a key={num} className="kprc-footer-contact-val" href={`tel:${num}`} title={num} dir="ltr">
+                          {phoneNumbers.map((num, i) => (
+                            <a
+                              key={`${num}-${i}`}
+                              className="kprc-footer-contact-val"
+                              href={`tel:${num.replace(/[^+\d]/g, "")}`}
+                              title={num}
+                              dir="ltr"
+                            >
                               {num}
                             </a>
                           ))}

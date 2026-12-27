@@ -25,6 +25,15 @@ export function Header({ nav }: { nav: NavLink[] }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const menuBtnRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  const closeDrawer = () => {
+    setOpen(false);
+    burgerRef.current?.focus();
+  };
 
   useEffect(() => {
     setOpenMenu(null);
@@ -38,7 +47,11 @@ export function Header({ nav }: { nav: NavLink[] }) {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenMenu(null);
+      if (e.key === "Escape") {
+        const btn = menuBtnRefs.current.get(openMenu);
+        setOpenMenu(null);
+        btn?.focus();
+      }
     };
     document.addEventListener("mousedown", onDocDown);
     document.addEventListener("keydown", onKey);
@@ -60,11 +73,38 @@ export function Header({ nav }: { nav: NavLink[] }) {
 
   useEffect(() => {
     if (!open) return;
+    closeRef.current?.focus();
+    const background = document.querySelectorAll("#main-content, footer");
+    background.forEach((el) => el.setAttribute("inert", ""));
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        burgerRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !drawerRef.current) return;
+      const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      background.forEach((el) => el.removeAttribute("inert"));
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open]);
 
   const isActive = (href: string) =>
@@ -84,11 +124,18 @@ export function Header({ nav }: { nav: NavLink[] }) {
         <div
           className={`relative group${menuOpen ? " is-menu-open" : ""}`}
           key={item.title}
+          onMouseEnter={() => setOpenMenu(item.title)}
+          onMouseLeave={() => setOpenMenu(null)}
         >
           <button
             type="button"
+            ref={(el) => {
+              if (el) menuBtnRefs.current.set(item.title, el);
+              else menuBtnRefs.current.delete(item.title);
+            }}
             aria-haspopup="true"
             aria-expanded={menuOpen}
+            aria-controls={`kprc-dropdown-${item.title}`}
             className={linkCls}
             onClick={() =>
               setOpenMenu((cur) => (cur === item.title ? null : item.title))
@@ -98,8 +145,9 @@ export function Header({ nav }: { nav: NavLink[] }) {
             <Icon name="chevronDown" className="icon text-sm kprc-nav-chevron" />
           </button>
           <div
+            id={`kprc-dropdown-${item.title}`}
             className={
-              "hidden group-hover:flex kprc-dropdown-wrap absolute top-full z-20" +
+              "hidden kprc-dropdown-wrap absolute top-full z-20" +
               (end ? " kprc-dropdown-wrap--end" : " kprc-dropdown-wrap--start")
             }
           >
@@ -162,8 +210,11 @@ export function Header({ nav }: { nav: NavLink[] }) {
 
         <button
           type="button"
-          aria-label="باز کردن منو"
-          onClick={() => setOpen(true)}
+          ref={burgerRef}
+          aria-label={open ? "بستن منو" : "باز کردن منو"}
+          aria-expanded={open}
+          aria-controls="kprc-mobile-drawer"
+          onClick={() => (open ? closeDrawer() : setOpen(true))}
           className="kprc-menu-burger self-center kprc-touch-target ms-auto items-center justify-center bg-transparent border-none text-primary-500 cursor-pointer flex"
         >
           <Icon name="hamburger" className="icon text-4xl" />
@@ -173,11 +224,13 @@ export function Header({ nav }: { nav: NavLink[] }) {
       {open ? (
         <div
           onClick={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
+            if (event.target === event.currentTarget) closeDrawer();
           }}
           className="flex fixed inset-0 h-dvh kprc-drawer-backdrop backdrop-blur-sm"
         >
           <div
+            ref={drawerRef}
+            id="kprc-mobile-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="منوی ناوبری"
@@ -187,8 +240,9 @@ export function Header({ nav }: { nav: NavLink[] }) {
               <BrandLockup variant="light" size="sm" />
               <button
                 type="button"
+                ref={closeRef}
                 aria-label="بستن منو"
-                onClick={() => setOpen(false)}
+                onClick={closeDrawer}
                 className="kprc-touch-target flex items-center justify-center bg-transparent border-none text-white cursor-pointer"
               >
                 <Icon name="closeCircle" className="w-6 h-6" />
@@ -196,16 +250,18 @@ export function Header({ nav }: { nav: NavLink[] }) {
             </div>
             {nav.map((item) => {
               if (item.children?.length) {
-                const isOpen = Boolean(expanded[item.title]);
                 const hasActiveChild = item.children.some((c) => isActive(c.href));
+                const isOpen = expanded[item.title] ?? hasActiveChild;
                 return (
                   <div className="flex flex-col text-base" key={item.title}>
                     <button
                       type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`kprc-submenu-${item.title}`}
                       onClick={() =>
                         setExpanded((prev) => ({
                           ...prev,
-                          [item.title]: !prev[item.title],
+                          [item.title]: !isOpen,
                         }))
                       }
                       className={`flex justify-between items-center border-b-1 border-b-solid border-b-gray-200 p-4 kprc-touch-target bg-transparent border-0 cursor-pointer w-full ${
@@ -215,12 +271,12 @@ export function Header({ nav }: { nav: NavLink[] }) {
                       <span className="text-sm font-bold">{item.title}</span>
                       <Icon
                         name="chevronLeft"
-                        className={`icon text-sm ${isOpen || hasActiveChild ? "kprc-rotate-90" : ""}`}
+                        className={`icon text-sm ${isOpen ? "kprc-rotate-90" : ""}`}
                       />
                     </button>
                     <div
-                      aria-open={isOpen || hasActiveChild}
-                      className="aria-[open=true]:flex ps-4 hidden flex-col bg-gray-50"
+                      id={`kprc-submenu-${item.title}`}
+                      className={`${isOpen ? "flex" : "hidden"} ps-4 flex-col bg-gray-50`}
                     >
                       {item.children.map((child) => (
                         <Link

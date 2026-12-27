@@ -32,7 +32,7 @@ export default async function RoutingBasisPage() {
       <div className="kprc-rt-shell">
         <section className="kprc-rt-vision-wrap kprc-rv" aria-label="چشم‌انداز شرکت پتروپالایش کنگان">
           <div className="kprc-rt-vision-banner">
-            <span className="kprc-title-en kprc-title-en--light kprc-title-en--center">
+            <span className="kprc-title-en kprc-title-en--light kprc-title-en--center" lang="en">
               STRATEGIC VISION · KPRC
             </span>
             <h2 className="kprc-rt-vision-title">{ov.visionTitle}</h2>
@@ -69,7 +69,7 @@ export default async function RoutingBasisPage() {
 
         <section className="kprc-rt-values kprc-rv" aria-label="ارزش‌های سازمان">
           <div className="kprc-rt-values-head">
-            <span className="kprc-title-en kprc-title-en--light">
+            <span className="kprc-title-en kprc-title-en--light" lang="en">
               CORE CORPORATE VALUES
             </span>
             <h2>ارزش‌های سازمان</h2>

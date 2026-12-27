@@ -145,7 +145,7 @@ export default async function ContactUsPage() {
         >
           <aside className="kprc-cnt-site-panel">
             <div>
-              <span className="kprc-title-en kprc-title-en--light">
+              <span className="kprc-title-en kprc-title-en--light" lang="en">
                 GEOGRAPHIC LOCATION
               </span>
               <h3>موقعیت جغرافیایی پروژه</h3>

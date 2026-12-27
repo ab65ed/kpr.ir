@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 type Subsidiary = {
   id: string;
@@ -31,6 +32,15 @@ export function GroupStructureDiagram() {
       setVisible(true);
       return;
     }
+    // Progressive enhancement: content is visible by default (no-JS safe).
+    // Only arm the hidden entrance state when JS runs and the block is
+    // still below the viewport, so it never flashes or stays blank.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
+    el.classList.add("is-armed");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -71,34 +81,31 @@ export function GroupStructureDiagram() {
 
       <div className="kprc-group-root">
         <span className="kprc-group-root-img">
-          <img src="/images/logo.png" alt="" />
+          <Image src="/images/logo.png" alt="" width={108} height={108} />
         </span>
         <span className="kprc-group-root-copy">
-          <em>KPRC · HOLDING STRUCTURE</em>
+          <em lang="en">KPRC · HOLDING STRUCTURE</em>
           <strong>شرکت پتروپالایش کنگان</strong>
         </span>
       </div>
 
       {SUBSIDIARIES.map((s, i) => (
-        <button
+        <article
           key={s.id}
-          type="button"
           className={`kprc-group-card${active === s.id ? " is-active" : ""}`}
           style={{ right: `${1.5 + i * 25}%`, transitionDelay: `${i * 110}ms` }}
           onMouseEnter={() => setActive(s.id)}
           onMouseLeave={() => setActive(null)}
-          onFocus={() => setActive(s.id)}
-          onBlur={() => setActive(null)}
         >
           <span className="kprc-group-card-logo">
-            <img src={s.logo} alt="" />
+            <Image src={s.logo} alt="" width={152} height={152} />
           </span>
           <span className="kprc-group-card-meta">
             <span className="kprc-group-card-index">{s.index}</span>
-            <span className="kprc-group-card-code">{s.code}</span>
+            <span className="kprc-group-card-code" lang="en">{s.code}</span>
           </span>
           <strong className="kprc-group-card-name">{s.name}</strong>
-        </button>
+        </article>
       ))}
     </div>
   );

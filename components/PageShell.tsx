@@ -4,6 +4,12 @@ import { Footer } from "./Footer";
 import { Icon } from "./Icon";
 import { getContactUs, getFooter, getNavLinks } from "@/lib/api";
 
+const CRUMB_ROUTES: Record<string, string> = {
+  "مناقصات و مزایدات": "/auction",
+  "فرصت‌های شغلی": "/jobs",
+  "تماس با ما": "/contact-us",
+};
+
 /**
  * Shared page shell: loads navigation, footer, and contact info from SQLite CMS
  * so zero site chrome is hardcoded.
@@ -43,29 +49,42 @@ export async function PageShell({
         پرش به محتوای اصلی
       </a>
       <Header nav={nav} />
-      <main id="main-content" className={`${classes} flex-1`}>
+      <main id="main-content" tabIndex={-1} className={`${classes} flex-1`}>
         {breadcrumbs && breadcrumbs.length > 0 ? (
           <nav className="kprc-page-crumb" aria-label="مسیر صفحه">
-            <Link href="/" className="kprc-page-crumb-link">
-              خانه
-            </Link>
-            {breadcrumbs.map((crumb, index) => {
-              const isLast = index >= breadcrumbs.length - 1;
-              return (
-                <span key={`${crumb}-${index}`} className="kprc-page-crumb-item">
-                  <Icon
-                    name="chevronLeft"
-                    className="w-3.5 h-3.5 kprc-page-crumb-sep"
-                  />
-                  <span
-                    aria-current={isLast ? "page" : undefined}
-                    className={isLast ? "kprc-page-crumb-current" : "kprc-page-crumb-parent"}
-                  >
-                    {crumb}
-                  </span>
-                </span>
-              );
-            })}
+            <ol className="kprc-page-crumb-list">
+              <li className="kprc-page-crumb-item">
+                <Link href="/" className="kprc-page-crumb-link">
+                  خانه
+                </Link>
+              </li>
+              {breadcrumbs.map((crumb, index) => {
+                const isLast = index >= breadcrumbs.length - 1;
+                // Only link parent crumbs whose route actually exists;
+                // e.g. «درباره ما» has no index page, so it stays plain text.
+                const href = isLast ? undefined : CRUMB_ROUTES[crumb];
+                return (
+                  <li key={`${crumb}-${index}`} className="kprc-page-crumb-item">
+                    <Icon
+                      name="chevronLeft"
+                      className="w-3.5 h-3.5 kprc-page-crumb-sep"
+                    />
+                    {href ? (
+                      <Link href={href} className="kprc-page-crumb-link">
+                        {crumb}
+                      </Link>
+                    ) : (
+                      <span
+                        aria-current={isLast ? "page" : undefined}
+                        className={isLast ? "kprc-page-crumb-current" : "kprc-page-crumb-parent"}
+                      >
+                        {crumb}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
           </nav>
         ) : null}
         {children}

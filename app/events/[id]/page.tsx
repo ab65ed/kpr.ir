@@ -74,7 +74,7 @@ export default async function EventDetailPage({
             <div className="center">
               <div className="center-v">
                 <div className="title-area">
-                  <span className="kprc-title-en kprc-title-en--light kprc-title-en--center">
+                  <span className="kprc-title-en kprc-title-en--light kprc-title-en--center" lang="en">
                     KPRC NEWSROOM · REPORT
                   </span>
                   <h2 className="main-title bold mt-2">
@@ -158,7 +158,7 @@ export default async function EventDetailPage({
             {images.length > 0 ? (
               <section className="kprc-evd-gallery" aria-label="تصاویر رویداد">
                 <div className="kprc-intro-sec-head">
-                  <span className="kprc-title-en">PHOTO GALLERY</span>
+                  <span className="kprc-title-en" lang="en">PHOTO GALLERY</span>
                   <h2 className="kprc-intro-sec-title">تصاویر رویداد</h2>
                 </div>
                 <div className="kprc-evd-gallery-grid">
@@ -185,7 +185,7 @@ export default async function EventDetailPage({
             {relatedFinal.length > 0 ? (
               <section className="kprc-evd-related" aria-label="رویدادهای مرتبط">
                 <div className="kprc-intro-sec-head">
-                  <span className="kprc-title-en">RELATED STORIES</span>
+                  <span className="kprc-title-en" lang="en">RELATED STORIES</span>
                   <h2 className="kprc-intro-sec-title">سایر رویدادها و اخبار مرتبط</h2>
                 </div>
                 <div className="kprc-evd-related-grid">
@@ -228,7 +228,7 @@ export default async function EventDetailPage({
           {/* Sticky Monthly Archive Sidebar */}
           <aside className="kprc-evd-sidebar" aria-label="آرشیو ماهانه اخبار">
             <div>
-              <span className="kprc-title-en">MONTHLY ARCHIVE</span>
+              <span className="kprc-title-en" lang="en">MONTHLY ARCHIVE</span>
               <h3>آرشیو اخبار</h3>
             </div>
             <ul className="kprc-evd-archive-list">

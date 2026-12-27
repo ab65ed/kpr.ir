@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 type Row = { label: string; values: string[] };
 
@@ -12,8 +13,11 @@ const FA_TO_EN: Record<string, string> = {
 const toEn = (s: string) => s.replace(/[۰-۹]/g, (d) => FA_TO_EN[d] ?? d);
 
 const pctOf = (s: string) => {
-  const m = s.match(/(\d+(?:[.,]\d+)?)\s*٪/);
-  return m ? Number(toEn(m[1]).replace(",", ".")) : 0;
+  // Convert Persian/Arabic digits (and ٫ decimal separator) BEFORE matching,
+  // otherwise CMS values like «۹۹٫۹۲٪» never match the Latin-digit regex.
+  const normalized = toEn(s).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace("٫", ".");
+  const m = normalized.match(/(\d+(?:[.,]\d+)?)\s*٪/);
+  return m ? Number(m[1].replace(",", ".")) : 0;
 };
 
 export function IdentityDossier({ rows }: { rows: Row[] }) {
@@ -28,6 +32,15 @@ export function IdentityDossier({ rows }: { rows: Row[] }) {
       setVisible(true);
       return;
     }
+    // Progressive enhancement: content is visible by default (no-JS safe).
+    // Only arm the hidden entrance state when JS runs and the block is
+    // still below the viewport, so it never flashes or stays blank.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
+    el.classList.add("is-armed");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -46,13 +59,13 @@ export function IdentityDossier({ rows }: { rows: Row[] }) {
   const owners = rows.find((r) => /سهامداران/.test(r.label));
   const ownerValues = owners?.values ?? [];
   const ownerPcts = ownerValues.map(pctOf);
+  if (rows.length === 0) return null;
   const dominant = ownerPcts.findIndex((p) => p > 50);
 
   return (
     <section
       ref={rootRef}
       className={`kprc-dossier${visible ? " is-visible" : ""}${activeOwner !== null ? " has-active" : ""}`}
-      aria-label="اطلاعات شناسنامه‌ای مجتمع پتروپالایش کنگان"
     >
       <svg className="kprc-dossier-svg" viewBox="0 0 1200 620" preserveAspectRatio="none" fill="none" aria-hidden="true">
         <g stroke="rgba(110,231,183,0.08)" strokeWidth="1">
@@ -63,19 +76,19 @@ export function IdentityDossier({ rows }: { rows: Row[] }) {
 
       <header className="kprc-dossier-head">
         <div>
-          <span className="kprc-title-en kprc-title-en--light">CORPORATE IDENTITY · PROFILE</span>
+          <span className="kprc-title-en kprc-title-en--light" lang="en">CORPORATE IDENTITY · PROFILE</span>
           <h3>اطلاعات شناسنامه‌ای مجتمع پتروپالایش کنگان</h3>
           <p>مشخصات رسمی طرح بازیابی اتان، ساختار تأمین یوتیلیتی و ترکیب سهامداران مجتمع پتروپالایش کنگان.</p>
         </div>
         <div className="kprc-dossier-crest" aria-hidden="true">
-          <img src="/images/logo.png" alt="" />
-          <span>KPRC · CORPORATE DOSSIER</span>
+          <Image src="/images/logo.png" alt="" width={76} height={76} />
+          <span lang="en">KPRC · CORPORATE DOSSIER</span>
         </div>
       </header>
 
       <div className="kprc-dossier-specs">
         {specs.map((row, i) => (
-          <article key={row.label} className="kprc-dossier-spec" style={{ transitionDelay: `${i * 90}ms` }}>
+          <article key={`${row.label}-${i}`} className="kprc-dossier-spec" style={{ transitionDelay: `${i * 90}ms` }}>
             <span className="kprc-dossier-spec-index">{String(i + 1).padStart(2, "0")}</span>
             <span className="kprc-dossier-spec-label">{row.label}</span>
             <strong>{row.values.join(" · ")}</strong>
@@ -87,8 +100,8 @@ export function IdentityDossier({ rows }: { rows: Row[] }) {
         <div className="kprc-dossier-utility" style={{ transitionDelay: `${specs.length * 90}ms` }}>
           <span className="kprc-dossier-utility-label">{utility.label}</span>
           <div className="kprc-dossier-utility-vals">
-            {utility.values.map((v) => (
-              <p key={v}>{v}</p>
+            {utility.values.map((v, i) => (
+              <p key={`${v}-${i}`}>{v}</p>
             ))}
           </div>
         </div>
@@ -103,16 +116,16 @@ export function IdentityDossier({ rows }: { rows: Row[] }) {
           <div className="kprc-dossier-bar" aria-hidden="true">
             {ownerValues.map((v, i) => (
               <span
-                key={v}
+                key={`${v}-${i}`}
                 className={`kprc-dossier-bar-seg${activeOwner === i ? " is-active" : ""}${i === dominant ? " is-dominant" : ""}`}
-                style={{ flexGrow: dominant === -1 ? 1 : i === dominant ? 92 : 2 }}
+                style={{ flexGrow: ownerPcts[i] > 0 ? Math.max(ownerPcts[i], 0.5) : 1 }}
               />
             ))}
           </div>
           <ul className="kprc-dossier-owner-list">
             {ownerValues.map((v, i) => (
               <li
-                key={v}
+                key={`${v}-${i}`}
                 className={activeOwner === i ? "is-active" : ""}
                 onMouseEnter={() => setActiveOwner(i)}
                 onMouseLeave={() => setActiveOwner(null)}
