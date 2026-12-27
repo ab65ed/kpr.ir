@@ -68,11 +68,23 @@ export default async function IntroducePage() {
           className="kprc-intro-callout-photo kprc-intro-feedstock"
           aria-label="ظرفیت خوراک فاز ۱۲ پارس جنوبی"
         >
+          <svg className="kprc-intro-feedstock-schematic" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+            <g stroke="rgba(255,255,255,0.10)" strokeWidth="1">
+              <path d="M0 80H1200M0 160H1200M0 240H1200M150 0V320M300 0V320M450 0V320M600 0V320" />
+            </g>
+            <circle cx="210" cy="160" r="96" stroke="rgba(110,231,183,0.35)" strokeWidth="1" />
+            <circle cx="210" cy="160" r="64" stroke="rgba(110,231,183,0.22)" strokeWidth="1" />
+            <path d="M210 64V256M114 160H306" stroke="rgba(110,231,183,0.22)" strokeWidth="1" />
+          </svg>
+          <div className="kprc-intro-feedstock-copy">
+            <span className="kprc-title-en kprc-title-en--light">PHASE 12 · SOUTH PARS</span>
+            <h3>ظرفیت خوراک فاز ۱۲ پارس جنوبی</h3>
+            <p>{ov.feedstockText}</p>
+          </div>
           <div className="kprc-intro-feedstock-stat">
             <strong>{ov.feedstockStat}</strong>
             <span>{ov.feedstockUnit}</span>
           </div>
-          <p>{ov.feedstockText}</p>
         </section>
 
         <section className="flex flex-col gap-6" aria-label="فازهای توسعه">
