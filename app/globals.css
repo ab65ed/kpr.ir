@@ -2123,12 +2123,22 @@ a.social-10 i svg { width: 20px; height: 20px; }
   right: -34px;
   bottom: -32px;
   left: -24px;
-  border-radius: 1rem;
-  background: linear-gradient(135deg, rgba(16, 114, 54, 0.82) 0%, rgba(24, 151, 72, 0.78) 100%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 1.375rem;
+  /* Layered atmosphere: fine noise (soft-light) over diffused mint/warm glows
+     over a deep luminous green gradient. Opaque on purpose — no glass blur. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"),
+    radial-gradient(130% 150% at 88% -30%, rgba(110, 231, 183, 0.42) 0%, rgba(110, 231, 183, 0) 55%),
+    radial-gradient(80% 110% at 0% 118%, rgba(239, 79, 35, 0.10) 0%, rgba(239, 79, 35, 0) 55%),
+    linear-gradient(135deg, #0f6a31 0%, #189748 38%, #0a5c28 72%, #003413 100%);
+  background-size: 160px 160px, auto, auto, auto;
+  background-blend-mode: soft-light, normal, normal, normal;
+  border: 1px solid rgba(110, 231, 183, 0.30);
   border-inline-start: 4px solid #6ee7b7;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -22px 36px rgba(0, 42, 16, 0.38),
+    0 28px 56px -28px rgba(0, 26, 10, 0.60);
   z-index: -1;
 }
 /* mobile: clamp the offset panel so it can't push the page past 375px */
