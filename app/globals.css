@@ -15434,17 +15434,6 @@ a.kprc-cnt-ch-val:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.75rem 1rem 1rem;
-  border-radius: 1.25rem;
-  background-color: #f1f6f2;
-  background-image:
-    var(--kprc-grain),
-    radial-gradient(85% 90% at 50% 0%, rgba(110, 231, 183, 0.14) 0%, rgba(110, 231, 183, 0) 60%);
-  background-size: 160px 160px, auto;
-  background-repeat: repeat, no-repeat;
-  background-blend-mode: soft-light, normal;
-  border: 1px solid rgba(0, 52, 19, 0.10);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 @media (max-width: 900px) {
   .kprc-home-ceo-grid {
