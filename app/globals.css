@@ -2054,17 +2054,24 @@ a.social-10 i svg { width: 20px; height: 20px; }
   inset: 0;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 900ms ease;
+  pointer-events: none;
+  /* Outgoing slide: slow fade-out, and only leave after it finishes so the
+     incoming slide (faster fade-in, on top) crossfades over it. */
+  transition: opacity 1600ms var(--ease-out-expo), visibility 0s linear 1600ms;
 }
 .kprc-hero-slide.active {
   opacity: 1;
   visibility: visible;
   z-index: 1;
+  pointer-events: auto;
+  transition: opacity 1200ms var(--ease-out-expo);
 }
 .kprc-hero-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  filter: blur(6px) brightness(0.96);
+  transition: filter 1200ms var(--ease-out-expo);
 }
 .kprc-hero-bg img {
   width: 100%;
@@ -2074,6 +2081,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   display: block;
 }
 .kprc-hero-slide.active .kprc-hero-bg {
+  filter: blur(0) brightness(1);
   animation: kprc-hero-kb 7.5s ease-out forwards;
 }
 @keyframes kprc-hero-kb {
@@ -2146,6 +2154,29 @@ a.social-10 i svg { width: 20px; height: 20px; }
 }
 .kprc-hero-cta {
   align-self: flex-start; /* RTL: right edge of the caption */
+}
+/* Caption entrance: staggered rise as the slide settles in (title, text, CTA).
+   The outgoing caption leaves quickly (450ms) so the two texts never overlap
+   while the images themselves crossfade over 1.2–1.6s. */
+.kprc-hero-slide .kprc-hero-caption {
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+.kprc-hero-slide:not(.active) .kprc-hero-caption {
+  opacity: 0;
+  transform: translateY(10px);
+}
+@keyframes kprcHeroRise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+.kprc-hero-slide.active .education-banner-text .title {
+  animation: kprcHeroRise 900ms var(--ease-out-expo) 120ms both;
+}
+.kprc-hero-slide.active .education-banner-text .description {
+  animation: kprcHeroRise 900ms var(--ease-out-expo) 280ms both;
+}
+.kprc-hero-slide.active .kprc-hero-cta {
+  animation: kprcHeroRise 900ms var(--ease-out-expo) 440ms both;
 }
 .kprc-hero-arrow {
   position: absolute;
@@ -3027,6 +3058,9 @@ a.social-10 i svg { width: 20px; height: 20px; }
   .kprc-hero-caption,
   .kprc-hero-slide,
   .kprc-hero-slide.active .kprc-hero-bg,
+  .kprc-hero-slide.active .education-banner-text .title,
+  .kprc-hero-slide.active .education-banner-text .description,
+  .kprc-hero-slide.active .kprc-hero-cta,
   .kprc-kpi-card,
   .kprc-btn-primary,
   .kprc-service-card,
