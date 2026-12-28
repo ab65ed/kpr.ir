@@ -15283,3 +15283,198 @@ a.kprc-cnt-ch-val:hover {
     background-blend-mode: soft-light, normal, normal, normal, normal, normal;
   }
 }
+
+/* --- Home: CEO message highlight (Scales With Image) --- */
+.kprc-home-ceo-section {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: clamp(2.75rem, 5vw, 4.75rem) clamp(1rem, 3vw, 2rem);
+  background:
+    radial-gradient(95% 120% at 88% -18%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 58%),
+    radial-gradient(70% 95% at 4% 118%, rgba(239, 79, 35, 0.07) 0%, rgba(239, 79, 35, 0) 55%),
+    linear-gradient(180deg, #002a10 0%, #0a1b13 48%, #102a1e 100%);
+  background-repeat: no-repeat;
+  color: #ffffff;
+}
+.kprc-home-ceo-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--kprc-grain) center / 160px 160px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.kprc-home-ceo-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0;
+}
+.kprc-home-ceo-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+.kprc-home-ceo-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+.kprc-home-ceo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--kprc-secondary-light);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.kprc-home-ceo-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: #ffffff;
+}
+.kprc-home-ceo-quote-mark {
+  display: block;
+  line-height: 0;
+  margin-top: 0.2rem;
+  opacity: 0.6;
+}
+.kprc-home-ceo-quote-mark svg {
+  width: 76px;
+  height: auto;
+}
+.kprc-home-ceo-quote {
+  margin: 0;
+  font-size: clamp(1.02rem, 1.7vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.95;
+  color: #f2fbf6;
+}
+.kprc-home-ceo-lead {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: rgba(235, 248, 240, 0.82);
+  max-width: 58ch;
+}
+.kprc-home-ceo-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(110, 231, 183, 0.26);
+}
+.kprc-home-ceo-actions::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  inset-inline-start: 0;
+  width: 44px;
+  height: 2px;
+  background: var(--kprc-brand);
+}
+.kprc-home-ceo-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.3rem 0.8rem;
+  line-height: 1;
+  border-radius: 0.65rem;
+  background-color: var(--kprc-brand);
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32) 0%, rgba(110, 231, 183, 0) 55%);
+  background-size: 160px 160px, auto;
+  background-blend-mode: soft-light, normal;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 18px -10px rgba(24, 151, 72, 0.65);
+  transition: transform 200ms var(--ease-out-expo), background-color 180ms ease, box-shadow 200ms ease;
+}
+.kprc-home-ceo-cta:hover,
+.kprc-home-ceo-cta:focus-visible {
+  background-color: var(--kprc-brand-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px rgba(15, 106, 49, 0.75);
+}
+.kprc-home-ceo-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid rgba(110, 231, 183, 0.45);
+}
+.kprc-home-ceo-signature strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+.kprc-home-ceo-signature span {
+  font-size: 0.76rem;
+  color: rgba(235, 248, 240, 0.72);
+}
+.kprc-home-ceo-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 1rem 1rem;
+  border-radius: 1.25rem;
+  background-color: #edf5f0;
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(85% 90% at 50% 0%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 60%);
+  background-size: 160px 160px, auto;
+  background-repeat: repeat, no-repeat;
+  background-blend-mode: soft-light, normal;
+  border: 1px solid rgba(110, 231, 183, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+@media (prefers-color-scheme: dark) {
+  .kprc-home-ceo-visual {
+    background-color: #1b2b23;
+    border-color: rgba(110, 231, 183, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+@media (max-width: 900px) {
+  .kprc-home-ceo-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .kprc-home-ceo-visual {
+    order: -1;
+  }
+}
+@media (max-width: 640px) {
+  .kprc-home-ceo-section {
+    padding: 2rem 0.5rem 2.5rem;
+  }
+  .kprc-home-ceo-quote-mark svg {
+    width: 56px;
+  }
+  .kprc-home-ceo-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .kprc-home-ceo-signature {
+    padding-inline-start: 0.85rem;
+  }
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { HeroSlider } from "@/components/HeroSlider";
+import ScalesWithImageDemo from "@/components/scales-with-image-demo";
 import { CounterBand } from "@/components/CounterBand";
 import { BackTop } from "@/components/BackTop";
 import { Icon } from "@/components/Icon";
@@ -13,6 +14,7 @@ import {
   getCounters,
   getEvents,
   getHeroSlides,
+  getManagerNoteData,
   getPageHeaders,
   getStoryBranches,
   getSystems,
@@ -34,6 +36,7 @@ export default async function HomePage() {
     counters,
     storyBranches,
     headers,
+    managerNote,
   ] = await Promise.all([
     getEvents(),
     getAnnouncements(),
@@ -44,6 +47,7 @@ export default async function HomePage() {
     getCounters(),
     getStoryBranches(),
     getPageHeaders(),
+    getManagerNoteData(),
   ]);
 
   return (
@@ -53,6 +57,8 @@ export default async function HomePage() {
       wrapperClass="w-full flex flex-col items-stretch min-h-dvh"
     >
       <HeroSlider slides={slides} />
+
+      <ScalesWithImageDemo note={managerNote.note} />
 
       <div className="is-section is-box" id="row-news-ann">
         <div className="is-boxes">
