@@ -44,6 +44,7 @@
   --shadow-glow: 0 12px 30px -6px rgba(24, 151, 72, 0.38);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --kprc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
   --kprc-header-h: 84px;
   --accent-color: #189748;
   --accent-color-dark: #13803c;
@@ -849,7 +850,12 @@ thead.bg-primary-500 {
   min-height: 44px;
   padding: 0.75rem 2rem;
   border-radius: 0.875rem;
-  background: linear-gradient(135deg, #1da852 0%, #189748 52%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #1da852 0%, #189748 52%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   font-weight: 700;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -859,7 +865,12 @@ thead.bg-primary-500 {
 }
 
 .kprc-btn-primary:hover {
-  background: linear-gradient(135deg, #189748 0%, #117538 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #189748 0%, #117538 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   transform: translateY(-2px);
   box-shadow: 0 14px 28px -6px rgba(24, 151, 72, 0.5);
 }
@@ -1072,6 +1083,11 @@ thead.bg-primary-500 {
 
 .kprc-slider-btn:hover {
   background-color: var(--kprc-brand);
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: soft-light, normal;
   color: #ffffff;
   border-color: var(--kprc-brand);
   transform: translateY(-2px);
@@ -1586,7 +1602,28 @@ small.title-en { position: relative; display: inline-block; }
 small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); font-size: 12px; top: 30%; color: #bbb; font-weight: 900; }
 
 /* --- buttons --- */
-.button-01 { display: inline-block; border-radius: 3px; background-color: var(--accent-color); min-width: 150px; color: #fff; font-family: inherit; font-weight: 400; font-size: 15px; padding: 10px 20px 12px; text-decoration: none; transition: background-color 300ms ease-in, color 300ms ease-in; }
+.button-01 {
+  display: inline-block;
+  border-radius: 0.75rem;
+  background-color: var(--accent-color);
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -10px 18px rgba(0, 42, 16, 0.28),
+    0 10px 22px -10px rgba(24, 151, 72, 0.45);
+  min-width: 150px;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 15px;
+  padding: 10px 20px 12px;
+  text-decoration: none;
+  transition: background-color 300ms ease-in, color 300ms ease-in;
+}
 .button-01:hover { background-color: var(--accent-color-dark); color: #fff; text-decoration: none; }
 .btn-color1 { background-color: var(--accent-color); }
 
@@ -2197,7 +2234,12 @@ a.social-10 i svg { width: 20px; height: 20px; }
   height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.45);
-  background: rgba(24, 151, 72, 0.48);
+  background-color: rgba(24, 151, 72, 0.48);
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: soft-light, normal;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   color: #fff;
@@ -2209,7 +2251,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   transition: background-color 250ms ease;
 }
 .kprc-hero-arrow:hover {
-  background: #189748;
+  background-color: #189748;
 }
 .kprc-hero-arrow.prev { right: 22px; }
 .kprc-hero-arrow.next { left: 22px; }
@@ -2541,7 +2583,12 @@ a.social-10 i svg { width: 20px; height: 20px; }
   height: 48px;
   border-radius: 50%;
   border: none;
-  background: #189748;
+  background-color: #189748;
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: soft-light, normal;
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -2551,7 +2598,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   transition: background-color 250ms ease;
 }
 .kprc-backtop:hover {
-  background: #13803c;
+  background-color: #13803c;
 }
 
 /* --- phase-6 responsive + motion --- */
@@ -4021,7 +4068,12 @@ a.eager-sys-row {
   min-height: 44px;
   padding: 0.65rem 1.05rem;
   border-radius: 0.85rem;
-  background: linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   border: 0;
   color: #ffffff;
   font-size: 0.82rem;
@@ -4031,7 +4083,12 @@ a.eager-sys-row {
   transition: background 200ms ease, transform 200ms var(--ease-out-expo), box-shadow 200ms ease;
 }
 .kprc-it-side-cta:hover {
-  background: linear-gradient(135deg, #189748 0%, #117538 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #189748 0%, #117538 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   transform: translateY(-2px);
   box-shadow: 0 12px 24px -6px rgba(24, 151, 72, 0.48);
 }
@@ -4441,7 +4498,12 @@ a.eager-sys-row {
   padding: 0.6rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 9999px;
-  background: linear-gradient(135deg, #1ea652 0%, #189748 58%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #1ea652 0%, #189748 58%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -4946,16 +5008,31 @@ a.eager-sys-row {
 }
 .kprc-form-dl-btn {
   border: 1px solid var(--kprc-brand);
-  background: linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   box-shadow: 0 6px 16px -6px rgba(24, 151, 72, 0.4);
 }
 .kprc-form-dl-btn:hover {
-  background: linear-gradient(135deg, #189748 0%, #117538 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #189748 0%, #117538 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   border-color: #117538;
 }
 .kprc-form-dl-btn.is-copied {
-  background: var(--kprc-brand-light);
+  background-color: var(--kprc-brand-light);
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: soft-light, normal;
   border-color: var(--kprc-brand-light);
 }
 .kprc-form-prev-btn {
@@ -5522,7 +5599,12 @@ a.eager-sys-row {
   padding: 0.45rem 0.85rem;
   border-radius: 0.8rem;
   border: 1px solid var(--kprc-brand);
-  background: linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   font-family: inherit;
   font-size: 0.8125rem;
@@ -5532,7 +5614,12 @@ a.eager-sys-row {
   transition: background 180ms ease, border-color 180ms ease;
 }
 .kprc-trn-start-btn:hover {
-  background: linear-gradient(135deg, #189748 0%, #117538 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #189748 0%, #117538 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   border-color: #117538;
 }
 .kprc-trn-start-btn:hover .kprc-it-go-arrow {
@@ -5772,7 +5859,12 @@ a.eager-sys-row {
   height: 58px;
   border-radius: 9999px;
   border: 1.5px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(135deg, #22b35a 0%, #189748 55%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #22b35a 0%, #189748 55%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   cursor: pointer;
   box-shadow:
@@ -5787,7 +5879,12 @@ a.eager-sys-row {
     0 0 0 6px rgba(82, 217, 133, 0.22);
 }
 .kprc-fab-btn.is-open {
-  background: #13803c;
+  background-color: #13803c;
+  background-image:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
+  background-size: 120px 120px, auto;
+  background-blend-mode: soft-light, normal;
   border-color: rgba(255, 255, 255, 0.5);
 }
 .kprc-fab-ico-wrap {
@@ -5867,7 +5964,12 @@ a.eager-sys-row {
   min-height: 52px;
   padding: 0.5rem 0.65rem 0.5rem 0.95rem;
   border-color: rgba(255, 255, 255, 0.42);
-  background: linear-gradient(135deg, #189748 0%, #24b85d 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #189748 0%, #24b85d 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   font-size: 0.88rem;
   box-shadow:
@@ -5875,7 +5977,12 @@ a.eager-sys-row {
     0 0 0 4px rgba(82, 217, 133, 0.22);
 }
 .kprc-fab-pill--ai:hover {
-  background: linear-gradient(135deg, #13803c 0%, #189748 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #13803c 0%, #189748 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   border-color: rgba(255, 255, 255, 0.65);
   box-shadow:
     0 20px 40px -8px rgba(24, 151, 72, 0.58),
@@ -6217,7 +6324,12 @@ a.eager-sys-row {
   height: 42px;
   border-radius: 9999px;
   border: 0;
-  background: linear-gradient(135deg, #22b35a, #189748);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #22b35a, #189748);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   cursor: pointer;
   flex: none;
@@ -8013,7 +8125,12 @@ a.eager-sys-row {
   min-height: 38px;
   padding: 0.35rem 0.85rem;
   border-radius: 0.65rem;
-  background: linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background:
+    var(--kprc-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
+    linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
+  background-size: 120px 120px, auto, auto;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   font-size: 0.76rem;
   font-weight: 800;
