@@ -2196,32 +2196,38 @@ a.social-10 i svg { width: 20px; height: 20px; }
   bottom: -32px;
   left: -24px;
   border-radius: 1.375rem;
-  /* Layered atmosphere: fine noise (soft-light) over diffused mint/warm glows
-     over a deep luminous green gradient. Opaque on purpose — no glass blur. */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"),
-    radial-gradient(130% 150% at 88% -30%, rgba(110, 231, 183, 0.42) 0%, rgba(110, 231, 183, 0) 55%),
-    radial-gradient(80% 110% at 0% 118%, rgba(239, 79, 35, 0.10) 0%, rgba(239, 79, 35, 0) 55%),
-    linear-gradient(135deg, #0f6a31 0%, #189748 38%, #0a5c28 72%, #003413 100%);
-  background-size: 160px 160px, auto, auto, auto;
-  background-blend-mode: soft-light, normal, normal, normal;
-  border: 1px solid rgba(110, 231, 183, 0.30);
-  border-inline-start: 4px solid #6ee7b7;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -22px 36px rgba(0, 42, 16, 0.38),
-    0 28px 56px -28px rgba(0, 26, 10, 0.60);
+  /* Flat primary green (base44-style) with the exact grunge texture overlaid
+     as a separate layer (::before, opacity .5 / overlay) like base44.
+     Opaque on purpose — no gradient, no glass blur. */
+  background-color: var(--kprc-brand-deep);
+  z-index: -2;
+}
+.education-banner-text::before {
+  content: "";
+  position: absolute;
+  top: -26px;
+  right: -34px;
+  bottom: -32px;
+  left: -24px;
+  border-radius: 1.375rem;
+  background-image: url("/images/grunge-cover-code.png");
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
   z-index: -1;
 }
 /* mobile: clamp the offset panel so it can't push the page past 375px */
 @media (max-width: 767px) {
-  .education-banner-text::after { right: -4px; left: -12px; }
+  .education-banner-text::after,
+  .education-banner-text::before { right: -4px; left: -12px; }
 }
 .education-banner-text .title {
   margin: 0;
   font-size: clamp(26px, 3.2vw, 44px);
   font-weight: 600;
-  color: #fff;
+  color: #eeeceb;
   line-height: 1.4;
 }
 .education-banner-text .title .color-accent {
@@ -2236,6 +2242,16 @@ a.social-10 i svg { width: 20px; height: 20px; }
 }
 .kprc-hero-cta {
   align-self: flex-start; /* RTL: right edge of the caption */
+  background-color: #ffffff;
+  background-image: none;
+  color: var(--kprc-brand-deep);
+  border: 1px solid rgba(0, 52, 19, 0.12);
+  box-shadow: 0 8px 18px -12px rgba(0, 26, 10, 0.35);
+}
+.kprc-hero-cta:hover,
+.kprc-hero-cta:focus-visible {
+  background-color: var(--kprc-brand-soft);
+  color: var(--kprc-brand-deep);
 }
 /* Caption entrance: staggered rise as the slide settles in (title, text, CTA).
    The outgoing caption leaves quickly (450ms) so the two texts never overlap
