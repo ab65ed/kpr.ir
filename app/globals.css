@@ -44,7 +44,7 @@
   --shadow-glow: 0 12px 30px -6px rgba(24, 151, 72, 0.38);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --kprc-header-h: 96px;
+  --kprc-header-h: 84px;
   --accent-color: #189748;
   --accent-color-dark: #13803c;
   --ref-ink: #141414;
@@ -86,205 +86,159 @@ thead.bg-primary-500 {
   background: linear-gradient(90deg, var(--kprc-brand) 0%, #14833e 100%);
 }
 
-/* Header & Navigation — floating centered white bar, logo in the middle
-   of the bar, menu split on both sides (sarvakazar.com reference
-   2026-11-21), KPRC palette: luminous near-white bar, dark brand-green
-   items, soft mint border. */
+/* Header & Navigation — full-width institutional bar: brand lockup at the
+   start edge, inline nav at the end edge. The bar keeps its width and
+   simply condenses once the page scrolls (no floating pill). Gutters match
+   `.is-section .is-container` so the brand and nav sit on the content grid.
+   Below 1024px the nav moves into a side sheet under the bar. */
 .kprc-header {
+  --kprc-bar-h: var(--kprc-header-h);
+  --kprc-gutter: 30px;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  padding: 0;
-  transition: padding 280ms var(--ease-out-expo);
 }
 
 .kprc-header-bar {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1.5rem;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 0.55rem 2.25rem;
-  border-radius: 0;
-  background-color: rgba(255, 255, 255, 0.96);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 0;
-  border-top: 2.5px solid var(--kprc-brand);
-  border-bottom: 1px solid rgba(24, 151, 72, 0.12);
-  box-shadow: 0 4px 20px rgba(15, 106, 49, 0.06);
-  transition:
-    max-width 320ms var(--ease-out-expo),
-    padding 280ms var(--ease-out-expo),
-    border-radius 280ms var(--ease-out-expo),
-    background-color 280ms ease,
-    border-color 280ms ease,
-    box-shadow 280ms ease;
+  height: var(--kprc-bar-h);
+  padding: 0 var(--kprc-gutter);
+  background-color: #ffffff;
+  border-top: 3px solid var(--kprc-brand-deep);
+  border-bottom: 1px solid rgba(9, 76, 34, 0.10);
+  transition: height 260ms var(--ease-out-expo), box-shadow 260ms ease;
 }
-
-.kprc-header.is-scrolled {
-  padding: 0.75rem 1.5rem 0;
-}
-
 .kprc-header.is-scrolled .kprc-header-bar {
-  max-width: 1140px;
-  padding: 0.4rem 1rem;
-  border-radius: 1.25rem;
-  background-color: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(24, 151, 72, 0.28);
-  box-shadow: 0 14px 36px -8px rgba(15, 106, 49, 0.14), 0 2px 8px rgba(15, 106, 49, 0.05);
-}
-
-.kprc-header.is-scrolled .kprc-header-logo {
-  min-height: 2.75rem;
-  padding: 0.15rem 0.35rem;
-}
-
-.kprc-header.is-scrolled .kprc-breadcrumb-bar {
-  opacity: 0;
-  transform: translateY(-6px);
-  pointer-events: none;
-  max-height: 0;
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow: hidden;
-}
-
-.kprc-header-nav {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 0.25rem;
-}
-.kprc-header-nav--end {
-  justify-content: flex-end;
+  box-shadow: 0 12px 32px -20px rgba(6, 40, 20, 0.35);
 }
 
 .kprc-header-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   flex: none;
-  padding: 0.25rem 0.5rem;
-  text-decoration: none;
+  border-radius: 0.5rem;
 }
-.kprc-header-logo .kprc-brand-lockup__mark {
-  width: 3.25rem;
-  height: 3.25rem;
+
+.kprc-header-nav {
+  display: none;
+  align-items: stretch;
+  height: 100%;
+  margin-inline-start: auto;
 }
-.kprc-header.is-scrolled .kprc-header-logo .kprc-brand-lockup__mark {
-  width: 2.65rem;
-  height: 2.65rem;
+
+.kprc-nav-item {
+  position: relative;
+  display: flex;
+  height: 100%;
 }
 
 .kprc-header-link {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-  font-family: inherit;
-  line-height: 1.4;
-  color: #1b3626;
-  white-space: nowrap;
-  appearance: none;
-  -webkit-appearance: none;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 0 0.875rem;
   border: 0;
-  background-color: transparent;
-  transition: color 180ms var(--ease-out-expo), background-color 180ms var(--ease-out-expo);
+  background: none;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #1f2d25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.kprc-header-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.875rem;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--kprc-brand);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 240ms var(--ease-out-expo), opacity 180ms ease;
 }
 .kprc-header-link:hover {
-  color: #0f6a31;
-  background-color: rgba(24, 151, 72, 0.08);
+  color: var(--kprc-brand-deep);
+}
+.kprc-header-link:hover::after {
+  opacity: 0.4;
+  transform: scaleX(1);
 }
 .kprc-header-link--active,
 .kprc-header-link--active:hover {
-  position: relative;
-  color: #0f6a31;
-  font-weight: 700;
+  color: var(--kprc-brand-deep);
 }
 .kprc-header-link--active::after {
-  content: "";
-  position: absolute;
-  bottom: 0.28rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 20px;
-  height: 2.5px;
-  border-radius: 9999px;
-  background: var(--kprc-secondary);
+  opacity: 1;
+  transform: scaleX(1);
 }
 
-/* dropdown anchor: start-side items open at their right edge, end-side
-   (left) items at their left edge so the panel never overflows the page */
-.kprc-dropdown-wrap--start { right: 0; }
-.kprc-dropdown-wrap--end { left: 0; }
-
-.kprc-logo-mobile {
-  width: 2.5rem;
-  height: 2.5rem;
+.kprc-nav-chevron {
+  flex: none;
+  font-size: 0.875rem;
+  color: #6b7f74;
+  transition: transform 200ms var(--ease-out-expo);
+}
+.kprc-nav-item.is-menu-open .kprc-nav-chevron {
+  transform: rotate(180deg);
 }
 
-/* Unified bilingual logotype lockup — header + footer + mobile drawer */
+/* Unified bilingual logotype lockup — header + footer. All sizes come from
+   the --lockup-* properties so variants and breakpoints only set variables. */
 .kprc-brand-lockup {
+  --lockup-mark: 2.75rem;
+  --lockup-fa: 1.125rem;
+  --lockup-en: 0.5625rem;
+  --lockup-gap: 0.8rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  direction: rtl;
+  gap: var(--lockup-gap);
   line-height: 1;
   white-space: nowrap;
 }
 .kprc-brand-lockup__mark {
   flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: var(--lockup-mark);
+  height: var(--lockup-mark);
   object-fit: contain;
+  transition: width 260ms var(--ease-out-expo), height 260ms var(--ease-out-expo);
 }
 .kprc-brand-lockup__text {
   display: flex;
   flex-direction: column;
-  gap: 0.22rem;
-  padding-inline-start: 0.65rem;
-  border-inline-start: 1px solid rgba(110, 231, 183, 0.35);
+  gap: 0.3rem;
+  min-width: 0;
 }
 .kprc-brand-lockup__fa {
-  font-size: 1.04rem;
-  font-weight: 900;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  font-size: var(--lockup-fa);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--kprc-primary-400);
 }
 .kprc-brand-lockup__en {
-  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.54rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
+  font-size: var(--lockup-en);
+  font-weight: 600;
+  letter-spacing: 0.16em;
   line-height: 1.2;
   direction: ltr;
   text-align: right;
   text-transform: uppercase;
+  color: #5d746a;
 }
-.kprc-brand-lockup--dark .kprc-brand-lockup__fa {
-  color: #094c22;
-}
-.kprc-brand-lockup--dark .kprc-brand-lockup__en {
-  color: #0f6a31;
-}
-.kprc-brand-lockup--dark .kprc-brand-lockup__text {
-  border-inline-start-color: rgba(9, 76, 34, 0.22);
-}
-.kprc-brand-lockup--light .kprc-brand-lockup__mark {
-  width: 3.4rem;
-  height: 3.4rem;
+.kprc-brand-lockup--light {
+  --lockup-mark: 3.4rem;
 }
 .kprc-brand-lockup--light .kprc-brand-lockup__fa {
   color: #ffffff;
@@ -293,60 +247,259 @@ thead.bg-primary-500 {
 .kprc-brand-lockup--light .kprc-brand-lockup__en {
   color: #6ee7b7;
 }
-.kprc-brand-lockup--sm .kprc-brand-lockup__mark {
-  width: 2.4rem;
-  height: 2.4rem;
-}
-.kprc-brand-lockup--sm .kprc-brand-lockup__fa {
-  font-size: 0.9rem;
-}
-.kprc-brand-lockup--sm .kprc-brand-lockup__en {
-  font-size: 0.48rem;
-  letter-spacing: 0.12em;
-}
 
 .kprc-touch-target {
   min-width: 44px;
   min-height: 44px;
 }
-/* Mobile menu button: shown below md, hidden at md+.
-   The static utility set in globals.css predates the md: display variants
-   (md:flex / md:hidden are absent from it), so the breakpoint is explicit. */
-@media (min-width: 1025px) {
-  .kprc-menu-burger {
-    display: none !important;
-  }
+
+/* Burger: three hairline bars that morph into a close mark while the sheet
+   is open. Shown below 1024px only, where the inline nav is hidden. */
+.kprc-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  margin-inline-end: -10px;
+  border: 0;
+  border-radius: 0.625rem;
+  background-color: transparent;
+  color: var(--kprc-primary-400);
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 120ms ease;
 }
-/* Tablet (768–1024px): split nav + full logotype overflowed, so the
-   drawer pattern extends up to 1024px and the English logotype hides. */
-@media (min-width: 768px) and (max-width: 1024.9px) {
+.kprc-burger:hover {
+  background-color: rgba(24, 151, 72, 0.08);
+}
+.kprc-burger:active {
+  transform: scale(0.94);
+}
+.kprc-burger__box {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 16px;
+}
+.kprc-burger__bar {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transition: transform 300ms var(--ease-out-expo), top 300ms var(--ease-out-expo), opacity 160ms ease;
+}
+.kprc-burger__bar:nth-child(1) { top: 0; }
+.kprc-burger__bar:nth-child(2) { top: 7px; }
+.kprc-burger__bar:nth-child(3) { top: 14px; }
+.kprc-burger[aria-expanded="true"] .kprc-burger__bar:nth-child(1) {
+  top: 7px;
+  transform: rotate(45deg);
+}
+.kprc-burger[aria-expanded="true"] .kprc-burger__bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+.kprc-burger[aria-expanded="true"] .kprc-burger__bar:nth-child(3) {
+  top: 7px;
+  transform: rotate(-45deg);
+}
+
+@media (min-width: 1024px) {
+  .kprc-header.is-scrolled {
+    --kprc-bar-h: 68px;
+  }
+  .kprc-header.is-scrolled .kprc-brand-lockup {
+    --lockup-mark: 2.25rem;
+  }
   .kprc-header-nav {
-    display: none;
+    display: flex;
   }
-  .kprc-header-logo .kprc-brand-lockup__en {
+  .kprc-burger {
     display: none;
   }
 }
 
+/* Dropdown: hangs from the bar's bottom edge; start-side items open from
+   their right edge, end-side (left) items from their left edge so the panel
+   never overflows the viewport. */
 .kprc-dropdown-wrap {
-  padding-top: 0.65rem;
+  position: absolute;
+  top: 100%;
+  z-index: 30;
+  display: none;
+  min-width: 100%;
+  padding-top: 0.5rem;
+}
+.kprc-dropdown-wrap--start { inset-inline-start: 0; }
+.kprc-dropdown-wrap--end { inset-inline-end: 0; }
+.kprc-nav-item.is-menu-open .kprc-dropdown-wrap {
+  display: block;
 }
 
-.group.is-menu-open .kprc-dropdown-wrap {
+/* Side sheet (mobile + tablet): slides in under the bar from the start
+   edge; the bar and its morphing toggle stay visible above the backdrop. */
+.kprc-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background-color: rgba(8, 24, 15, 0.46);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 240ms ease, visibility 0s linear 240ms;
+}
+.kprc-sheet-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 240ms ease;
+}
+
+.kprc-sheet {
+  position: fixed;
+  inset-inline-start: 0;
+  top: var(--kprc-bar-h);
+  bottom: 0;
+  z-index: 2;
   display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(20.5rem, 88vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: #ffffff;
+  border-inline-end: 1px solid rgba(9, 76, 34, 0.10);
+  box-shadow: -24px 0 48px -28px rgba(6, 40, 20, 0.45);
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: transform 320ms var(--ease-out-expo), visibility 0s linear 320ms;
 }
-
-.kprc-nav-chevron {
-  transition: transform 200ms var(--ease-out-expo);
+.kprc-sheet.is-open {
+  visibility: visible;
+  transform: none;
+  transition: transform 320ms var(--ease-out-expo);
 }
-
-.group.is-menu-open .kprc-nav-chevron {
+.kprc-sheet-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.75rem 0.625rem 1.5rem;
+}
+.kprc-sheet-link,
+.kprc-sheet-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: none;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1f2d25;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.kprc-sheet-link:hover,
+.kprc-sheet-toggle:hover {
+  background-color: #f2f7f4;
+  color: var(--kprc-brand-deep);
+}
+.kprc-sheet-link[aria-current="page"],
+.kprc-sheet-toggle.is-current {
+  background-color: #eaf4ee;
+  color: var(--kprc-brand-deep);
+}
+.kprc-sheet-arrow,
+.kprc-sheet-chevron {
+  flex: none;
+  font-size: 1rem;
+  color: #6b7f74;
+}
+.kprc-sheet-chevron {
+  transition: transform 220ms var(--ease-out-expo);
+}
+.kprc-sheet-toggle[aria-expanded="true"] .kprc-sheet-chevron {
   transform: rotate(180deg);
 }
+.kprc-sheet-sub {
+  display: flex;
+  flex-direction: column;
+  margin-block: 0.125rem 0.5rem;
+  margin-inline: 0.5rem 1.5rem;
+  padding: 0.375rem;
+  border-inline-start: 2px solid var(--kprc-brand);
+  border-radius: 0.5rem;
+  background-color: #f4f8f5;
+  animation: kprcSheetSubIn 220ms var(--ease-out-expo) both;
+}
+.kprc-sheet-sub[hidden] {
+  display: none;
+}
+.kprc-sheet-sub a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #3b4a42;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.kprc-sheet-sub a:hover {
+  background-color: rgba(24, 151, 72, 0.08);
+  color: var(--kprc-brand-deep);
+}
+.kprc-sheet-sub a[aria-current="page"] {
+  color: var(--kprc-brand-deep);
+  font-weight: 700;
+}
 
-.kprc-drawer-backdrop {
-  background-color: rgba(0, 0, 0, 0.65);
-  z-index: 999;
+@keyframes kprcSheetSubIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep state transforms (sheet offset, burger morph) — only drop motion. */
+  .kprc-header-bar,
+  .kprc-brand-lockup__mark,
+  .kprc-header-link,
+  .kprc-header-link::after,
+  .kprc-nav-chevron,
+  .kprc-sheet-chevron,
+  .kprc-burger,
+  .kprc-burger__bar,
+  .kprc-sheet,
+  .kprc-sheet-backdrop,
+  .kprc-sheet-link,
+  .kprc-sheet-toggle,
+  .kprc-dropdown,
+  .kprc-dropdown-link,
+  .kprc-sheet-sub {
+    transition: none !important;
+  }
+  .kprc-dropdown,
+  .kprc-sheet-sub {
+    animation: none !important;
+  }
 }
 
 .kprc-text-white-90 {
@@ -366,16 +519,17 @@ thead.bg-primary-500 {
   max-height: 15rem;
 }
 
-.kprc-rotate-90 {
-  transform: rotate(90deg);
-}
-
 .kprc-dropdown {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-elevated);
-  animation: kprcDropdownIn 200ms var(--ease-out-expo) both;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 15rem;
+  padding: 0.375rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(9, 76, 34, 0.12);
+  border-radius: 0.75rem;
+  box-shadow: 0 24px 48px -24px rgba(6, 40, 20, 0.35), 0 2px 8px rgba(6, 40, 20, 0.06);
+  animation: kprcDropdownIn 180ms var(--ease-out-expo) both;
 }
 
 @keyframes kprcDropdownIn {
@@ -392,25 +546,25 @@ thead.bg-primary-500 {
 .kprc-dropdown-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.625rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
   font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--text-ink);
+  font-weight: 500;
+  color: #26332b;
   white-space: nowrap;
-  transition: background-color 180ms var(--ease-out-expo), color 180ms var(--ease-out-expo);
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .kprc-dropdown-link:hover {
-  background-color: rgba(24, 151, 72, 0.09);
-  color: var(--kprc-primary-400);
+  background-color: #f1f7f3;
+  color: var(--kprc-brand-deep);
 }
 
-.kprc-dropdown-link--active {
-  background-color: rgba(24, 151, 72, 0.14);
-  color: var(--kprc-primary-400);
+.kprc-dropdown-link--active,
+.kprc-dropdown-link--active:hover {
+  background-color: #f1f7f3;
+  color: var(--kprc-brand-deep);
+  font-weight: 700;
 }
 
 
@@ -1245,45 +1399,36 @@ thead.bg-primary-500 {
   }
 }
 
+/* Header breakpoints: tablets keep the sheet pattern at 72px; phones use
+   64px with a compact lockup and 15px gutters (matching .is-container). */
+@media (max-width: 1023.9px) {
+  :root {
+    --kprc-header-h: 72px;
+  }
+  .kprc-header .kprc-brand-lockup {
+    --lockup-mark: 2.5rem;
+    --lockup-fa: 1.0625rem;
+  }
+}
+
 @media (max-width: 767.9px) {
   :root {
-    --kprc-header-h: 74px;
+    --kprc-header-h: 64px;
   }
   .kprc-header {
-    padding: 0;
+    --kprc-gutter: 15px;
+  }
+  .kprc-header .kprc-brand-lockup {
+    --lockup-mark: 2.125rem;
+    --lockup-fa: 0.9375rem;
+    --lockup-en: 0.5rem;
+    --lockup-gap: 0.6rem;
+  }
+  .kprc-header .kprc-brand-lockup__en {
+    letter-spacing: 0.14em;
   }
   .kprc-breadcrumb-bar {
     margin: 0.9rem 1.15rem 0;
-  }
-  .kprc-header-bar {
-    padding: 0.4rem 0.85rem;
-    border-radius: 0;
-  }
-  .kprc-header.is-scrolled {
-    padding: 0.5rem 0.75rem 0;
-  }
-  .kprc-header.is-scrolled .kprc-header-bar {
-    padding: 0.35rem 0.75rem;
-    border-radius: 1rem;
-  }
-  /* the static/generated utility set has no md: display variants, so the
-     desktop navs are hidden explicitly below md (logo + burger remain) */
-  .kprc-header-nav {
-    display: none;
-  }
-  .kprc-header-logo {
-    padding: 0.2rem 0.35rem;
-  }
-  .kprc-header-logo .kprc-brand-lockup__mark,
-  .kprc-header.is-scrolled .kprc-header-logo .kprc-brand-lockup__mark {
-    width: 2.4rem;
-    height: 2.4rem;
-  }
-  .kprc-header-logo .kprc-brand-lockup__fa {
-    font-size: 0.86rem;
-  }
-  .kprc-header-logo .kprc-brand-lockup__en {
-    display: none;
   }
   .kprc-home-hero-inner {
     padding: 1rem 1rem 1.5rem;
@@ -4063,9 +4208,6 @@ a.eager-sys-row {
 }
 
 @media (max-width: 767.9px) {
-  .kprc-menu-burger {
-    margin-inline-start: 0 !important;
-  }
   .kprc-it-pillars-bento {
     grid-template-columns: 1fr;
   }

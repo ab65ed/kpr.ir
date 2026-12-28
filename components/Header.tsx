@@ -8,15 +8,13 @@ import { BrandLockup } from "./BrandLockup";
 
 type NavLink = { title: string; href: string; children?: { title: string; href: string }[] };
 
-
-
 /**
- * Header — floating centered white bar, logo in the middle of the bar,
- * menu split around the logo (sarvakazar.com reference, 2026-11-21),
- * adapted to the KPRC palette: near-solid luminous white bar, dark
- * brand-green items, soft mint border + shadow. Mobile: logo + burger
- * in the same bar, drawer unchanged.
- * Styles: `.kprc-header-*` rules in app/globals.css.
+ * Header — full-width institutional bar: brand lockup at the start edge,
+ * inline nav at the end edge, condensed (not floating) once the page scrolls.
+ * Below 1024px the nav moves into a side sheet under the bar, opened by a
+ * burger that morphs into its close control.
+ * Styles: `.kprc-header-*`, `.kprc-nav-*`, `.kprc-burger*`, `.kprc-sheet-*`
+ * in app/globals.css.
  */
 export function Header({ nav }: { nav: NavLink[] }) {
   const pathname = usePathname();
@@ -27,8 +25,7 @@ export function Header({ nav }: { nav: NavLink[] }) {
   const [pinnedMenu, setPinnedMenu] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const menuBtnRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const closeMenus = () => {
@@ -36,13 +33,14 @@ export function Header({ nav }: { nav: NavLink[] }) {
     setOpenMenu(null);
   };
 
-  const closeDrawer = () => {
+  const closeSheet = () => {
     setOpen(false);
     burgerRef.current?.focus();
   };
 
   useEffect(() => {
     closeMenus();
+    setOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -79,22 +77,27 @@ export function Header({ nav }: { nav: NavLink[] }) {
 
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
+    sheetRef.current
+      ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
+      ?.focus();
     const background = document.querySelectorAll("#main-content, footer");
     background.forEach((el) => el.setAttribute("inert", ""));
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
-        burgerRef.current?.focus();
+        closeSheet();
         return;
       }
-      if (e.key !== "Tab" || !drawerRef.current) return;
-      const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled])',
-      );
-      if (focusables.length === 0) return;
+      if (e.key !== "Tab" || !headerRef.current) return;
+      // The sheet is modal, but the bar (brand + toggle) stays operable,
+      // so the focus loop covers every visible control in the header.
+      const focusables = Array.from(
+        headerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length < 2) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -113,227 +116,200 @@ export function Header({ nav }: { nav: NavLink[] }) {
     };
   }, [open]);
 
+  // The sheet only exists below the desktop breakpoint: if the viewport
+  // widens past it while open, drop the sheet instead of stranding it.
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [open]);
+
   const isActive = (href: string) =>
     href !== "#" && (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  // split the menu around the centered logo (RTL: start = right side)
-  const mid = Math.ceil(nav.length / 2);
-
-  const renderItem = (item: NavLink, end: boolean, idx: number) => {
+  const renderItem = (item: NavLink, idx: number) => {
     const active = isActive(item.href);
     const hasActiveChild = Boolean(item.children?.some((c) => isActive(c.href)));
     const linkCls =
       "kprc-header-link" + (active || hasActiveChild ? " kprc-header-link--active" : "");
-    if (item.children?.length) {
-      const menuOpen = openMenu === item.title;
-      const dropdownId = `kprc-dropdown-${idx}`;
+    if (!item.children?.length) {
       return (
-        <div
-          className={`relative group${menuOpen ? " is-menu-open" : ""}`}
-          key={item.title}
-          onMouseEnter={() => {
-            setPinnedMenu((cur) => (cur === item.title ? cur : null));
-            setOpenMenu(item.title);
-          }}
-          onMouseLeave={() => {
-            if (pinnedMenu !== item.title) {
-              setOpenMenu((cur) => (cur === item.title ? null : cur));
-            }
-          }}
-        >
-          <button
-            type="button"
-            ref={(el) => {
-              if (el) menuBtnRefs.current.set(item.title, el);
-              else menuBtnRefs.current.delete(item.title);
-            }}
-            aria-haspopup="true"
-            aria-expanded={menuOpen}
-            aria-controls={dropdownId}
-            className={linkCls}
-            onClick={() => {
-              if (pinnedMenu === item.title) {
-                closeMenus();
-              } else {
-                setPinnedMenu(item.title);
-                setOpenMenu(item.title);
-              }
-            }}
-          >
-            <span>{item.title}</span>
-            <Icon name="chevronDown" className="icon text-sm kprc-nav-chevron" />
-          </button>
-          <div
-            id={dropdownId}
-            className={
-              "hidden kprc-dropdown-wrap absolute top-full z-20" +
-              (end ? " kprc-dropdown-wrap--end" : " kprc-dropdown-wrap--start")
-            }
-          >
-            <div className="kprc-dropdown p-2 flex flex-col min-w-64 gap-1">
-              {item.children.map((child) => (
-                <Link
-                  key={child.title}
-                  href={child.href}
-                  aria-current={isActive(child.href) ? "page" : undefined}
-                  onClick={closeMenus}
-                  className={`kprc-dropdown-link ${
-                    isActive(child.href) ? "kprc-dropdown-link--active" : ""
-                  }`}
-                >
-                  <span>{child.title}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
+        <div className="kprc-nav-item" key={item.title}>
+          <Link href={item.href} aria-current={active ? "page" : undefined} className={linkCls}>
+            {item.title}
+          </Link>
         </div>
       );
     }
+    const menuOpen = openMenu === item.title;
+    const dropdownId = `kprc-dropdown-${idx}`;
+    // Items on the end (left) half open from their left edge so the
+    // panel never overflows the viewport.
+    const anchor = idx >= Math.ceil(nav.length / 2) ? "end" : "start";
     return (
-      <Link
+      <div
         key={item.title}
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        className={linkCls}
+        className={`kprc-nav-item${menuOpen ? " is-menu-open" : ""}`}
+        onMouseEnter={() => {
+          setPinnedMenu((cur) => (cur === item.title ? cur : null));
+          setOpenMenu(item.title);
+        }}
+        onMouseLeave={() => {
+          if (pinnedMenu !== item.title) {
+            setOpenMenu((cur) => (cur === item.title ? null : cur));
+          }
+        }}
       >
-        {item.title}
-      </Link>
+        <button
+          type="button"
+          ref={(el) => {
+            if (el) menuBtnRefs.current.set(item.title, el);
+            else menuBtnRefs.current.delete(item.title);
+          }}
+          aria-haspopup="true"
+          aria-expanded={menuOpen}
+          aria-controls={dropdownId}
+          className={linkCls}
+          onClick={() => {
+            if (pinnedMenu === item.title) {
+              closeMenus();
+            } else {
+              setPinnedMenu(item.title);
+              setOpenMenu(item.title);
+            }
+          }}
+        >
+          <span>{item.title}</span>
+          <Icon name="chevronDown" className="kprc-nav-chevron" />
+        </button>
+        <div
+          id={dropdownId}
+          className={`kprc-dropdown-wrap kprc-dropdown-wrap--${anchor}`}
+        >
+          <div className="kprc-dropdown">
+            {item.children.map((child) => (
+              <Link
+                key={child.title}
+                href={child.href}
+                aria-current={isActive(child.href) ? "page" : undefined}
+                onClick={closeMenus}
+                className={`kprc-dropdown-link ${
+                  isActive(child.href) ? "kprc-dropdown-link--active" : ""
+                }`}
+              >
+                {child.title}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
     );
   };
 
   return (
     <header ref={headerRef} className={`kprc-header z-99${scrolled ? " is-scrolled" : ""}`}>
       <div className="kprc-header-bar">
-        <nav
-          aria-label="منوی اصلی"
-          className="kprc-header-nav kprc-header-nav--start"
-        >
-          {nav.slice(0, mid).map((i, idx) => renderItem(i, false, idx))}
-        </nav>
-
         <Link
           href="/"
           aria-label="صفحه اصلی پتروپالایش کنگان"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="kprc-header-logo shrink-0"
+          className="kprc-header-logo"
         >
           <BrandLockup variant="dark" />
         </Link>
 
-        <nav
-          aria-label="منوی اصلی ادامه"
-          className="kprc-header-nav kprc-header-nav--end"
-        >
-          {nav.slice(mid).map((i, idx) => renderItem(i, true, mid + idx))}
+        <nav aria-label="منوی اصلی" className="kprc-header-nav">
+          {nav.map((item, idx) => renderItem(item, idx))}
         </nav>
 
         <button
           type="button"
           ref={burgerRef}
+          className="kprc-burger"
           aria-label={open ? "بستن منو" : "باز کردن منو"}
           aria-expanded={open}
-          aria-controls="kprc-mobile-drawer"
-          onClick={() => (open ? closeDrawer() : setOpen(true))}
-          className="kprc-menu-burger self-center kprc-touch-target ms-auto items-center justify-center bg-transparent border-none text-primary-500 cursor-pointer flex"
+          aria-controls="kprc-sheet"
+          onClick={() => (open ? closeSheet() : setOpen(true))}
         >
-          <Icon name="hamburger" className="icon text-4xl" />
+          <span className="kprc-burger__box" aria-hidden="true">
+            <span className="kprc-burger__bar" />
+            <span className="kprc-burger__bar" />
+            <span className="kprc-burger__bar" />
+          </span>
         </button>
       </div>
 
-      {open ? (
-        <div
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeDrawer();
-          }}
-          className="flex fixed inset-0 h-dvh kprc-drawer-backdrop backdrop-blur-sm"
-        >
-          <div
-            ref={drawerRef}
-            id="kprc-mobile-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="منوی ناوبری"
-            className="flex flex-col w-74 max-w-80 shadow-2xl bg-white h-full text-black-500 text-lg overflow-y-auto scrollbar-thin overscroll-contain"
-          >
-            <div className="flex items-center justify-between p-4 border-b-1 border-b-solid border-b-gray-200 bg-primary-900 text-white">
-              <BrandLockup variant="light" size="sm" />
-              <button
-                type="button"
-                ref={closeRef}
-                aria-label="بستن منو"
-                onClick={closeDrawer}
-                className="kprc-touch-target flex items-center justify-center bg-transparent border-none text-white cursor-pointer"
-              >
-                <Icon name="closeCircle" className="w-6 h-6" />
-              </button>
-            </div>
-            {nav.map((item, idx) => {
-              if (item.children?.length) {
-                const hasActiveChild = item.children.some((c) => isActive(c.href));
-                const isOpen = expanded[item.title] ?? hasActiveChild;
-                const submenuId = `kprc-submenu-${idx}`;
-                return (
-                  <div className="flex flex-col text-base" key={item.title}>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={submenuId}
-                      onClick={() =>
-                        setExpanded((prev) => ({
-                          ...prev,
-                          [item.title]: !isOpen,
-                        }))
-                      }
-                      className={`flex justify-between items-center border-b-1 border-b-solid border-b-gray-200 p-4 kprc-touch-target bg-transparent border-0 cursor-pointer w-full ${
-                        hasActiveChild ? "text-primary-200" : "text-black-500"
-                      }`}
-                    >
-                      <span className="text-sm font-bold">{item.title}</span>
-                      <Icon
-                        name="chevronLeft"
-                        className={`icon text-sm ${isOpen ? "kprc-rotate-90" : ""}`}
-                      />
-                    </button>
-                    <div
-                      id={submenuId}
-                      className={`${isOpen ? "flex" : "hidden"} ps-4 flex-col bg-gray-50`}
-                    >
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.title}
-                          href={child.href}
-                          onClick={() => setOpen(false)}
-                          className={
-                            (isActive(child.href) ? "text-primary-200 font-bold " : "text-black-500 ") +
-                            "flex justify-between items-center border-b-1 border-b-solid border-b-gray-200 p-3 kprc-touch-target"
-                          }
-                        >
-                          <span className="text-sm font-medium">{child.title}</span>
-                          <Icon name="chevronLeft" className="icon text-sm" />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
+      <div
+        aria-hidden="true"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeSheet();
+        }}
+        className={`kprc-sheet-backdrop${open ? " is-open" : ""}`}
+      />
+
+      <div
+        ref={sheetRef}
+        id="kprc-sheet"
+        role="dialog"
+        aria-label="منوی ناوبری"
+        inert={!open}
+        className={`kprc-sheet${open ? " is-open" : ""}`}
+      >
+        <nav aria-label="منوی اصلی" className="kprc-sheet-nav">
+          {nav.map((item, idx) => {
+            const active = isActive(item.href);
+            if (!item.children?.length) {
               return (
                 <Link
                   key={item.title}
                   href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={
-                    (isActive(item.href) ? "text-primary-200 font-bold " : "text-black-500 ") +
-                    "flex justify-between items-center border-b-1 border-b-solid border-b-gray-200 p-4 kprc-touch-target"
-                  }
+                  aria-current={active ? "page" : undefined}
+                  onClick={closeSheet}
+                  className="kprc-sheet-link"
                 >
-                  <span className="text-sm font-bold">{item.title}</span>
-                  <Icon name="chevronLeft" className="icon text-sm" />
+                  <span>{item.title}</span>
+                  <Icon name="chevronLeft" className="kprc-sheet-arrow" />
                 </Link>
               );
-            })}
-          </div>
-        </div>
-      ) : null}
+            }
+            const hasActiveChild = item.children.some((c) => isActive(c.href));
+            const isOpen = expanded[item.title] ?? hasActiveChild;
+            const submenuId = `kprc-submenu-${idx}`;
+            return (
+              <div className="kprc-sheet-group" key={item.title}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={submenuId}
+                  onClick={() =>
+                    setExpanded((prev) => ({ ...prev, [item.title]: !isOpen }))
+                  }
+                  className={`kprc-sheet-toggle${hasActiveChild ? " is-current" : ""}`}
+                >
+                  <span>{item.title}</span>
+                  <Icon name="chevronDown" className="kprc-sheet-chevron" />
+                </button>
+                <div id={submenuId} hidden={!isOpen} className="kprc-sheet-sub">
+                  {item.children.map((child) => (
+                    <Link
+                      key={child.title}
+                      href={child.href}
+                      aria-current={isActive(child.href) ? "page" : undefined}
+                      onClick={closeSheet}
+                    >
+                      {child.title}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 }
