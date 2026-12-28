@@ -30,13 +30,6 @@ export default function ScalesWithImageDemo({
       <div className="kprc-home-ceo-shell">
         <div className="kprc-home-ceo-grid">
           <div className="kprc-home-ceo-copy">
-            <div className="kprc-home-ceo-kicker">
-              <span className="kprc-cert-rule" aria-hidden="true" />
-              <span lang="en">CHIEF EXECUTIVE OFFICER&apos;S MESSAGE</span>
-            </div>
-
-            <h2 className="kprc-home-ceo-title">سخن مدیرعامل</h2>
-
             <span className="kprc-home-ceo-quote-mark" aria-hidden="true">
               <QuoteMark />
             </span>
