@@ -125,8 +125,13 @@
 
 .kprc-adm-login-head {
   background-color: var(--adm-brand-900);
-  background-image: radial-gradient(rgba(110, 231, 183, 0.12) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image:
+    var(--adm-grain),
+    radial-gradient(120% 170% at 85% -30%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 60%),
+    radial-gradient(rgba(110, 231, 183, 0.12) 1px, transparent 1px);
+  background-size: 160px 160px, auto, 20px 20px;
+  background-repeat: repeat, no-repeat, repeat;
+  background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
   padding: 24px;
   display: flex;
@@ -200,7 +205,14 @@
 
 /* Sidebar */
 .kprc-adm-sidebar {
-  background: var(--adm-brand-900);
+  background:
+    var(--adm-grain),
+    radial-gradient(130% 55% at 50% -8%, rgba(110, 231, 183, 0.16) 0%, rgba(110, 231, 183, 0) 62%),
+    radial-gradient(90% 45% at 50% 108%, rgba(239, 79, 35, 0.05) 0%, rgba(239, 79, 35, 0) 58%),
+    var(--adm-brand-900);
+  background-size: 160px 160px, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: soft-light, normal, normal, normal;
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -376,7 +388,12 @@
 
 /* Signature: quiet emerald wash + crisp 3px start-edge indicator bar */
 .kprc-adm-nav-item.is-active {
-  background: rgba(82, 217, 133, 0.14);
+  background-color: rgba(82, 217, 133, 0.14);
+  background-image:
+    var(--adm-grain),
+    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 58%);
+  background-size: 160px 160px, auto;
+  background-blend-mode: soft-light, normal;
   color: #ffffff;
   font-weight: 600;
 }
@@ -1290,7 +1307,14 @@ button.kprc-adm-kpi:hover {
 
 .kprc-adm-modal-head {
   padding: 16px 20px;
-  background: var(--adm-brand-900);
+  background:
+    var(--adm-grain),
+    radial-gradient(110% 180% at 86% -50%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 60%),
+    radial-gradient(75% 140% at 6% 135%, rgba(239, 79, 35, 0.07) 0%, rgba(239, 79, 35, 0) 56%),
+    var(--adm-brand-900);
+  background-size: 160px 160px, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: soft-light, normal, normal, normal;
   color: #ffffff;
   display: flex;
   align-items: center;
