@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "./Icon";
+import { ScalesFrame } from "./ScalesFrame";
 import type { Honor } from "@/lib/types";
 import { asset } from "@/lib/assets";
 
@@ -26,12 +27,14 @@ export function HonorsSlider({ items }: { items: Honor[] }) {
           <i aria-hidden="true" />
           تندیس برگزیده
         </span>
-        <img
-          key={active.id}
-          alt={active.title}
-          className="kprc-honor-stage-img"
-          src={asset(active.image)}
-        />
+        <ScalesFrame tone="mint" className="kprc-hash-frame--tight">
+          <img
+            key={active.id}
+            alt={active.title}
+            className="kprc-honor-stage-img"
+            src={asset(active.image)}
+          />
+        </ScalesFrame>
       </div>
 
       <div className="kprc-honor-spotlight">

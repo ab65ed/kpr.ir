@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "./Icon";
+import { ScalesFrame } from "./ScalesFrame";
 import type { Certificate } from "@/lib/types";
 import { asset } from "@/lib/assets";
 
@@ -32,13 +33,15 @@ export function CertificateSlider({ items }: { items: Certificate[] }) {
               style={{ width: `${100 / count}%` }}
             >
               <div className="kprc-cert-media grow-1 basis-50">
-                <div className="kprc-cert-media-frame">
-                  <img
-                    alt={item.title}
-                    className="absolute inset-0 w-full h-full object-contain bg-white"
-                    src={asset(item.image)}
-                  />
-                </div>
+                <ScalesFrame tone="brand" className="kprc-hash-frame--tight">
+                  <div className="kprc-cert-media-frame">
+                    <img
+                      alt={item.title}
+                      className="absolute inset-0 w-full h-full object-contain bg-white"
+                      src={asset(item.image)}
+                    />
+                  </div>
+                </ScalesFrame>
               </div>
               <div className="kprc-cert-content grow-2 basis-100">
                 <header className="kprc-cert-head">

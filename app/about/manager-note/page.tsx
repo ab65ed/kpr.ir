@@ -1,6 +1,7 @@
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { QuoteMark } from "@/components/QuoteMark";
+import { ScalesFrame } from "@/components/ScalesFrame";
 import { getManagerNoteData, getPageHeaders } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -39,13 +40,15 @@ export default async function ManagerNotePage() {
       <div className="kprc-ceo-shell">
         <section className="kprc-ceo-masthead" aria-label="معرفی و چکیده سخن مدیرعامل">
           <div className="kprc-ceo-portrait-col">
-            <div className="kprc-ceo-portrait-frame">
-              <img
-                alt={`${n.fullName} — مدیرعامل پتروپالایش کنگان`}
-                className="kprc-ceo-portrait-img"
-                src={n.portraitImage}
-              />
-            </div>
+            <ScalesFrame tone="mint">
+              <div className="kprc-ceo-portrait-frame">
+                <img
+                  alt={`${n.fullName} — مدیرعامل پتروپالایش کنگان`}
+                  className="kprc-ceo-portrait-img"
+                  src={n.portraitImage}
+                />
+              </div>
+            </ScalesFrame>
             <div className="kprc-ceo-nameplate">
               <strong>{n.fullName}</strong>
               <span>{n.role}</span>

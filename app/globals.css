@@ -44,12 +44,82 @@
   --shadow-glow: 0 12px 30px -6px rgba(24, 151, 72, 0.38);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --kprc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  --kprc-weave-img: url("/images/grunge-cover-code.webp");
+  --kprc-weave-size: 256px 256px;
+  --kprc-grain: url("/images/grunge-weave-soft.webp");
   --kprc-header-h: 84px;
   --accent-color: #189748;
   --accent-color-dark: #13803c;
   --ref-ink: #141414;
   --ref-shadow: 0 0 46px 0 rgba(15, 106, 49, 0.11);
+}
+
+/* Reusable 4-corner intersecting (#) Scales frame matching homepage CEO portrait */
+.kprc-hash-frame {
+  position: relative;
+  --kprc-hash-color: var(--kprc-brand);
+  --kprc-hash-bar: 26px;
+  --kprc-hash-gap: 10px;
+  --kprc-hash-tail: 24px;
+  margin: var(--kprc-hash-tail);
+  padding: calc(var(--kprc-hash-gap) + var(--kprc-hash-bar));
+  box-sizing: border-box;
+}
+.kprc-hash-frame--tight {
+  --kprc-hash-bar: 22px;
+  --kprc-hash-gap: 8px;
+  --kprc-hash-tail: 16px;
+}
+.kprc-hash-frame--mint {
+  --kprc-hash-color: rgba(110, 231, 183, 0.72);
+}
+.kprc-hash-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+.kprc-hash-bar {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 6px;
+  background-image: repeating-linear-gradient(
+    315deg,
+    var(--kprc-hash-color) 0,
+    var(--kprc-hash-color) 1px,
+    transparent 0,
+    transparent 50%
+  );
+  background-size: 8px 8px;
+}
+.kprc-hash-bar--top,
+.kprc-hash-bar--bottom {
+  left: calc(var(--kprc-hash-tail) * -1);
+  right: calc(var(--kprc-hash-tail) * -1);
+  height: var(--kprc-hash-bar);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.kprc-hash-bar--top { top: 0; }
+.kprc-hash-bar--bottom { bottom: 0; }
+.kprc-hash-bar--left,
+.kprc-hash-bar--right {
+  top: calc(var(--kprc-hash-tail) * -1);
+  bottom: calc(var(--kprc-hash-tail) * -1);
+  width: var(--kprc-hash-bar);
+  background-position: 0 3px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.kprc-hash-bar--left { left: 0; }
+.kprc-hash-bar--right { right: 0; }
+@media (max-width: 640px) {
+  .kprc-hash-frame {
+    --kprc-hash-bar: 18px;
+    --kprc-hash-gap: 7px;
+    --kprc-hash-tail: 12px;
+  }
 }
 
 body {
@@ -741,9 +811,9 @@ thead.bg-primary-500 {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--kprc-grain) center / 160px 160px repeat;
+  background: var(--kprc-grain) center / 256px 256px repeat;
   mix-blend-mode: soft-light;
-  opacity: 0.42;
+  opacity: 0.3;
   pointer-events: none;
 }
 
@@ -2216,8 +2286,8 @@ a.social-10 i svg { width: 20px; height: 20px; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: url("/images/grunge-cover-code.png");
-  background-size: 256px 256px;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: soft-light;
   opacity: 0.13;
@@ -2423,6 +2493,18 @@ a.social-10 i svg { width: 20px; height: 20px; }
   position: relative;
   overflow: hidden;
   background: #FAFCFB;
+}
+#row-4box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--kprc-weave-img);
+  background-size: 320px 320px;
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
 }
 .is-fixed-element {
   position: absolute;
@@ -6896,6 +6978,27 @@ a.eager-sys-row {
   border-color: #003413;
 }
 /* announcements panel — quiet surface, hairline top accent */
+#row-news-ann {
+  position: relative;
+  overflow: hidden;
+  background-color: #f9f8f6;
+}
+#row-news-ann::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--kprc-weave-img);
+  background-size: 320px 320px;
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 0;
+}
+#row-news-ann > .is-boxes {
+  position: relative;
+  z-index: 1;
+}
 #row-news-ann .kprc-ann-panel {
   gap: 1.1rem !important;
   padding: 1.5rem !important;
@@ -8529,11 +8632,11 @@ a.eager-sys-row {
 
 .kprc-cert-media {
   position: relative;
-  padding: 0.65rem;
-  border-radius: 1.05rem;
-  background: linear-gradient(145deg, #f8faf9 0%, #eff4f1 100%);
-  border: 1px solid rgba(15, 38, 28, 0.09);
-  box-shadow: inset 0 1px 0 #ffffff;
+  padding: 0.45rem;
+  border-radius: 1.15rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 .kprc-cert-media-frame {
   position: relative;
@@ -9510,23 +9613,12 @@ a.eager-sys-row {
 }
 .kprc-ceo-portrait-frame {
   position: relative;
-  border-radius: 1.25rem;
-  padding: 0.5rem;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.65);
-}
-.kprc-ceo-portrait-frame::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  inset-inline-start: -8px;
-  width: 56px;
-  height: 56px;
-  border-top: 3px solid var(--kprc-secondary);
-  border-inline-start: 3px solid var(--kprc-secondary);
-  border-start-start-radius: 1rem;
-  pointer-events: none;
+  border-radius: 0.75rem;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
 }
 .kprc-ceo-portrait-img {
   display: block;
@@ -9534,7 +9626,6 @@ a.eager-sys-row {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: center 18%;
-  border-radius: 0.9rem;
 }
 .kprc-ceo-nameplate {
   margin-top: 1rem;
@@ -10190,7 +10281,7 @@ a.kprc-cnt-ch-val:hover {
     radial-gradient(95% 130% at 86% -20%, rgba(110, 231, 183, 0.26) 0%, rgba(110, 231, 183, 0) 58%),
     radial-gradient(70% 95% at 6% 112%, rgba(239, 79, 35, 0.09) 0%, rgba(239, 79, 35, 0) 55%),
     linear-gradient(155deg, #163b2a 0%, #102a1e 60%, #0a1b13 100%);
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   color: #ffffff;
@@ -15392,7 +15483,7 @@ a.kprc-cnt-ch-val:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/images/grunge-cover-code.png");
+  background-image: var(--kprc-weave-img);
   background-repeat: repeat;
   background-size: 512px 512px;
   background-position: 0 0;
