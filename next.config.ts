@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["node:sqlite"],
   webpack: (config, { isServer }) => {
@@ -26,15 +28,16 @@ const nextConfig: NextConfig = {
         // (components/MapBox.tsx), CMS images on s3-new.kpr-co.com and
         // static.neshan.org (images.remotePatterns), self-hosted fonts, and
         // same-origin /api fetches only. 'unsafe-inline' is required for
-        // Next.js hydration scripts and inline styles; no 'unsafe-eval'
-        // (production-safe; `next dev` HMR may need it locally).
+        // Next.js hydration scripts and inline styles; 'unsafe-eval' is
+        // added only in development because `next dev` HMR/React Refresh
+        // evaluates webpack chunks (production stays strict).
         source: "/:path*",
         headers: [
           {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'",
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://s3-new.kpr-co.com https://static.neshan.org",
               "font-src 'self' data:",
