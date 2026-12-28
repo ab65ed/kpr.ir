@@ -24,7 +24,7 @@ export function HeroSlider({ slides }: { slides: HeroSlideItem[] }) {
 
   return (
     <section
-      className="kprc-hero"
+      className={"kprc-hero" + (paused ? " is-paused" : "")}
       aria-label="اسلایدر معرفی"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -44,6 +44,7 @@ export function HeroSlider({ slides }: { slides: HeroSlideItem[] }) {
             </div>
             <div className="kprc-hero-caption">
               <div className="education-banner-text">
+                <span className="kprc-hero-kicker" lang="en">KPRC · SOUTH PARS</span>
                 <h1 className="title">
                   {s.title[0]?.trim() ? `${s.title[0].trim()} ` : ""}
                   {s.title[1]?.trim() ? (
@@ -52,20 +53,17 @@ export function HeroSlider({ slides }: { slides: HeroSlideItem[] }) {
                   {s.title[2]?.trim() ? ` ${s.title[2].trim()}` : ""}
                 </h1>
                 {s.desc ? <p className="description">{s.desc}</p> : null}
+                {s.cta ? (
+                  <Link className="button-01 btn-color1 kprc-hero-cta" href={s.cta.href}>
+                    <span>{s.cta.label}</span>
+                    <Icon name="chevronLeft" className="icon w-4 h-4 kprc-hero-cta-ic" />
+                  </Link>
+                ) : null}
               </div>
-              {s.cta ? (
-                <Link className="button-01 btn-color1 kprc-hero-cta" href={s.cta.href}>
-                  {s.cta.label}
-                </Link>
-              ) : null}
             </div>
           </div>
         ))}
       </div>
-
-      <span aria-hidden="true" className="kprc-hero-ghost kprc-hero-ghost--home">
-        KPRC
-      </span>
 
       {slides.length > 1 ? (
         <>
