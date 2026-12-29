@@ -1638,7 +1638,32 @@ thead.bg-primary-500 {
 
 /* --- section / box framework (is-section, is-overlay, is-container) --- */
 .is-section { position: relative; }
-.is-section.is-box { display: flex; justify-content: center; align-items: center; }
+.is-section.is-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  background-color: #f9f8f6;
+}
+/* ═══ Unified Textured Paper Universe ═══
+   Every section container shares the same grunge-textured paper foundation
+   as the CEO section — one material, one world. */
+.is-section.is-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+.is-section.is-box > .is-boxes {
+  position: relative;
+  z-index: 1;
+}
 .is-box { position: relative; display: flex; justify-content: center; align-items: center; }
 .is-section .is-box { display: flex; flex: 0 0 100%; max-width: 100%; }
 .is-section .is-boxes { width: 100%; position: relative; }
@@ -1692,7 +1717,7 @@ small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); f
 .svg__Title { display: block; width: 100%; height: auto; margin: 0 0 -10%; }
 .svg__Title text { fill: #f2f6f4; font-weight: 600; }
 @media (max-width: 991px) { .svg__Title { margin: 0 !important; } }
-.is-section.is-box.kprc-value-section { background: #fff; display: block; }
+.is-section.is-box.kprc-value-section { background-color: #f9f8f6; display: block; }
 
 /* --- img-box08 (photo cards with sliding info box) --- */
 .img-box08 { padding-top: 67px; padding-bottom: 67px; overflow: hidden; position: relative; }
@@ -2508,7 +2533,11 @@ a.social-10 i svg { width: 20px; height: 20px; }
   position: relative;
   min-height: 340px;
   padding: 35px;
-  background-color: #fff;
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   box-shadow: 0 15px 90px rgba(0, 0, 0, 0.1);
   margin: 0 0 30px;
   border-radius: 15px;
@@ -2870,7 +2899,15 @@ a.social-10 i svg { width: 20px; height: 20px; }
    The utility classes are a frozen pre-compiled bundle; these rules cover
    only what the bundle lacks: section spacing, the brand top bar, the row
    hover (neutral surface + brand-green title/arrow) and excerpt ellipsis. */
-.kprc-ann-panel { position: relative; overflow: hidden; }
+.kprc-ann-panel {
+  position: relative;
+  overflow: hidden;
+  background-color: #fdfdfc !important;
+  background-image: var(--kprc-weave-img) !important;
+  background-size: var(--kprc-weave-size) !important;
+  background-repeat: repeat !important;
+  background-blend-mode: soft-light !important;
+}
 .kprc-ann-panel::before {
   content: "";
   position: absolute;
@@ -2935,7 +2972,14 @@ a.social-10 i svg { width: 20px; height: 20px; }
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .kprc-nsl-slide { flex: 0 0 100%; min-width: 0; }
-.kprc-nsl-card { box-sizing: border-box; }
+.kprc-nsl-card {
+  box-sizing: border-box;
+  background-color: #fdfdfc !important;
+  background-image: var(--kprc-weave-img) !important;
+  background-size: var(--kprc-weave-size) !important;
+  background-repeat: repeat !important;
+  background-blend-mode: soft-light !important;
+}
 .kprc-nsl-pic { overflow: hidden; }
 .kprc-nsl-pic img {
   display: block;
@@ -7990,7 +8034,11 @@ a.kprc-cnt-ch-val:hover {
 
 .kprc-port-card {
   position: relative;
-  background: #ffffff;
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid rgba(0, 52, 19, 0.10);
   border-radius: 1.5rem;
   box-shadow: 0 4px 14px rgba(0, 42, 16, 0.04), 0 18px 42px -24px rgba(0, 42, 16, 0.14);
