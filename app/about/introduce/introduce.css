@@ -91,11 +91,11 @@
   gap: 0.85rem;
   border-radius: 1.15rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(120% 90% at 88% -10%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 60%),
     radial-gradient(80% 80% at 0% 112%, rgba(239, 79, 35, 0.06) 0%, rgba(239, 79, 35, 0) 58%),
     #0A1B13;
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   border: 1px solid rgba(110, 231, 183, 0.28);
@@ -148,9 +148,9 @@
   /* white on #0f6a31 = 6.72:1 (AA); was #189748 at 3.78:1 */
   background-color: #0f6a31;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: #52d985;
   color: #ffffff;
@@ -229,9 +229,9 @@
   padding: 0.8rem 1rem;
   background-color: rgba(6, 20, 13, 0.92);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-top: 1px solid rgba(110, 231, 183, 0.24);
   color: #ffffff;
@@ -242,9 +242,9 @@
   border-radius: 9999px;
   background-color: rgba(82, 217, 133, 0.16);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(110, 231, 183, 0.4);
   color: #6ee7b7;
@@ -401,9 +401,9 @@
   border-radius: 9999px;
   background-color: rgba(16, 42, 30, 0.80);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(10px);
@@ -733,9 +733,9 @@
   border-radius: 0.55rem;
   background-color: #094c22;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   color: #ffffff;
   font-size: 0.85rem;
@@ -1096,12 +1096,12 @@
   border-radius: 1.5rem;
   background-color: #0A1B13;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(80% 65% at 88% -8%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
     radial-gradient(70% 65% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 58%),
     linear-gradient(270deg, rgba(6, 20, 13, 0.96) 0%, rgba(8, 24, 16, 0.92) 55%, rgba(6, 20, 13, 0.84) 100%),
     url("/images/1745652891802.jpg");
-  background-size: 160px 160px, auto, auto, auto, cover;
+  background-size: var(--kprc-weave-size), auto, auto, auto, cover;
   background-position: 0 0, center, center, center, center;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal, normal;
@@ -1161,9 +1161,9 @@
   border-radius: 0.8rem;
   background-color: rgba(6, 20, 13, 0.6);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(110, 231, 183, 0.25);
 }
@@ -1193,9 +1193,9 @@
   border-radius: 0.9rem;
   background-color: rgba(6, 20, 13, 0.74);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(110, 231, 183, 0.22);
@@ -1241,9 +1241,9 @@
   border-radius: 0.9rem;
   background-color: rgba(6, 20, 13, 0.72);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(110, 231, 183, 0.20);
@@ -1393,7 +1393,7 @@
   }
   .kprc-intro-export-banner {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(80% 110% at 88% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 100% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 56%),
       linear-gradient(270deg, rgba(6, 20, 13, 0.94) 0%, rgba(8, 24, 16, 0.82) 100%),
@@ -1402,7 +1402,7 @@
   }
   .kprc-intro-callout-photo {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(80% 110% at 88% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 100% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 56%),
       linear-gradient(270deg, rgba(6, 20, 13, 0.94) 0%, rgba(8, 24, 16, 0.82) 100%),
@@ -1428,7 +1428,7 @@
 @media (max-width: 767.9px) {
   .kprc-intro-callout-photo {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(80% 110% at 88% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 100% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 56%),
       linear-gradient(270deg, rgba(6, 20, 13, 0.92) 0%, rgba(8, 24, 16, 0.78) 48%, rgba(8, 24, 16, 0.52) 100%),
@@ -1436,7 +1436,7 @@
   }
   .kprc-intro-export-banner {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(80% 110% at 88% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 100% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 56%),
       linear-gradient(270deg, rgba(6, 20, 13, 0.92) 0%, rgba(8, 24, 16, 0.78) 42%, rgba(9, 26, 18, 0.22) 76%, rgba(9, 26, 18, 0.04) 100%),
@@ -1449,7 +1449,7 @@
   }
   .kprc-dossier {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(80% 65% at 88% -8%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 65% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 58%),
       linear-gradient(270deg, rgba(6, 20, 13, 0.96) 0%, rgba(8, 24, 16, 0.92) 55%, rgba(6, 20, 13, 0.84) 100%),

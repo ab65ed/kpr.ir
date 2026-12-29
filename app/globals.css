@@ -154,7 +154,12 @@ textarea:focus-visible {
   background-color: var(--kprc-brand-hover);
 }
 thead.bg-primary-500 {
-  background: linear-gradient(90deg, var(--kprc-brand) 0%, #14833e 100%);
+  background:
+    var(--kprc-weave-img),
+    linear-gradient(90deg, var(--kprc-brand) 0%, #14833e 100%);
+  background-size: var(--kprc-weave-size), auto;
+  background-repeat: repeat, no-repeat;
+  background-blend-mode: soft-light, normal;
 }
 
 /* Header & Navigation — full-width institutional bar: brand lockup at the
@@ -811,7 +816,7 @@ thead.bg-primary-500 {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--kprc-grain) center / 256px 256px repeat;
+  background: var(--kprc-weave-img) center / 256px 256px repeat;
   mix-blend-mode: soft-light;
   opacity: 0.3;
   pointer-events: none;
@@ -935,7 +940,7 @@ thead.bg-primary-500 {
   padding: 0.75rem 2rem;
   border-radius: 0.875rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 52%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -943,14 +948,17 @@ thead.bg-primary-500 {
   color: #ffffff;
   font-weight: 700;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 8px 22px -6px rgba(24, 151, 72, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -8px 16px rgba(0, 42, 16, 0.22),
+    0 8px 22px -6px rgba(24, 151, 72, 0.42);
   cursor: pointer;
   transition: transform 240ms var(--ease-out-expo), box-shadow 240ms var(--ease-out-expo), background 240ms var(--ease-out-expo);
 }
 
 .kprc-btn-primary:hover {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #189748 0%, #117538 100%);
   background-size: 120px 120px, auto, auto;
@@ -1168,7 +1176,7 @@ thead.bg-primary-500 {
 .kprc-slider-btn:hover {
   background-color: var(--kprc-brand);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -1383,10 +1391,10 @@ thead.bg-primary-500 {
   bottom: 0;
   padding: 2.5rem 1.5rem 1.25rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.16), transparent 55%),
     linear-gradient(180deg, rgba(10, 14, 12, 0) 0%, rgba(10, 14, 12, 0.85) 100%);
-  background-size: 160px 160px, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto;
   background-blend-mode: soft-light, normal, normal;
   transform: translateY(100%);
   transition: transform 420ms var(--ease-out-expo);
@@ -1696,7 +1704,7 @@ small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); f
   border-radius: 0.75rem;
   background-color: var(--accent-color);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -1742,10 +1750,10 @@ small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); f
   opacity: 0;
   color: #fff;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
-  background-size: 160px 160px, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto;
   background-blend-mode: soft-light, normal, normal;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
@@ -1858,7 +1866,7 @@ small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); f
 .relateditem .contentnews .icons { display: flex; align-items: center; justify-content: space-between; margin: 0 10px; padding: 10px 0; font-size: 13px; color: #666; }
 .relateditem .dg-imagebox .pic { position: relative; overflow: hidden; border: 1px solid #eee; }
 .relateditem .dg-imagebox .pic > img { width: 100%; display: block; }
-.relateditem .dg-imagebox .icon { width: 36px; height: 36px; line-height: 36px; background-color: #189748; background-image: var(--kprc-grain), radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%); background-size: 120px 120px, auto; background-blend-mode: soft-light, normal; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 24px; color: #fff; position: absolute; top: 50%; right: 50%; margin: -18px -18px 0 0; z-index: 3; opacity: 0; transform: scaleX(0); transform-origin: center; transition: all 200ms ease-in; }
+.relateditem .dg-imagebox .icon { width: 36px; height: 36px; line-height: 36px; background-color: #189748; background-image: var(--kprc-weave-img), radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%); background-size: 120px 120px, auto; background-blend-mode: soft-light, normal; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 24px; color: #fff; position: absolute; top: 50%; right: 50%; margin: -18px -18px 0 0; z-index: 3; opacity: 0; transform: scaleX(0); transform-origin: center; transition: all 200ms ease-in; }
 .relateditem .dg-imagebox:hover .icon { opacity: 1; transform: scaleX(1); transition: all 200ms ease-in 500ms; }
 .relateditem .dg-imagebox .bg { position: absolute; bottom: 0; left: 0; right: 0; top: 100%; z-index: 2; margin-top: -3px; transition: all 300ms ease-in 500ms; }
 .relateditem .dg-imagebox:hover .bg { opacity: 0.7; top: 0; margin-top: 0; transition: all 300ms ease-in; }
@@ -1902,13 +1910,13 @@ footer.footer::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(90% 120% at 85% 0%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 60%),
     radial-gradient(70% 90% at 8% 100%, rgba(239, 79, 35, 0.07) 0%, rgba(239, 79, 35, 0) 58%),
     linear-gradient(180deg, rgba(5, 18, 12, 0.68) 0%, rgba(6, 20, 14, 0.40) 38%, rgba(4, 16, 10, 0.78) 100%),
     linear-gradient(270deg, rgba(5, 18, 12, 0.62) 0%, rgba(5, 18, 12, 0.18) 52%, rgba(5, 18, 12, 0.44) 100%),
     url("/images/1745664101612.jpg");
-  background-size: 160px 160px, auto, auto, auto, auto, cover;
+  background-size: var(--kprc-weave-size), auto, auto, auto, auto, cover;
   background-position: 0 0, center, center, center, center, center 42%;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal, normal, normal;
@@ -2415,7 +2423,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   border: 1px solid rgba(255, 255, 255, 0.45);
   background-color: rgba(24, 151, 72, 0.48);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -2431,6 +2439,10 @@ a.social-10 i svg { width: 20px; height: 20px; }
 }
 .kprc-hero-arrow:hover {
   background-color: #189748;
+  background-image: var(--kprc-weave-img);
+  background-size: 120px 120px;
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
 }
 .kprc-hero-arrow.prev { right: 22px; }
 .kprc-hero-arrow.next { left: 22px; }
@@ -2560,7 +2572,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   align-items: center;
   justify-content: center;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.35), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -2627,7 +2639,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
 .icon-box10:hover .ttm-box-image:before {
   background-color: var(--kprc-secondary);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(255, 190, 160, 0.35), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -2668,13 +2680,13 @@ a.social-10 i svg { width: 20px; height: 20px; }
   position: relative;
   color: #fff;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(95% 130% at 85% 0%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 60%),
     radial-gradient(70% 90% at 8% 100%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 58%),
     linear-gradient(180deg, rgba(10, 26, 18, 0.72) 0%, rgba(16, 42, 30, 0.50) 50%, rgba(8, 22, 15, 0.80) 100%),
     linear-gradient(125deg, rgba(16, 46, 31, 0.42) 0%, rgba(22, 58, 40, 0.22) 55%, rgba(12, 34, 23, 0.44) 100%),
     url("/images/1745664101612.jpg") center / cover no-repeat fixed;
-  background-size: 160px 160px, auto, auto, auto, auto, cover;
+  background-size: var(--kprc-weave-size), auto, auto, auto, auto, cover;
   background-position: 0 0, center, center, center, center, center;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal, normal, normal;
@@ -2821,7 +2833,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   border: none;
   background-color: #189748;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -2830,7 +2842,10 @@ a.social-10 i svg { width: 20px; height: 20px; }
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(0, 42, 16, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -8px 16px rgba(0, 42, 16, 0.22),
+    0 8px 24px rgba(0, 42, 16, 0.35);
   transition: background-color 250ms ease;
 }
 .kprc-backtop:hover {
@@ -3012,9 +3027,9 @@ a.social-10 i svg { width: 20px; height: 20px; }
 .kprc-nsl-btn:hover {
   background-color: var(--kprc-brand);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: var(--kprc-brand);
   color: #fff;
@@ -4319,7 +4334,7 @@ a.eager-sys-row {
   padding: 0.65rem 1.05rem;
   border-radius: 0.85rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -4334,7 +4349,7 @@ a.eager-sys-row {
 }
 .kprc-it-side-cta:hover {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #189748 0%, #117538 100%);
   background-size: 120px 120px, auto, auto;
@@ -4749,7 +4764,7 @@ a.eager-sys-row {
   border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 9999px;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1ea652 0%, #189748 58%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -4903,13 +4918,13 @@ a.eager-sys-row {
   overflow: hidden;
   background-color: #102a1e;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(80% 110% at 88% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
     radial-gradient(70% 100% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 56%),
     linear-gradient(270deg, rgba(6, 20, 13, 0.92) 0%, rgba(8, 24, 16, 0.78) 48%, rgba(8, 24, 16, 0.52) 100%),
     url("/images/1764399788729.JPG");
   background-position: 0 0, center, center, center, center;
-  background-size: 160px 160px, auto, auto, auto, cover;
+  background-size: var(--kprc-weave-size), auto, auto, auto, cover;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal, normal;
   box-shadow: 0 16px 36px -12px rgba(0, 20, 10, 0.35);
@@ -4929,13 +4944,13 @@ a.eager-sys-row {
   overflow: hidden;
   background-color: #102a1e;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(80% 110% at 88% 0%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%),
     radial-gradient(70% 100% at 0% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 56%),
     linear-gradient(270deg, rgba(6, 20, 13, 0.92) 0%, rgba(8, 24, 16, 0.78) 42%, rgba(9, 26, 18, 0.22) 76%, rgba(9, 26, 18, 0.04) 100%),
     url("/images/1745664101612.jpg");
   background-position: 0 0, center, center, center, 32% center;
-  background-size: 160px 160px, auto, auto, auto, cover;
+  background-size: var(--kprc-weave-size), auto, auto, auto, cover;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal, normal;
   border: 1px solid rgba(110, 231, 183, 0.32);
@@ -5267,7 +5282,7 @@ a.eager-sys-row {
 .kprc-form-dl-btn {
   border: 1px solid var(--kprc-brand);
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -5277,7 +5292,7 @@ a.eager-sys-row {
 }
 .kprc-form-dl-btn:hover {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #189748 0%, #117538 100%);
   background-size: 120px 120px, auto, auto;
@@ -5287,7 +5302,7 @@ a.eager-sys-row {
 .kprc-form-dl-btn.is-copied {
   background-color: var(--kprc-brand-light);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -5858,7 +5873,7 @@ a.eager-sys-row {
   border-radius: 0.8rem;
   border: 1px solid var(--kprc-brand);
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -5873,7 +5888,7 @@ a.eager-sys-row {
 }
 .kprc-trn-start-btn:hover {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #189748 0%, #117538 100%);
   background-size: 120px 120px, auto, auto;
@@ -6118,7 +6133,7 @@ a.eager-sys-row {
   border-radius: 9999px;
   border: 1.5px solid rgba(255, 255, 255, 0.35);
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #22b35a 0%, #189748 55%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -6139,7 +6154,7 @@ a.eager-sys-row {
 .kprc-fab-btn.is-open {
   background-color: #13803c;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%);
   background-size: 120px 120px, auto;
   background-blend-mode: soft-light, normal;
@@ -6223,7 +6238,7 @@ a.eager-sys-row {
   padding: 0.5rem 0.65rem 0.5rem 0.95rem;
   border-color: rgba(255, 255, 255, 0.42);
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #189748 0%, #24b85d 100%);
   background-size: 120px 120px, auto, auto;
@@ -6236,7 +6251,7 @@ a.eager-sys-row {
 }
 .kprc-fab-pill--ai:hover {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #13803c 0%, #189748 100%);
   background-size: 120px 120px, auto, auto;
@@ -6583,7 +6598,7 @@ a.eager-sys-row {
   border-radius: 9999px;
   border: 0;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #22b35a, #189748);
   background-size: 120px 120px, auto, auto;
@@ -7168,9 +7183,9 @@ a.eager-sys-row {
 #row-news-ann .kprc-nsl-btn:focus-visible {
   background-color: var(--kprc-brand) !important;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32) 0%, rgba(110, 231, 183, 0) 55%) !important;
-  background-size: 160px 160px, auto !important;
+  background-size: var(--kprc-weave-size), auto !important;
   background-blend-mode: soft-light, normal !important;
   border-color: var(--kprc-brand) !important;
   color: #ffffff !important;
@@ -8416,7 +8431,7 @@ a.eager-sys-row {
   padding: 0.35rem 0.85rem;
   border-radius: 0.65rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32), transparent 55%),
     linear-gradient(135deg, #1da852 0%, #189748 55%, #13803c 100%);
   background-size: 120px 120px, auto, auto;
@@ -8862,11 +8877,11 @@ a.eager-sys-row {
   padding: 2.25rem 1.75rem 2rem;
   min-height: 360px;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(circle at 50% 34%, rgba(110, 231, 183, 0.24) 0%, rgba(110, 231, 183, 0) 56%),
     radial-gradient(circle at 50% 88%, rgba(239, 79, 35, 0.14) 0%, rgba(239, 79, 35, 0) 48%),
     radial-gradient(circle at 50% 42%, #1b4832 0%, #102a1e 68%, #0a1b13 100%);
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   overflow: hidden;
@@ -8904,9 +8919,9 @@ a.eager-sys-row {
   border-radius: 9999px;
   background-color: rgba(8, 24, 16, 0.62);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(110, 231, 183, 0.30);
   backdrop-filter: blur(10px);
@@ -8980,9 +8995,9 @@ a.eager-sys-row {
 .kprc-honor-thumb.is-active {
   background-color: #102a1e;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: var(--kprc-secondary);
   color: #ffffff;
@@ -9193,9 +9208,9 @@ a.eager-sys-row {
 .kprc-ev-chip.is-active {
   background-color: #102a1e;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: var(--kprc-secondary);
   color: #ffffff;
@@ -9258,9 +9273,9 @@ a.eager-sys-row {
   border-radius: 9999px;
   background-color: rgba(8, 24, 16, 0.68);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(110, 231, 183, 0.32);
   backdrop-filter: blur(10px);
@@ -9335,9 +9350,9 @@ a.eager-sys-row {
 .kprc-ev-lead:hover .kprc-ev-readmore {
   background-color: var(--kprc-brand);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: var(--kprc-brand);
   color: #ffffff;
@@ -9413,9 +9428,9 @@ a.eager-sys-row {
   border-radius: 9999px;
   background-color: rgba(16, 42, 30, 0.78);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(8px);
@@ -9525,9 +9540,9 @@ a.eager-sys-row {
 .kprc-ev-page-btn.is-current {
   background-color: #102a1e;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: var(--kprc-secondary);
   color: #ffffff;
@@ -9589,10 +9604,10 @@ a.eager-sys-row {
   padding: 2.75rem 3rem;
   border-radius: 1.6rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     linear-gradient(130deg, rgba(16, 42, 30, 0.94) 0%, rgba(22, 58, 41, 0.88) 54%, rgba(10, 27, 19, 0.96) 100%),
     url("/images/manager-note.png") center / cover no-repeat;
-  background-size: 160px 160px, auto, cover;
+  background-size: var(--kprc-weave-size), auto, cover;
   background-position: 0 0, center, center;
   background-repeat: repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal;
@@ -9711,9 +9726,9 @@ a.eager-sys-row {
   border-radius: 9999px;
   background-color: rgba(8, 24, 16, 0.52);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(255, 255, 255, 0.20);
   backdrop-filter: blur(8px);
@@ -10167,9 +10182,9 @@ a.kprc-cnt-ch-val:hover {
   border-radius: 9999px;
   background-color: rgba(8, 24, 16, 0.62);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(110, 231, 183, 0.32);
   backdrop-filter: blur(12px);
@@ -10228,9 +10243,9 @@ a.kprc-cnt-ch-val:hover {
 .kprc-cnt-quick-btn:hover {
   background-color: var(--kprc-secondary);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(255, 190, 160, 0.32) 0%, rgba(255, 190, 160, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: var(--kprc-secondary);
   color: #ffffff;
@@ -10289,7 +10304,7 @@ a.kprc-cnt-ch-val:hover {
   position: relative;
   padding: 2.35rem 2.25rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(95% 130% at 86% -20%, rgba(110, 231, 183, 0.26) 0%, rgba(110, 231, 183, 0) 58%),
     radial-gradient(70% 95% at 6% 112%, rgba(239, 79, 35, 0.09) 0%, rgba(239, 79, 35, 0) 55%),
     linear-gradient(155deg, #163b2a 0%, #102a1e 60%, #0a1b13 100%);
@@ -10332,9 +10347,9 @@ a.kprc-cnt-ch-val:hover {
   border-radius: 0.7rem;
   background-color: rgba(8, 24, 16, 0.55);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border: 1px solid rgba(110, 231, 183, 0.24);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -10353,10 +10368,10 @@ a.kprc-cnt-ch-val:hover {
   padding: 0.65rem 1.25rem;
   border-radius: 0.85rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(255, 190, 160, 0.32) 0%, rgba(255, 190, 160, 0) 55%),
     var(--kprc-secondary);
-  background-size: 160px 160px, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto;
   background-repeat: repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
@@ -10416,11 +10431,11 @@ a.kprc-cnt-ch-val:hover {
   padding: 2.75rem 2.5rem 2.35rem;
   border-radius: 1.5rem;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(95% 130% at 86% -20%, rgba(110, 231, 183, 0.26) 0%, rgba(110, 231, 183, 0) 58%),
     radial-gradient(70% 95% at 6% 112%, rgba(239, 79, 35, 0.09) 0%, rgba(239, 79, 35, 0) 55%),
     linear-gradient(135deg, #163b2a 0%, #102a1e 58%, #0a1b13 100%);
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   border: 1px solid rgba(110, 231, 183, 0.22);
@@ -10469,10 +10484,10 @@ a.kprc-cnt-ch-val:hover {
   padding: 0.5rem 1.45rem;
   border-radius: 9999px;
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(255, 190, 160, 0.32) 0%, rgba(255, 190, 160, 0) 55%),
     var(--kprc-secondary);
-  background-size: 160px 160px, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto;
   background-repeat: repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
@@ -14182,11 +14197,11 @@ a.kprc-cnt-ch-val:hover {
 
 .kprc-ph-table-caption {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(110% 180% at 86% -55%, rgba(110, 231, 183, 0.24) 0%, rgba(110, 231, 183, 0) 56%),
     radial-gradient(70% 140% at 4% 150%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 55%),
     linear-gradient(135deg, #002a10 0%, #003413 55%, #094c22 100%);
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   color: #ffffff;
@@ -14392,9 +14407,9 @@ a.kprc-cnt-ch-val:hover {
 .kprc-job-cta:hover {
   background-color: #003413;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   color: #ffffff;
   border-color: #003413;
@@ -14668,9 +14683,9 @@ a.kprc-cnt-ch-val:hover {
 .kprc-srv-pill--active {
   background-color: #003413;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   border-color: #003413;
   color: #ffffff;
@@ -14706,11 +14721,11 @@ a.kprc-cnt-ch-val:hover {
 
 .kprc-rt-values {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(120% 140% at 86% -18%, rgba(110, 231, 183, 0.30) 0%, rgba(110, 231, 183, 0) 56%),
     radial-gradient(75% 100% at 4% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 55%),
     linear-gradient(155deg, #003413 0%, #002a10 100%);
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   border: 1px solid rgba(110, 231, 183, 0.18);
@@ -14813,9 +14828,9 @@ a.kprc-cnt-ch-val:hover {
 .kprc-csr-tab--active {
   background-color: #003413;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   box-shadow: 0 8px 20px -12px rgba(0, 42, 16, 0.42);
 }
@@ -14933,9 +14948,9 @@ a.kprc-cnt-ch-val:hover {
 .kprc-auc-tab--active:hover {
   background-color: #003413;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   color: #ffffff;
 }
@@ -14981,10 +14996,10 @@ a.kprc-cnt-ch-val:hover {
 
 .kprc-auc-table thead th {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 190% at 86% -60%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 56%),
     linear-gradient(135deg, #002a10 0%, #003413 60%, #094c22 100%);
-  background-size: 160px 160px, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto;
   background-repeat: repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal;
   color: #ffffff;
@@ -15061,9 +15076,9 @@ a.kprc-cnt-ch-val:hover {
 .kprc-auc-dl-link:hover {
   background-color: #003413;
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   color: #ffffff;
   border-color: #003413;
@@ -15071,11 +15086,11 @@ a.kprc-cnt-ch-val:hover {
 
 .kprc-auc-panel-head {
   background:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(110% 180% at 86% -60%, rgba(110, 231, 183, 0.24) 0%, rgba(110, 231, 183, 0) 56%),
     radial-gradient(70% 150% at 4% 160%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 55%),
     linear-gradient(135deg, #002a10 0%, #003413 60%, #094c22 100%);
-  background-size: 160px 160px, auto, auto, auto;
+  background-size: var(--kprc-weave-size), auto, auto, auto;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-blend-mode: soft-light, normal, normal, normal;
   color: #ffffff;
@@ -15434,7 +15449,7 @@ a.kprc-cnt-ch-val:hover {
 @media (max-width: 767.9px) {
   footer.footer::before {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(90% 120% at 85% 0%, rgba(110, 231, 183, 0.18) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 90% at 8% 100%, rgba(239, 79, 35, 0.07) 0%, rgba(239, 79, 35, 0) 58%),
       linear-gradient(180deg, rgba(5, 18, 12, 0.68) 0%, rgba(6, 20, 14, 0.40) 38%, rgba(4, 16, 10, 0.78) 100%),
@@ -15450,7 +15465,7 @@ a.kprc-cnt-ch-val:hover {
   }
   #row-cont {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(95% 130% at 85% 0%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 60%),
       radial-gradient(70% 90% at 8% 100%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 58%),
       linear-gradient(180deg, rgba(10, 26, 18, 0.72) 0%, rgba(16, 42, 30, 0.50) 50%, rgba(8, 22, 15, 0.80) 100%),
@@ -15463,19 +15478,19 @@ a.kprc-cnt-ch-val:hover {
   }
   .kprc-ceo-masthead {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       linear-gradient(130deg, rgba(16, 42, 30, 0.94) 0%, rgba(22, 58, 41, 0.88) 54%, rgba(10, 27, 19, 0.96) 100%),
       url("/_next/image?url=%2Fimages%2Fmanager-note.png&w=828&q=75");
   }
   .kprc-rt-values {
     background-image:
-      var(--kprc-grain),
+      var(--kprc-weave-img),
       radial-gradient(120% 140% at 86% -18%, rgba(110, 231, 183, 0.30) 0%, rgba(110, 231, 183, 0) 56%),
       radial-gradient(75% 100% at 4% 112%, rgba(239, 79, 35, 0.08) 0%, rgba(239, 79, 35, 0) 55%),
       linear-gradient(180deg, rgba(10, 26, 18, 0.72) 0%, rgba(16, 42, 30, 0.48) 50%, rgba(8, 22, 15, 0.82) 100%),
       linear-gradient(125deg, rgba(16, 46, 31, 0.42) 0%, rgba(22, 58, 40, 0.22) 55%, rgba(12, 34, 23, 0.44) 100%),
       url("/_next/image?url=%2Fimages%2Fvalues-back.png&w=828&q=75");
-    background-size: 160px 160px, auto, auto, auto, auto, cover;
+    background-size: var(--kprc-weave-size), auto, auto, auto, auto, cover;
     background-position: 0 0, center, center, center, center, center;
     background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     background-blend-mode: soft-light, normal, normal, normal, normal, normal;
@@ -15578,9 +15593,9 @@ a.kprc-cnt-ch-val:hover {
   border-radius: 0.65rem;
   background-color: var(--kprc-brand);
   background-image:
-    var(--kprc-grain),
+    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.32) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: 160px 160px, auto;
+  background-size: var(--kprc-weave-size), auto;
   background-blend-mode: soft-light, normal;
   color: #ffffff;
   font-size: 0.78rem;
