@@ -1038,11 +1038,7 @@ thead.bg-primary-500 {
 }
 
 .kprc-upload-box {
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 2px dashed #cbd5e1;
   border-radius: 1rem;
   padding: 1rem;
@@ -1122,11 +1118,7 @@ thead.bg-primary-500 {
 }
 
 .kprc-modal-card {
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid var(--border-subtle);
   border-radius: 1.25rem;
   box-shadow: var(--shadow-elevated);
@@ -1139,11 +1131,7 @@ thead.bg-primary-500 {
 }
 
 .kprc-phase-card {
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid var(--border-subtle);
   border-radius: 1.125rem;
   box-shadow: var(--shadow-card);
@@ -1151,11 +1139,7 @@ thead.bg-primary-500 {
 }
 
 .kprc-identity-panel {
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid var(--border-subtle);
   border-radius: 1.5rem;
   box-shadow: var(--shadow-elevated);
@@ -2549,16 +2533,28 @@ a.social-10 i svg { width: 20px; height: 20px; }
   position: relative;
   min-height: 340px;
   padding: 35px;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   box-shadow: 0 15px 90px rgba(0, 0, 0, 0.1);
   margin: 0 0 30px;
   border-radius: 15px;
   border-bottom: 5px solid #189748;
   transition: all 0.5s ease-in-out 0s;
+}
+.icon-box10::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.icon-box10 > * {
+  position: relative;
+  z-index: 1;
 }
 .icon-box10 .icon {
   height: 100px;
@@ -2918,11 +2914,22 @@ a.social-10 i svg { width: 20px; height: 20px; }
 .kprc-ann-panel {
   position: relative;
   overflow: hidden;
-  background-color: #fdfdfc !important;
-  background-image: var(--kprc-weave-img) !important;
-  background-size: var(--kprc-weave-size) !important;
-  background-repeat: repeat !important;
-  background-blend-mode: soft-light !important;
+  background-color: #f9f8f6 !important;
+}
+.kprc-ann-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kprc-ann-panel > * {
+  position: relative;
+  z-index: 1;
 }
 .kprc-ann-panel::before {
   content: "";
@@ -2990,11 +2997,24 @@ a.social-10 i svg { width: 20px; height: 20px; }
 .kprc-nsl-slide { flex: 0 0 100%; min-width: 0; }
 .kprc-nsl-card {
   box-sizing: border-box;
-  background-color: #fdfdfc !important;
-  background-image: var(--kprc-weave-img) !important;
-  background-size: var(--kprc-weave-size) !important;
-  background-repeat: repeat !important;
-  background-blend-mode: soft-light !important;
+  background-color: #f9f8f6 !important;
+  position: relative;
+}
+.kprc-nsl-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kprc-nsl-card > * {
+  position: relative;
+  z-index: 1;
 }
 .kprc-nsl-pic { overflow: hidden; }
 .kprc-nsl-pic img {
@@ -3587,11 +3607,7 @@ a.eager-sys-row {
   position: relative;
   display: flex;
   flex-direction: column;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid var(--border-subtle);
   border-radius: 1.15rem;
   box-shadow: var(--shadow-card);
@@ -3808,11 +3824,7 @@ a.eager-sys-row {
   gap: 0.5rem;
   padding: 1.35rem;
   border-radius: 1.15rem;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition: transform 220ms var(--ease-out-expo), border-color 220ms ease;
@@ -6716,16 +6728,27 @@ a.eager-sys-row {
   margin: 0 auto;
   padding: 3.25rem 3.75rem 2.75rem;
   border-radius: 1.5rem;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid rgba(15, 38, 28, 0.10);
   box-shadow: 0 4px 14px rgba(10, 27, 19, 0.04), 0 26px 56px -28px rgba(10, 27, 19, 0.18);
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
+}
+.kprc-ceo-letter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kprc-ceo-letter > * {
+  position: relative;
+  z-index: 1;
 }
 .kprc-ceo-letter::before {
   content: "";
@@ -6899,11 +6922,7 @@ a.eager-sys-row {
   position: relative;
   padding: 1.5rem 1.45rem;
   border-radius: 1.2rem;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid rgba(15, 38, 28, 0.10);
   border-top: 3px solid var(--kprc-brand);
   box-shadow: 0 2px 8px rgba(10, 27, 19, 0.04);
@@ -6911,6 +6930,22 @@ a.eager-sys-row {
   flex-direction: column;
   gap: 0.55rem;
   transition: transform 240ms var(--ease-out-expo), border-top-color 220ms ease, box-shadow 220ms ease;
+}
+.kprc-ceo-pillar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kprc-ceo-pillar > * {
+  position: relative;
+  z-index: 1;
 }
 .kprc-ceo-pillar:hover {
   transform: translateY(-4px);
@@ -7479,15 +7514,27 @@ a.kprc-cnt-ch-val:hover {
   gap: 0.6rem;
   padding: 1.55rem 1.5rem;
   border-radius: 1.25rem;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid rgba(15, 38, 28, 0.10);
   border-top: 3px solid var(--kprc-brand);
   box-shadow: 0 2px 8px rgba(10, 27, 19, 0.04), 0 14px 32px -22px rgba(10, 27, 19, 0.16);
   transition: transform 240ms var(--ease-out-expo), border-top-color 220ms ease, box-shadow 220ms ease;
+}
+.kprc-rt-pillar-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kprc-rt-pillar-card > * {
+  position: relative;
+  z-index: 1;
 }
 .kprc-rt-pillar-card:hover {
   transform: translateY(-4px);
@@ -8070,15 +8117,26 @@ a.kprc-cnt-ch-val:hover {
 
 .kprc-port-card {
   position: relative;
-  background-color: #fdfdfc;
-  background-image: var(--kprc-weave-img);
-  background-size: var(--kprc-weave-size);
-  background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-color: #f9f8f6;
   border: 1px solid rgba(0, 52, 19, 0.10);
   border-radius: 1.5rem;
   box-shadow: 0 4px 14px rgba(0, 42, 16, 0.04), 0 18px 42px -24px rgba(0, 42, 16, 0.14);
   overflow: hidden;
+}
+.kprc-port-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kprc-port-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .kprc-port-card::before {
