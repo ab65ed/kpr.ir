@@ -39,7 +39,7 @@
   --shadow-glow: 0 12px 30px -6px rgba(24, 151, 72, 0.38);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --kprc-weave-img: url("/images/grunge-cover-code.webp");
+  --kprc-weave-img: url("/images/grunge-cover-code.png");
   --kprc-weave-size: 256px 256px;
   --kprc-weave-size-sm: 120px;
   --kprc-grain: url("/images/grunge-weave-soft.webp");
