@@ -15016,32 +15016,87 @@ a.kprc-cnt-ch-val:hover {
   color: #141414;
   vertical-align: middle;
   font-variant-numeric: tabular-nums;
+  transition: color 240ms var(--ease-out-expo);
 }
 
-/* Row separators: warm ruled lines like a premium ledger */
+/* Row separators: warm ruled lines */
 .kprc-auc-table tbody tr {
   border-bottom: 1px solid rgba(0, 52, 19, 0.07);
-  transition: background-color 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo);
+  transition:
+    background-color 260ms var(--ease-out-expo),
+    box-shadow 260ms var(--ease-out-expo);
 }
 
-/* Even rows: aged paper with subtle grain — felt more than seen */
+/* Even rows: clearly distinct textured surface — visible grain */
 .kprc-auc-table tbody tr:nth-child(even) {
-  background-color: #f5f8f6;
+  background-color: #edf3ef;
   background-image: var(--kprc-weave-img);
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   background-blend-mode: soft-light;
 }
 
-/* Hover: tactile lift — row rises from the textured surface.
-   Green tint + visible grain + start-edge brand indicator (RTL: right). */
+/* ═══ HOVER: dramatic spotlight — full inversion ═══
+   Row transforms from light paper to dark emerald surface.
+   Text flips dark→white. Weave texture becomes clearly visible.
+   Bright mint edge indicator guides the eye (RTL: start = right). */
 .kprc-auc-table tbody tr:hover {
-  background-color: rgba(24, 151, 72, 0.07);
+  background-color: #0f6a31;
   background-image: var(--kprc-weave-img);
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   background-blend-mode: soft-light;
-  box-shadow: inset -3px 0 0 var(--kprc-brand);
+  color: #ffffff;
+  box-shadow: inset -4px 0 0 #6EE7B7;
+}
+
+/* All cell text inverts to white on the dark surface */
+.kprc-auc-table tbody tr:hover td {
+  color: #ffffff;
+}
+
+/* Type label: mint accent on dark */
+.kprc-auc-table tbody tr:hover td.text-primary-500 {
+  color: #6EE7B7;
+}
+
+/* Numbers: bright white for maximum legibility */
+.kprc-auc-table tbody tr:hover td.text-black-500 {
+  color: #ffffff;
+}
+
+/* Subject link: bright mint, underline glows */
+.kprc-auc-table tbody tr:hover .kprc-auc-subject-btn {
+  color: #6EE7B7;
+  text-decoration-color: rgba(110, 231, 183, 0.55);
+}
+.kprc-auc-table tbody tr:hover .kprc-auc-subject-btn:hover {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+
+/* Download link: translucent white pill on dark */
+.kprc-auc-table tbody tr:hover .kprc-auc-dl-link {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.kprc-auc-table tbody tr:hover .kprc-auc-dl-link:hover {
+  background: #6EE7B7;
+  color: #003413;
+  border-color: #6EE7B7;
+}
+
+/* Status badges: readable on dark — translucent white shell */
+.kprc-auc-table tbody tr:hover .kprc-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+}
+
+/* Muted "no file" text */
+.kprc-auc-table tbody tr:hover .kprc-text-muted {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .kprc-auc-table tbody tr:last-child {
