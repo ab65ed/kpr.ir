@@ -14923,36 +14923,62 @@ a.kprc-cnt-ch-val:hover {
   gap: 1rem;
 }
 
+/* ═══ Type Toggle: Premium Segmented Control ═══
+   Recessed tray holds the tabs; active tab rises as a dark emerald
+   pill with weave texture. Inactive tabs sit quietly on the tray. */
+.kprc-tab-bar {
+  background-color: #eef4f0;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+  border: 1px solid rgba(0, 52, 19, 0.10);
+  border-radius: 0.8rem;
+  padding: 0.28rem;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 52, 19, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.60);
+  margin-top: 0;
+  z-index: 2;
+}
+
 .kprc-auc-tab {
-  min-height: 44px;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.5rem 1.25rem;
-  border-radius: 0.7rem;
+  padding: 0.45rem 1.15rem;
+  border-radius: 0.6rem;
   border: 0;
   background: transparent;
-  color: #2b3b32;
+  color: #55685d;
   font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background-color 180ms var(--ease-out-expo), color 180ms var(--ease-out-expo);
+  transition:
+    background-color 220ms var(--ease-out-expo),
+    color 220ms var(--ease-out-expo),
+    box-shadow 220ms var(--ease-out-expo);
 }
 
 .kprc-auc-tab:hover {
   color: #003413;
-  background: #f2f6f4;
+  background: rgba(0, 52, 19, 0.06);
 }
 
+/* Active tab: raised emerald pill — tangible, textured */
 .kprc-auc-tab--active,
 .kprc-auc-tab--active:hover {
   background-color: #003413;
-  background-image:
-    var(--kprc-weave-img),
-    radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: var(--kprc-weave-size), auto;
-  background-blend-mode: soft-light, normal;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -6px 12px rgba(0, 42, 16, 0.20),
+    0 3px 10px rgba(0, 42, 16, 0.22);
 }
 
 .kprc-auc-tab-count {
@@ -14963,16 +14989,17 @@ a.kprc-cnt-ch-val:hover {
   height: 1.35rem;
   padding: 0 0.4rem;
   border-radius: 9999px;
-  background: rgba(0, 52, 19, 0.08);
-  color: #094c22;
+  background: rgba(0, 52, 19, 0.07);
+  color: #55685d;
   font-size: 0.74rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  transition: background-color 220ms var(--ease-out-expo), color 220ms var(--ease-out-expo);
 }
 
 .kprc-auc-tab--active .kprc-auc-tab-count {
   background: rgba(110, 231, 183, 0.22);
-  color: #ffffff;
+  color: #6EE7B7;
 }
 
 .kprc-auc-summary {
@@ -14994,19 +15021,23 @@ a.kprc-cnt-ch-val:hover {
   text-align: center;
 }
 
+/* ═══ Table Header: Institutional masthead ═══
+   Flat deepest green + weave. No gradient noise.
+   Warm off-white labels. Mint underline anchors the column grid. */
 .kprc-auc-table thead th {
-  background:
-    var(--kprc-weave-img),
-    radial-gradient(130% 190% at 86% -60%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 56%),
-    linear-gradient(135deg, #002a10 0%, #003413 60%, #094c22 100%);
-  background-size: var(--kprc-weave-size), auto, auto;
-  background-repeat: repeat, no-repeat, no-repeat;
-  background-blend-mode: soft-light, normal, normal;
-  color: #ffffff;
-  font-size: 0.82rem;
+  background-color: #002a10;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+  color: #eeeceb;
+  font-size: 0.78rem;
   font-weight: 800;
-  padding: 0.95rem 0.75rem;
+  letter-spacing: 0.03em;
+  padding: 1.05rem 0.75rem;
   white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.14);
+  border-bottom: 2px solid rgba(110, 231, 183, 0.22);
 }
 
 .kprc-auc-table tbody td {
