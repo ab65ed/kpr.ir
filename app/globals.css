@@ -1717,7 +1717,9 @@ small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); f
 .svg__Title { display: block; width: 100%; height: auto; margin: 0 0 -10%; }
 .svg__Title text { fill: #f2f6f4; font-weight: 600; }
 @media (max-width: 991px) { .svg__Title { margin: 0 !important; } }
-.is-section.is-box.kprc-value-section { background-color: #eeeceb; display: block; }
+.is-section.is-box.kprc-value-section { background-color: #ffffff; background-image: none; display: block; }
+.is-section.is-box.kprc-value-section::before,
+.is-section.is-box.kprc-value-section::after { content: none; display: none; }
 
 /* --- img-box08 (photo cards with sliding info box) --- */
 .img-box08 { padding-top: 67px; padding-bottom: 67px; overflow: hidden; position: relative; }
