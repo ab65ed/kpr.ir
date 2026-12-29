@@ -1038,7 +1038,11 @@ thead.bg-primary-500 {
 }
 
 .kprc-upload-box {
-  background-color: var(--bg-elevated);
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 2px dashed #cbd5e1;
   border-radius: 1rem;
   padding: 1rem;
@@ -1118,7 +1122,11 @@ thead.bg-primary-500 {
 }
 
 .kprc-modal-card {
-  background-color: var(--bg-elevated);
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid var(--border-subtle);
   border-radius: 1.25rem;
   box-shadow: var(--shadow-elevated);
@@ -1131,7 +1139,11 @@ thead.bg-primary-500 {
 }
 
 .kprc-phase-card {
-  background-color: var(--bg-elevated);
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid var(--border-subtle);
   border-radius: 1.125rem;
   box-shadow: var(--shadow-card);
@@ -1139,7 +1151,11 @@ thead.bg-primary-500 {
 }
 
 .kprc-identity-panel {
-  background-color: var(--bg-elevated);
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid var(--border-subtle);
   border-radius: 1.5rem;
   box-shadow: var(--shadow-elevated);
@@ -3571,7 +3587,11 @@ a.eager-sys-row {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid var(--border-subtle);
   border-radius: 1.15rem;
   box-shadow: var(--shadow-card);
@@ -3788,7 +3808,11 @@ a.eager-sys-row {
   gap: 0.5rem;
   padding: 1.35rem;
   border-radius: 1.15rem;
-  background: var(--bg-elevated);
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition: transform 220ms var(--ease-out-expo), border-color 220ms ease;
@@ -6692,7 +6716,11 @@ a.eager-sys-row {
   margin: 0 auto;
   padding: 3.25rem 3.75rem 2.75rem;
   border-radius: 1.5rem;
-  background: #ffffff;
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid rgba(15, 38, 28, 0.10);
   box-shadow: 0 4px 14px rgba(10, 27, 19, 0.04), 0 26px 56px -28px rgba(10, 27, 19, 0.18);
   display: flex;
@@ -6871,7 +6899,11 @@ a.eager-sys-row {
   position: relative;
   padding: 1.5rem 1.45rem;
   border-radius: 1.2rem;
-  background: #ffffff;
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid rgba(15, 38, 28, 0.10);
   border-top: 3px solid var(--kprc-brand);
   box-shadow: 0 2px 8px rgba(10, 27, 19, 0.04);
@@ -7447,7 +7479,11 @@ a.kprc-cnt-ch-val:hover {
   gap: 0.6rem;
   padding: 1.55rem 1.5rem;
   border-radius: 1.25rem;
-  background: #ffffff;
+  background-color: #fdfdfc;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
   border: 1px solid rgba(15, 38, 28, 0.10);
   border-top: 3px solid var(--kprc-brand);
   box-shadow: 0 2px 8px rgba(10, 27, 19, 0.04), 0 14px 32px -22px rgba(10, 27, 19, 0.16);
