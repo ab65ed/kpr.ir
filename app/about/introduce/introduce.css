@@ -32,8 +32,8 @@
   position: relative;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 2.5rem;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 2.25rem;
   align-items: center;
   padding: 2.5rem 2.75rem;
   border-radius: 1.5rem;
@@ -52,7 +52,7 @@
 .kprc-intro-overview-copy {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.25rem;
 }
 .kprc-intro-overview-copy > * {
   animation: kprcIntroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -64,25 +64,81 @@
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
+.kprc-intro-overview-copy .kprc-intro-sec-head {
+  position: relative;
+  gap: 0.55rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(9, 76, 34, 0.10);
+}
+.kprc-intro-overview-copy .kprc-intro-sec-head::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline-start: 0;
+  width: 64px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(270deg, #189748 0%, #52D985 100%);
+}
+.kprc-intro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #094C22;
+}
+.kprc-intro-kicker::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #52D985 0%, #189748 100%);
+  flex-shrink: 0;
+}
+.kprc-intro-overview-copy .kprc-display {
+  gap: 0.45rem;
+}
 .kprc-intro-overview-copy .kprc-display-title {
-  padding-inline-end: 1rem;
-  border-inline-end: 3px solid #52D985;
-  padding-block: 0.1rem;
+  font-size: clamp(1.95rem, 3vw, 2.65rem);
+  font-weight: 900;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: #002A10;
+}
+.kprc-intro-overview-copy .kprc-display-title em {
+  font-style: normal;
+  font-weight: 900;
+  color: #189748;
+}
+.kprc-intro-overview-copy .kprc-display-sub {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.75;
+  color: #3c5446;
 }
 .kprc-intro-lead-p {
   margin: 0;
-  font-size: 1.06rem;
-  font-weight: 800;
-  line-height: 2;
-  color: #102a1e;
-  text-align: justify;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid #189748;
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.95;
+  color: #0f291c;
+  text-align: start;
+  text-wrap: pretty;
 }
-.kprc-intro-overview-copy p:not(.kprc-intro-lead-p) {
+.kprc-intro-overview-copy p:not(.kprc-intro-lead-p):not(.kprc-display-sub) {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 2.08;
-  color: #334155;
-  text-align: justify;
+  font-size: 0.915rem;
+  font-weight: 400;
+  line-height: 2.02;
+  color: #43534b;
+  text-align: start;
+  text-wrap: pretty;
 }
 
 .kprc-intro-map {
@@ -148,10 +204,8 @@
   /* white on #0f6a31 = 6.72:1 (AA); was #189748 at 3.78:1 */
   background-color: #0f6a31;
   background-image:
-    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: var(--kprc-weave-size), auto;
-  background-blend-mode: soft-light, normal;
+
   border-color: #52d985;
   color: #ffffff;
   box-shadow: 0 4px 14px rgba(24, 151, 72, 0.45);
@@ -242,10 +296,8 @@
   border-radius: 9999px;
   background-color: rgba(82, 217, 133, 0.16);
   background-image:
-    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.22) 0%, rgba(110, 231, 183, 0) 60%);
-  background-size: var(--kprc-weave-size), auto;
-  background-blend-mode: soft-light, normal;
+
   border: 1px solid rgba(110, 231, 183, 0.4);
   color: #6ee7b7;
   font-size: 0.68rem;
@@ -401,10 +453,8 @@
   border-radius: 9999px;
   background-color: rgba(16, 42, 30, 0.80);
   background-image:
-    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-  background-size: var(--kprc-weave-size), auto;
-  background-blend-mode: soft-light, normal;
+
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(10px);
   color: #ffffff;
@@ -733,10 +783,8 @@
   border-radius: 0.55rem;
   background-color: #094c22;
   background-image:
-    var(--kprc-weave-img),
     radial-gradient(130% 180% at 85% -60%, rgba(110, 231, 183, 0.28) 0%, rgba(110, 231, 183, 0) 55%);
-  background-size: var(--kprc-weave-size), auto;
-  background-blend-mode: soft-light, normal;
+
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 900;

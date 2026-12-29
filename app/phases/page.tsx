@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
+import { PhaseBarsWrap } from "@/components/PhaseBarsWrap";
 import { getPageHeaders, getPhases } from "@/lib/api";
 import { asset } from "@/lib/assets";
 
@@ -136,7 +138,7 @@ export default async function PhasesPage() {
                 ) : null}
 
                 {phase.table ? (
-                  <div className="kprc-ph-table-wrap">
+                  <PhaseBarsWrap>
                     <div className="kprc-ph-table-caption">
                       <span>{phase.table.title}</span>
                     </div>
@@ -172,7 +174,12 @@ export default async function PhasesPage() {
                                     <div className="kprc-ph-bar-track">
                                       <div
                                         className="kprc-ph-bar-fill"
-                                        style={{ width: `${pct}%` }}
+                                        style={
+                                          {
+                                            width: `${pct}%`,
+                                            "--bar-delay": `${rIdx * 110}ms`,
+                                          } as CSSProperties
+                                        }
                                       />
                                     </div>
                                   </td>
@@ -188,7 +195,7 @@ export default async function PhasesPage() {
                         </tbody>
                       </table>
                     </div>
-                  </div>
+                  </PhaseBarsWrap>
                 ) : null}
               </div>
             </article>

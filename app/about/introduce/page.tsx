@@ -46,12 +46,12 @@ export default async function IntroducePage() {
         <section className="kprc-intro-overview">
           <div className="kprc-intro-overview-copy">
             <div className="kprc-intro-sec-head">
-              <span className="kprc-title-en" lang="en">ABOUT KPRC</span>
+              <span className="kprc-intro-kicker" lang="en">ABOUT KPRC</span>
               <div className="kprc-display">
-                {ov.subtitle ? <span className="kprc-display-sub">{ov.subtitle}</span> : null}
                 <h2 className="kprc-display-title">
                   پتروپالایش <em>کنگان</em>
                 </h2>
+                {ov.subtitle ? <p className="kprc-display-sub">{ov.subtitle}</p> : null}
               </div>
             </div>
 
