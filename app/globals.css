@@ -40,7 +40,7 @@
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --kprc-weave-img: url("/images/grunge-cover-code.png");
-  --kprc-weave-size: 256px 256px;
+  --kprc-weave-size: 220px 220px;
   --kprc-weave-size-sm: 120px;
   --kprc-grain: url("/images/grunge-weave-soft.webp");
   --kprc-header-h: 84px;
@@ -2277,8 +2277,8 @@ a.social-10 i svg { width: 20px; height: 20px; }
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: soft-light;
-  opacity: 0.22;
-  filter: contrast(0.82) brightness(1.04);
+  opacity: 0.30;
+  filter: contrast(0.88) brightness(1.02);
   pointer-events: none;
   z-index: 0;
 }

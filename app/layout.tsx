@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./scales.css";
 import { siteUrl } from "@/lib/site";
+import { GrungeTextureProvider } from "@/components/GrungeTexture";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -36,6 +37,7 @@ export default function RootLayout({
   return (
     <html lang="fa-IR" dir="rtl" suppressHydrationWarning>
       <body>
+        <GrungeTextureProvider />
         <div className="flex flex-col min-h-screen w-full">{children}</div>
       </body>
     </html>
