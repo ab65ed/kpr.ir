@@ -4944,19 +4944,13 @@ a.eager-sys-row {
 #row-news-ann {
   position: relative;
   overflow: hidden;
-  background-color: #eeeceb;
+  background-color: #ffffff;
+  background-image: none;
 }
-#row-news-ann::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--kprc-weave-img);
-  background-size: 320px 320px;
-  background-repeat: repeat;
-  mix-blend-mode: overlay;
-  opacity: 0.34;
-  pointer-events: none;
-  z-index: 0;
+#row-news-ann::before,
+#row-news-ann::after {
+  content: none;
+  display: none;
 }
 #row-news-ann > .is-boxes {
   position: relative;
