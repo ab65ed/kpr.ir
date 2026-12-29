@@ -5212,88 +5212,57 @@ a.eager-sys-row {
   width: 100%;
   height: 100%;
 }
+/* ─── Homepage News Cards: Pure Image + Below-Image Text ───
+   Image is completely clean — no scrim, no overlay, no gradient.
+   Text sits BELOW the image on a solid readable surface. */
 #row-news-ann .kprc-nsl-pic img {
   object-fit: cover;
   transition: transform 0.4s ease;
 }
-/* reference scrim: linear-gradient(0deg,#121212,transparent), 70% height */
-#row-news-ann .kprc-nsl-card::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 70%;
-  background: linear-gradient(0deg, #121212 0%, rgba(18, 18, 18, 0) 100%);
-  /* light always-on scrim keeps white type legible over bright photos;
-     intensifies to full reference strength on hover */
-  opacity: 0.45;
-  transition: opacity 0.4s ease;
-  z-index: 1;
-  pointer-events: none;
-}
-#row-news-ann .kprc-nsl-card:hover::after { opacity: 1; }
-#row-news-ann .kprc-nsl-card:hover .kprc-nsl-pic img { transform: scale(1.06); }
+#row-news-ann .kprc-nsl-card::after { content: none; }
+#row-news-ann .kprc-nsl-card:hover .kprc-nsl-pic img { transform: scale(1.04); }
 #row-news-ann .kprc-nsl-body {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 20px;
-  z-index: 2;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.25rem;
-  padding: 0 24px;
-  margin: 0;
-  background: transparent !important;
+  gap: 0.45rem;
+  padding: 1.1rem 1.4rem 1.25rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbf8 55%, rgba(24, 151, 72, 0.08) 100%);
+  transition: background 320ms ease;
 }
-/* date chip: glass, hidden until hover (as in the reference) */
+#row-news-ann .kprc-nsl-card:hover .kprc-nsl-body {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f8f3 50%, rgba(24, 151, 72, 0.14) 100%);
+}
+/* date chip: visible always, green-tinted */
 #row-news-ann .kprc-nsl-body > span:first-child {
   order: -1;
-  padding: 6px 10px !important;
+  padding: 6px 12px !important;
   border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: #ffffff !important;
-  font-size: 0.85rem !important;
-  font-weight: 600 !important;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-#row-news-ann .kprc-nsl-card:hover .kprc-nsl-body > span:first-child {
-  opacity: 1;
-  transform: none;
+  background: rgba(0, 52, 19, 0.08) !important;
+  color: #094c22 !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
 }
 #row-news-ann .kprc-nsl-title {
-  width: 76%;
-  color: #ffffff !important;
-  font-size: 1.25rem !important;
-  font-weight: 600 !important;
-  line-height: 1.8;
+  color: #003413 !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.6;
 }
 #row-news-ann .kprc-nsl-excerpt {
-  width: 76%;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.6) !important;
-  transition: max-height 0.5s ease, opacity 0.5s ease;
+  color: #2b3b32 !important;
+  font-size: 0.88rem;
+  line-height: 1.75;
 }
-#row-news-ann .kprc-nsl-card:hover .kprc-nsl-excerpt {
-  max-height: 80px;
-  opacity: 0.6;
-  -webkit-line-clamp: 2;
+#row-news-ann .kprc-nsl-card:hover .kprc-nsl-title {
+  color: #189748 !important;
 }
-/* controls stay clear of the text overlay: top edge of the image */
 #row-news-ann .kprc-nsl-controls { top: 10px; z-index: 3; }
 @media (max-width: 767px) {
-  /* touch: keep the scrim and date visible, no hover dependency */
-  #row-news-ann .kprc-nsl-card::after { opacity: 1; height: 70%; }
-  #row-news-ann .kprc-nsl-body > span:first-child { opacity: 1; transform: none; font-size: 0.75rem !important; }
-  #row-news-ann .kprc-nsl-title { font-size: 0.875rem !important; line-height: 1.6; width: 100%; }
-  #row-news-ann .kprc-nsl-excerpt { display: none; }
-  #row-news-ann .kprc-nsl-body { padding: 0 16px; bottom: 14px; }
+  #row-news-ann .kprc-nsl-body > span:first-child { font-size: 0.72rem !important; }
+  #row-news-ann .kprc-nsl-title { font-size: 0.95rem !important; line-height: 1.55; }
+  #row-news-ann .kprc-nsl-body { padding: 0.9rem 1rem 1rem; }
 }
 
 /* ==========================================================================
