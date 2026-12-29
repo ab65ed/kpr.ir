@@ -5153,17 +5153,8 @@ a.eager-sys-row {
    block now owns the full remaining card height, with a fading gradient
    that continues the image's bottom shade and intensifies on hover.
    ========================================================================== */
-#row-news-ann .kprc-nsl-pic { position: relative; }
-#row-news-ann .kprc-nsl-pic::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(0, 42, 16, 0.3) 100%);
-  opacity: 0.7;
-  transition: opacity 320ms ease;
-  pointer-events: none;
-}
-#row-news-ann .kprc-nsl-card:hover .kprc-nsl-pic::after { opacity: 0; }
+#row-news-ann .kprc-nsl-pic { position: relative; z-index: 2; }
+#row-news-ann .kprc-nsl-pic::after { content: none; }
 #row-news-ann .kprc-nsl-body {
   position: relative;
   display: flex;
