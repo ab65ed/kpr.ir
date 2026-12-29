@@ -4607,7 +4607,7 @@ a.eager-sys-row {
   --travel: 170px;
   position: absolute;
   top: var(--y);
-  width: 430px;
+  width: min(430px, calc(50% - 70px));
   min-height: 52px;
   display: flex;
   align-items: center;
@@ -4752,84 +4752,105 @@ a.eager-sys-row {
   #odcc-story .odcc-holding-line { animation: none; transform: translateX(-50%); }
 }
 
+/* Tablet + mobile (<992px): the radial tree becomes a stacked layout —
+   logo + rings on top, the 8 statistics as a card grid beneath. Same
+   scroll-driven engine (--story-intro / --p): intro fade, blur-in rise,
+   counters and the hairline sweep; nothing can overlap or clip at any width. */
 @media (max-width: 991.98px) {
-  #odcc-story { padding-block: 48px; overflow: hidden; }
-  #odcc-story .home_Story_Head { margin-bottom: 0; padding-inline: 16px; }
-  #odcc-story .odcc-story-sub { max-width: 420px; margin: 8px auto 0; }
+  #odcc-story { padding-block: 44px; overflow: hidden; }
+  #odcc-story .home_Story_Head { margin-bottom: 8px; padding-inline: 16px; }
+  #odcc-story .odcc-story-title { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.7; }
+  #odcc-story .odcc-story-sub { max-width: 420px; margin: 4px auto 0; font-size: clamp(12px, 3.2vw, 14px); line-height: 1.9; }
   #odcc-story .home_Story_Main {
-    --branch-gap: clamp(38px, 8vw, 58px);
-    --branch-edge: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
     width: 100%;
-    max-width: 630px;
-    height: clamp(430px, 85vw, 540px);
+    max-width: 640px;
+    height: auto;
+    margin-bottom: 0;
+    padding: 0 16px;
     box-sizing: border-box;
   }
-  #odcc-story .home_Story_Tree { width: clamp(160px, 35vw, 228px); }
-  #odcc-story .home_Story_Tree::before {
-    width: clamp(190px, 47vw, 295px);
-    height: clamp(190px, 47vw, 295px);
+  #odcc-story .home_Story_Tree {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: clamp(170px, 46vw, 250px);
+    margin-block: clamp(28px, 7vw, 44px);
+    transform: scale(calc(0.94 + (0.06 * var(--story-intro))));
   }
-  #odcc-story .home_Story_Branch {
-    --travel: 45px;
-    width: calc(50% - var(--branch-gap) - var(--branch-edge));
+  #odcc-story .home_Story_Tree::before { width: 118%; height: auto; aspect-ratio: 1; }
+  #odcc-story .odcc-holding-line { font-size: clamp(0.85rem, 3.6vw, 1.15rem); letter-spacing: 0.03em; }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n) {
+    --travel: 0px;
+    position: relative;
+    inset: auto;
+    width: auto;
     min-width: 0;
-    min-height: 40px;
-    gap: 6px;
+    min-height: 0;
+    padding: 12px 14px 14px;
+    gap: 10px;
+    flex-direction: row;
+    text-align: start;
+    background: #ffffff;
+    border: 1px solid rgba(9, 76, 34, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(0, 42, 16, 0.06), 0 10px 26px rgba(0, 42, 16, 0.07);
+    transform: translateY(calc(22px * (1 - var(--p))));
   }
-  #odcc-story .home_Story_Branch::before { min-width: 8px; }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n)::before {
+    position: absolute;
+    inset-inline: 14px;
+    bottom: 0;
+    flex: none;
+    min-width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(270deg, #009658, #008cbc);
+    transform-origin: right center;
+  }
   #odcc-story .home_Story_Branch_Icon {
-    width: clamp(34px, 7vw, 44px);
-    height: clamp(34px, 7vw, 44px);
-    min-width: clamp(34px, 7vw, 44px);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    box-shadow: 0 4px 14px rgba(0, 42, 16, 0.1);
   }
-  #odcc-story .odcc-branch-icon { width: 19px; height: 19px; }
-  #odcc-story .home_Story_Branch_Text { max-width: clamp(72px, 17vw, 108px); }
-  #odcc-story .home_Story_Branch_Count { font-size: clamp(15px, 3.5vw, 21px); line-height: 1.3; white-space: nowrap; }
-  #odcc-story .odcc-branch-label { font-size: clamp(9px, 2vw, 12px); line-height: 1.6; text-align: start; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(2),
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(4),
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(6),
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(8) { left: calc(50% + var(--branch-gap)); }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(3),
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(5),
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(7),
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(9) { right: calc(50% + var(--branch-gap)); }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(2) { --y: 26%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(3) { --y: 29%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(4) { --y: 40%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(5) { --y: 45%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(6) { --y: 57%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(7) { --y: 59%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(8) { --y: 73%; }
-  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(9) { --y: 76%; }
-  #odcc-story .odcc-holding-line { letter-spacing: 0.04em; }
-}
-@media (max-width: 630px) {
-  #odcc-story .home_Story_Main {
-    --branch-gap: clamp(28px, 8vw, 42px);
-    --branch-edge: 8px;
-    height: clamp(280px, 80vw, 320px);
+  #odcc-story .odcc-branch-icon { width: 24px; height: 24px; }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n) .home_Story_Branch_Text {
+    min-width: 0;
+    max-width: none;
+    flex: 1;
+    align-items: flex-start;
   }
-  #odcc-story .home_Story_Tree { width: clamp(145px, 37vw, 195px); }
-  #odcc-story .home_Story_Tree::before { width: clamp(175px, 48vw, 250px); height: clamp(175px, 48vw, 250px); }
-  #odcc-story .home_Story_Branch { --travel: 32px; gap: 4px; }
-  #odcc-story .home_Story_Branch::before { min-width: 4px; }
-  #odcc-story .home_Story_Branch_Icon { width: clamp(32px, 8vw, 38px); height: clamp(32px, 8vw, 38px); min-width: clamp(32px, 8vw, 38px); }
-  #odcc-story .odcc-branch-icon { width: 17px; height: 17px; }
-  #odcc-story .home_Story_Branch_Text { max-width: calc(100% - 38px); }
-  #odcc-story .home_Story_Branch_Count { font-size: clamp(14px, 4vw, 18px) !important; line-height: 1.55 !important; }
-  #odcc-story .odcc-branch-label { font-size: clamp(8px, 2.4vw, 10px) !important; line-height: 1.55; }
+  #odcc-story .home_Story_Branch_Count { font-size: clamp(20px, 5vw, 24px); line-height: 1.4; white-space: nowrap; }
+  #odcc-story .odcc-branch-label { font-size: clamp(11.5px, 2.9vw, 13px); line-height: 1.7; }
 }
-@media (max-width: 374.98px) {
-  #odcc-story .home_Story_Main { --branch-gap: 25px; --branch-edge: 5px; height: 420px; }
-  #odcc-story .home_Story_Tree { width: 140px; }
-  #odcc-story .home_Story_Tree::before { width: 165px; height: 165px; }
-  #odcc-story .home_Story_Branch { --travel: 24px; }
-  #odcc-story .home_Story_Branch::before { min-width: 2px; }
-  #odcc-story .home_Story_Branch_Icon { width: 30px; height: 30px; min-width: 30px; }
-  #odcc-story .odcc-branch-icon { width: 15px; height: 15px; }
-  #odcc-story .home_Story_Branch_Text { max-width: calc(100% - 32px); }
-  #odcc-story .home_Story_Branch_Count { font-size: 14px; }
+@media (min-width: 720px) and (max-width: 991.98px) {
+  #odcc-story .home_Story_Main { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 880px; }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block: 18px 18px;
+  }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n) .home_Story_Branch_Text { align-items: center; flex: none; }
+}
+@media (max-width: 480px) {
+  #odcc-story .home_Story_Main { gap: 10px; padding-inline: 12px; }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 14px 8px 16px;
+    gap: 8px;
+  }
+  #odcc-story .home_Story_Main > .home_Story_Branch:nth-child(n) .home_Story_Branch_Text { align-items: center; flex: none; width: 100%; }
+  #odcc-story .odcc-branch-label { text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #odcc-story .home_Story_Branch { transform: none !important; filter: none !important; }
 }
 
 /* ==========================================================================
