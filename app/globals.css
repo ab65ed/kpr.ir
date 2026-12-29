@@ -1656,7 +1656,7 @@ thead.bg-primary-500 {
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
   z-index: 0;
 }
@@ -2549,7 +2549,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .icon-box10 > * {
@@ -2924,7 +2924,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-ann-panel > * {
@@ -3009,7 +3009,7 @@ a.social-10 i svg { width: 20px; height: 20px; }
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-nsl-card > * {
@@ -6743,7 +6743,7 @@ a.eager-sys-row {
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-ceo-letter > * {
@@ -6940,7 +6940,7 @@ a.eager-sys-row {
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-ceo-pillar > * {
@@ -7529,7 +7529,7 @@ a.kprc-cnt-ch-val:hover {
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-rt-pillar-card > * {
@@ -8131,7 +8131,7 @@ a.kprc-cnt-ch-val:hover {
   background-size: var(--kprc-weave-size);
   background-repeat: repeat;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-port-card > * {
@@ -9617,7 +9617,7 @@ a.kprc-cnt-ch-val:hover {
   background-size: 512px 512px;
   background-position: 0 0;
   mix-blend-mode: overlay;
-  opacity: 0.5;
+  opacity: 0.65;
   pointer-events: none;
 }
 .kprc-home-ceo-shell {
