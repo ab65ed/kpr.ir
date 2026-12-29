@@ -8340,16 +8340,33 @@ a.kprc-cnt-ch-val:hover {
 
 /* Jobs & Careers */
 .kprc-job-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   padding: 1.5rem 1.65rem;
-  background: #ffffff;
+  background-color: #eeeceb;
   border: 1px solid rgba(0, 52, 19, 0.10);
   border-inline-start: 4px solid #189748;
   border-radius: 1.25rem;
   box-shadow: 0 4px 14px rgba(0, 42, 16, 0.04), 0 14px 30px -22px rgba(0, 42, 16, 0.16);
   transition: transform 220ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo), border-color 220ms var(--ease-out-expo);
+}
+.kprc-job-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.kprc-job-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .kprc-job-card:hover {
