@@ -31,7 +31,7 @@ export default async function JobsPage() {
       />
 
       <div className="kprc-port-shell">
-        <section className="kprc-rt-mission kprc-rv" aria-label="فرهنگ و شرایط همکاری">
+        <section className="kprc-rt-mission kprc-jobs-mission kprc-rv" aria-label="فرهنگ و شرایط همکاری">
           <div className="kprc-rt-mission-media">
             <img src={intro.sideImage} alt="همکاری با پتروپالایش کنگان" loading="lazy" />
           </div>

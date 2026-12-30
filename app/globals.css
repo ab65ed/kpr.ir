@@ -12305,3 +12305,175 @@ a.kprc-cnt-ch-val:hover {
     padding-inline-start: 0.85rem;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   Jobs — "Steel Plate" editorial composition (art × industry)
+   Scoped to .kprc-jobs-mission so the routing-basis mission stays intact.
+   Section border / background untouched — only image+type arrangement.
+   ════════════════════════════════════════════════════════════════════ */
+.kprc-jobs-mission {
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 0;
+  align-items: stretch;
+  padding: 2.25rem;
+}
+/* steel plate: tall, chamfered, slanted toward the copy */
+.kprc-jobs-mission .kprc-rt-mission-media {
+  aspect-ratio: auto;
+  min-height: 440px;
+  border-radius: 1.15rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
+  transition: clip-path 480ms var(--ease-out-expo);
+}
+.kprc-jobs-mission .kprc-rt-mission-media img {
+  filter: saturate(0.78) contrast(1.06);
+  transition: transform 640ms var(--ease-out-expo), filter 480ms ease;
+}
+.kprc-jobs-mission:hover .kprc-rt-mission-media img {
+  transform: scale(1.06);
+  filter: saturate(1.08) contrast(1.02);
+}
+/* vertical stencil annotation on the plate */
+.kprc-jobs-mission .kprc-rt-mission-media::before {
+  content: "CAREER AT KPRC";
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 16px;
+  bottom: 20px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  transition: color 320ms ease;
+  pointer-events: none;
+}
+.kprc-jobs-mission:hover .kprc-rt-mission-media::before {
+  color: #6EE7B7;
+}
+/* copy column: staggered down, watermark index, oversized heading */
+.kprc-jobs-mission .kprc-rt-mission-copy {
+  position: relative;
+  justify-content: center;
+  padding-inline-start: 2.75rem;
+  padding-top: 2rem;
+}
+.kprc-jobs-mission .kprc-rt-mission-copy::before {
+  content: "01";
+  position: absolute;
+  top: -0.5rem;
+  inset-inline-end: 0;
+  font-size: clamp(4.5rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(15, 106, 49, 0.07);
+  pointer-events: none;
+}
+.kprc-jobs-mission .kprc-rt-mission-copy > * {
+  position: relative;
+  z-index: 1;
+}
+/* kicker: dashed industrial rule that grows on hover */
+.kprc-jobs-mission .kprc-cert-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.kprc-jobs-mission .kprc-cert-index {
+  color: var(--kprc-secondary);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.32em;
+}
+.kprc-jobs-mission .kprc-cert-rule {
+  flex: 1;
+  width: auto;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--kprc-brand) 0 7px, transparent 7px 13px);
+  transition: opacity 300ms ease;
+}
+/* heading: oversized with an animated brand→flame underline */
+.kprc-jobs-mission .kprc-rt-mission-copy h2 {
+  position: relative;
+  padding-bottom: 1.1rem;
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #102a1e;
+}
+.kprc-jobs-mission .kprc-rt-mission-copy h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 56px;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--kprc-brand), var(--kprc-secondary));
+  transition: width 480ms var(--ease-out-expo);
+}
+.kprc-jobs-mission:hover .kprc-rt-mission-copy h2::after {
+  width: 150px;
+}
+/* body text: no side rail — clean editorial measure */
+.kprc-jobs-mission .kprc-rt-mission-text {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  font-size: 1rem;
+  line-height: 2;
+  color: #334155;
+}
+/* benefits: numbered stencil rows that slide on hover */
+.kprc-jobs-mission .kprc-rt-mission-copy ul {
+  counter-reset: benefit;
+}
+.kprc-jobs-mission .kprc-rt-mission-copy li {
+  counter-increment: benefit;
+  padding-block: 0.55rem;
+  border-bottom: 1px dashed rgba(0, 52, 19, 0.14);
+  transition: transform 280ms var(--ease-out-expo), color 220ms ease;
+}
+.kprc-jobs-mission .kprc-rt-mission-copy li::before {
+  content: counter(benefit, decimal-leading-zero);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--kprc-secondary);
+  flex: none;
+}
+.kprc-jobs-mission .kprc-rt-mission-copy li:hover {
+  transform: translateX(-6px);
+  color: #003413;
+}
+/* tablet & mobile: stacked plate + copy, stencil goes horizontal */
+@media (max-width: 900px) {
+  .kprc-jobs-mission {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+  }
+  .kprc-jobs-mission .kprc-rt-mission-media {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+  }
+  .kprc-jobs-mission .kprc-rt-mission-media::before {
+    writing-mode: horizontal-tb;
+    transform: none;
+    inset-inline-start: 14px;
+    bottom: 12px;
+    letter-spacing: 0.3em;
+  }
+  .kprc-jobs-mission .kprc-rt-mission-copy {
+    padding-inline-start: 0;
+    padding-top: 1.5rem;
+  }
+  .kprc-jobs-mission .kprc-rt-mission-copy::before {
+    font-size: 4rem;
+    top: 0.25rem;
+  }
+  .kprc-jobs-mission .kprc-rt-mission-copy h2 {
+    font-size: clamp(1.6rem, 6vw, 2.1rem);
+  }
+}
