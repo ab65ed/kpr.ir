@@ -11584,29 +11584,12 @@ a.kprc-cnt-ch-val:hover {
   z-index: 2;
 }
 
-/* E2. Half-width asymmetric vertical slabs (/routing-basis pillars & /jobs grid) */
+/* E2. (removed) Half-width asymmetric vertical slabs — removed for
+   /routing-basis pillars and /jobs grid (extra gray noisy backing slab). */
 .kprc-rt-pillars-grid::before,
 .kprc-job-grid:not(.kprc-job-grid--related)::before {
-  content: "";
-  position: absolute;
-  inset-block: -1rem;
-  background-color: #e8e6e3;
-  background-image: var(--kprc-weave-img);
-  background-size: 220px 220px;
-  background-repeat: repeat;
-  background-blend-mode: overlay;
-  border-radius: 1.35rem;
-  border: 2px solid rgba(9, 76, 34, 0.14);
-  pointer-events: none;
-  z-index: 0;
-}
-.kprc-rt-pillars-grid::before {
-  inset-inline-start: -0.75rem;
-  width: 48%;
-}
-.kprc-job-grid:not(.kprc-job-grid--related)::before {
-  inset-inline-start: -0.75rem;
-  width: 46%;
+  content: none;
+  display: none;
 }
 .kprc-rt-pillars-grid > *,
 .kprc-job-grid:not(.kprc-job-grid--related) > * {
@@ -11614,12 +11597,6 @@ a.kprc-cnt-ch-val:hover {
   z-index: 2;
 }
 @media (max-width: 767.9px) {
-  .kprc-rt-pillars-grid::before,
-  .kprc-job-grid:not(.kprc-job-grid--related)::before {
-    inset-inline: -0.25rem;
-    inset-block: 44% -0.5rem;
-    width: auto;
-  }
   .kprc-honor-grid::before,
   .kprc-es-portals-sec::before {
     left: -0.5rem;
@@ -11630,12 +11607,6 @@ a.kprc-cnt-ch-val:hover {
   .kprc-cnt-channels::before {
     inset-inline: -0.25rem;
   }
-}
-/* Jobs grid: no backing slab — the diagonal checkerboard cards sit
-   directly on the section ground (E2 half-width slab removed for jobs). */
-.kprc-job-grid:not(.kprc-job-grid--related)::before {
-  content: none;
-  display: none;
 }
 
 /* ── F) Creative Luxury Layouts for >2-Card Grids (uses individual `translate`) ── */
