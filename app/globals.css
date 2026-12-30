@@ -11631,6 +11631,12 @@ a.kprc-cnt-ch-val:hover {
     inset-inline: -0.25rem;
   }
 }
+/* Jobs grid: no backing slab — the diagonal checkerboard cards sit
+   directly on the section ground (E2 half-width slab removed for jobs). */
+.kprc-job-grid:not(.kprc-job-grid--related)::before {
+  content: none;
+  display: none;
+}
 
 /* ── F) Creative Luxury Layouts for >2-Card Grids (uses individual `translate`) ── */
 /* F1. /events & /events/[id] related: calm, unified symmetrical 2-column grid (zero clutter) */
