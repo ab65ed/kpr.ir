@@ -2665,17 +2665,35 @@ a.social-10 i svg { width: 20px; height: 20px; }
   padding: 30px 18px;
   min-height: 300px;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.045) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 40px -24px rgba(0, 20, 8, 0.7);
+  background-color: #0f6a31;
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 40px -24px rgba(0, 20, 8, 0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
   transition: border-color 280ms ease, box-shadow 280ms ease, translate 280ms var(--ease-out-expo);
+}
+/* grunge weave texture overlay */
+#row-cont .counter-01::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--kprc-weave-img);
+  background-size: var(--kprc-weave-size);
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 0;
+}
+#row-cont .counter-01 > * {
+  position: relative;
+  z-index: 1;
 }
 /* hairline emerald-to-flame accent across the top edge */
 #row-cont .counter-01::before {
@@ -11130,7 +11148,7 @@ a.kprc-cnt-ch-val:hover {
   opacity: 0.24;
 }
 #row-cont .row > div:nth-child(odd) .counter-01 {
-  background: linear-gradient(180deg, rgba(6, 24, 15, 0.78) 0%, rgba(4, 18, 11, 0.66) 100%);
+  background-color: #0f6a31;
   border-color: rgba(110, 231, 183, 0.30);
 }
 #row-cont .row > div:nth-child(odd) .counter-01::after {
@@ -11138,13 +11156,12 @@ a.kprc-cnt-ch-val:hover {
   opacity: 0.70;
 }
 #row-cont .row > div:nth-child(even) .counter-01 {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
-  border-color: rgba(255, 255, 255, 0.20);
+  background-color: #0f6a31;
+  border-color: rgba(110, 231, 183, 0.30);
 }
 #row-cont .row > div:nth-child(even) .counter-01::after {
-  background-size: 540px 540px;
-  mix-blend-mode: soft-light;
-  opacity: 0.22;
+  background-size: 220px 220px;
+  opacity: 0.65;
 }
 #row-cont .counter-01:hover {
   border-color: rgba(110, 231, 183, 0.56);
