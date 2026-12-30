@@ -7009,33 +7009,29 @@ a.eager-sys-row {
   justify-content: center;
   padding: 2.25rem 1.75rem 2rem;
   min-height: 360px;
-  background:
-    var(--kprc-weave-img),
-    radial-gradient(circle at 50% 34%, rgba(110, 231, 183, 0.24) 0%, rgba(110, 231, 183, 0) 56%),
-    radial-gradient(circle at 50% 88%, rgba(239, 79, 35, 0.14) 0%, rgba(239, 79, 35, 0) 48%),
-    radial-gradient(circle at 50% 42%, #1b4832 0%, #102a1e 68%, #0a1b13 100%);
-  background-size: var(--kprc-weave-size), auto, auto, auto;
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-  background-blend-mode: soft-light, normal, normal, normal;
+  background-color: #f4f7f5;
+  background-image:
+    radial-gradient(75% 75% at 50% 42%, #ffffff 0%, #eaf1ed 100%);
+  border-inline-end: 1px solid rgba(9, 76, 34, 0.09);
   overflow: hidden;
 }
 .kprc-honor-stage::after {
   content: "";
   position: absolute;
   bottom: 1.5rem;
-  width: 62%;
+  width: 56%;
   height: 2px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, transparent 0%, rgba(239, 79, 35, 0.72) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(24, 151, 72, 0.45) 50%, transparent 100%);
 }
 .kprc-honor-stage-img {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 220px;
-  height: 270px;
+  height: 250px;
   object-fit: contain;
-  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.52));
+  filter: drop-shadow(0 14px 20px rgba(0, 42, 16, 0.14));
   transition: transform 320ms var(--ease-out-expo);
 }
 .kprc-honor-showcase:hover .kprc-honor-stage-img {
@@ -7048,23 +7044,20 @@ a.eager-sys-row {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.28rem 0.7rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 9999px;
-  background-color: rgba(8, 24, 16, 0.62);
-  background-image:
-    radial-gradient(130% 180% at 85% -40%, rgba(110, 231, 183, 0.20) 0%, rgba(110, 231, 183, 0) 58%);
-
-  border: 1px solid rgba(110, 231, 183, 0.30);
-  backdrop-filter: blur(10px);
+  background-color: #094c22;
+  border: 1px solid rgba(24, 151, 72, 0.35);
   font-size: 0.72rem;
   font-weight: 800;
   color: #ffffff;
+  z-index: 3;
 }
 .kprc-honor-stage-badge i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--kprc-secondary-light);
+  background: #6ee7b7;
 }
 
 .kprc-honor-spotlight {
@@ -10646,6 +10639,26 @@ a.kprc-cnt-ch-val:hover {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+  /* Calm, luminous KPRC forest-slate directional scrim — crisp photography + WCAG AAA text contrast */
+  --kprc-veil-guard: linear-gradient(
+    180deg,
+    rgba(6, 20, 12, 0.34) 0%,
+    rgba(6, 24, 14, 0.50) 55%,
+    rgba(0, 42, 16, 0.74) 100%
+  );
+  --kprc-veil-diag: radial-gradient(
+    ellipse 90% 80% at 50% 35%,
+    rgba(0, 42, 16, 0.14) 0%,
+    rgba(0, 30, 12, 0.38) 100%
+  );
+  --kprc-veil-glow: linear-gradient(
+    90deg,
+    rgba(0, 42, 16, 0.18) 0%,
+    transparent 28%,
+    transparent 72%,
+    rgba(0, 42, 16, 0.18) 100%
+  );
+
   --kprc-sil-spheres: url("/images/silhouettes/sil-spherical-tanks.svg");
   --kprc-sil-pipes: url("/images/silhouettes/sil-refinery-pipes.svg");
   --kprc-sil-offshore: url("/images/silhouettes/sil-offshore-platform.svg");
@@ -11254,7 +11267,6 @@ a.kprc-cnt-ch-val:hover {
 }
 
 /* ── D) Thick Hollow Structural Border Frames (`کادرهای با بوردر ضخیم و توخالی`) ── */
-.kprc-ev-lead,
 .kprc-ceo-pillar:nth-child(2),
 .kprc-rt-pillar-card:nth-child(2),
 .kprc-rt-pillar-card:nth-child(5),
@@ -11267,7 +11279,6 @@ a.kprc-cnt-ch-val:hover {
   overflow: visible !important;
   border-top: 3px solid #189748;
 }
-.kprc-ev-lead::before,
 .kprc-ceo-pillar:nth-child(2)::before,
 .kprc-rt-pillar-card:nth-child(2)::before,
 .kprc-rt-pillar-card:nth-child(5)::before,
@@ -11296,7 +11307,6 @@ a.kprc-cnt-ch-val:hover {
   clip-path: polygon(calc(100% - 10px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 10px), calc(100% - 10px) calc(100% - 10px));
   transition: translate 320ms var(--ease-out-expo), border-color 260ms ease, clip-path 320ms var(--ease-out-expo);
 }
-.kprc-ev-lead:hover::before,
 .kprc-ceo-pillar:nth-child(2):hover::before,
 .kprc-rt-pillar-card:nth-child(2):hover::before,
 .kprc-rt-pillar-card:nth-child(5):hover::before,
@@ -11328,7 +11338,6 @@ a.kprc-cnt-ch-val:hover {
   z-index: 1;
 }
 @media (max-width: 639.9px) {
-  .kprc-ev-lead::before,
   .kprc-ceo-pillar:nth-child(2)::before,
   .kprc-rt-pillar-card:nth-child(2)::before,
   .kprc-rt-pillar-card:nth-child(5)::before,
@@ -11498,21 +11507,25 @@ a.kprc-cnt-ch-val:hover {
   z-index: 2;
 }
 
-/* Warm stone half-height plinths (/e-service portals & /contact-us channels) */
+/* Pure High-Noise Emerald Green lower band (/e-service portals — zero vectors/images) */
 .kprc-es-portals-sec {
-  padding: 0.75rem clamp(0.5rem, 2vw, 1rem) 2.25rem;
+  padding: 0.75rem clamp(0.5rem, 2vw, 1rem) 2.75rem;
 }
 .kprc-es-portals-sec::before {
   content: "";
   position: absolute;
-  inset: 48% -0.75rem 0 -0.75rem;
-  border-radius: 1.35rem;
-  background-color: #e9e7e4;
-  background-image: var(--kprc-weave-img);
-  background-size: 220px 220px;
-  background-repeat: repeat;
-  background-blend-mode: overlay;
-  border-top: 1.5px solid rgba(9, 76, 34, 0.16);
+  top: 48%;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  border-radius: 0;
+  background:
+    var(--kprc-weave-img),
+    linear-gradient(140deg, #163b2a 0%, #094c22 48%, #002a10 100%);
+  background-size: 200px 200px, auto;
+  background-repeat: repeat, no-repeat;
+  background-blend-mode: overlay, normal;
+  border-top: 1px solid rgba(110, 231, 183, 0.36);
   pointer-events: none;
   z-index: 0;
 }
@@ -11543,9 +11556,8 @@ a.kprc-cnt-ch-val:hover {
   z-index: 2;
 }
 
-/* E2. Half-width asymmetric vertical slabs (/routing-basis pillars, /events grid, /jobs grid) */
+/* E2. Half-width asymmetric vertical slabs (/routing-basis pillars & /jobs grid) */
 .kprc-rt-pillars-grid::before,
-.kprc-ev-grid::before,
 .kprc-job-grid:not(.kprc-job-grid--related)::before {
   content: "";
   position: absolute;
@@ -11564,92 +11576,42 @@ a.kprc-cnt-ch-val:hover {
   inset-inline-start: -0.75rem;
   width: 48%;
 }
-.kprc-ev-grid {
-  position: relative;
-  isolation: isolate;
-}
-.kprc-ev-grid::before {
-  inset-inline-end: -0.75rem;
-  width: 50%;
-}
 .kprc-job-grid:not(.kprc-job-grid--related)::before {
   inset-inline-start: -0.75rem;
   width: 46%;
 }
 .kprc-rt-pillars-grid > *,
-.kprc-ev-grid > *,
 .kprc-job-grid:not(.kprc-job-grid--related) > * {
   position: relative;
   z-index: 2;
 }
 @media (max-width: 767.9px) {
   .kprc-rt-pillars-grid::before,
-  .kprc-ev-grid::before,
   .kprc-job-grid:not(.kprc-job-grid--related)::before {
     inset-inline: -0.25rem;
     inset-block: 44% -0.5rem;
     width: auto;
   }
-  .kprc-honor-grid::before {
+  .kprc-honor-grid::before,
+  .kprc-es-portals-sec::before {
     left: -0.5rem;
     right: -0.5rem;
     border-radius: 1.15rem;
   }
   .kprc-ph-kpis::before,
-  .kprc-es-portals-sec::before,
   .kprc-cnt-channels::before {
     inset-inline: -0.25rem;
   }
 }
 
 /* ── F) Creative Luxury Layouts for >2-Card Grids (uses individual `translate`) ── */
-/* F1. /events & /events/[id] related: 12-col editorial Bento (7/5 + 5/7) */
-@media (min-width: 960px) {
-  .kprc-ev-grid,
-  .kprc-evd-related-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1.45rem;
-  }
-  .kprc-ev-grid > .kprc-ev-card:nth-child(4n + 1),
-  .kprc-ev-grid > .kprc-ev-card:nth-child(4n + 4),
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(4n + 1),
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(4n + 4) {
-    grid-column: span 7;
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    align-items: stretch;
-  }
-  .kprc-ev-grid > .kprc-ev-card:nth-child(4n + 1) .kprc-ev-card-media,
-  .kprc-ev-grid > .kprc-ev-card:nth-child(4n + 4) .kprc-ev-card-media,
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(4n + 1) .kprc-ev-card-media,
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(4n + 4) .kprc-ev-card-media {
-    aspect-ratio: auto;
-    min-height: 250px;
-    height: 100%;
-    border-radius: inherit;
-    border-end-end-radius: 0;
-    border-start-end-radius: 0;
-  }
-  .kprc-ev-grid > .kprc-ev-card:nth-child(4n + 2),
-  .kprc-ev-grid > .kprc-ev-card:nth-child(4n + 3),
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(4n + 2),
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(4n + 3) {
-    grid-column: span 5;
-  }
-  .kprc-ev-grid > .kprc-ev-card:nth-child(3):last-child,
-  .kprc-evd-related-grid > .kprc-ev-card:nth-child(3):last-child {
-    grid-column: span 12;
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  }
-}
-@media (min-width: 640px) and (max-width: 959.9px) {
+/* F1. /events & /events/[id] related: calm, unified symmetrical 2-column grid (zero clutter) */
+@media (min-width: 640px) {
   .kprc-ev-grid,
   .kprc-evd-related-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 }
 
@@ -11774,16 +11736,12 @@ a.kprc-cnt-ch-val:hover {
 
 /* ── G) Non-Repeating Wide Industrial Silhouette Watermarks (`mask-image`) ── */
 /* Helper baseline shared across all vector watermarks (NEVER repeat!) */
-footer.footer::after,
 #row-4box::after,
 .is-section.is-box.kprc-value-section::after,
-.kprc-honor-shell::after,
-.kprc-es-portals-sec::after,
 .kprc-cnt-channels::after,
 .kprc-ph-kpis::after,
 .kprc-rt-vision-banner::after,
 .kprc-rt-values::after,
-.kprc-ev-shell::after,
 .kprc-job-grid:not(.kprc-job-grid--related)::after,
 .kprc-cert-list::after,
 .kprc-ceo-shell::after,
@@ -11803,17 +11761,7 @@ footer.footer::after,
   opacity: 1;
 }
 
-/* 1. Ultrawide Refinery Skyline — Footer + Home Value Section */
-footer.footer::after {
-  background: var(--kprc-sil-ink-dark);
-  -webkit-mask-image: var(--kprc-sil-skyline);
-  mask-image: var(--kprc-sil-skyline);
-  -webkit-mask-size: min(100%, 1920px) auto;
-  mask-size: min(100%, 1920px) auto;
-  -webkit-mask-position: center bottom;
-  mask-position: center bottom;
-  z-index: 0;
-}
+/* 1. Ultrawide Refinery Skyline — Home Value Section (footer keeps its photo + subtle weave) */
 .is-section.is-box.kprc-value-section::after {
   background: var(--kprc-sil-ink-light);
   -webkit-mask-image: var(--kprc-sil-skyline);
@@ -11858,7 +11806,7 @@ footer.footer::after {
   z-index: 0;
 }
 
-/* 3. Refinery Columns & Pipe Racks — /routing-basis, /jobs, /invite-companies, job aside */
+/* 3. Refinery Columns & Pipe Racks — /routing-basis, /jobs, /invite-companies, job detail */
 .kprc-rt-vision-banner::after {
   background: rgba(110, 231, 183, 0.105);
   -webkit-mask-image: var(--kprc-sil-pipes);
@@ -11928,18 +11876,7 @@ footer.footer::after {
   z-index: 0;
 }
 
-/* 4. Offshore Platform & Cranes — /contact-us, /e-service, /social */
-.kprc-es-portals-sec::after {
-  background: var(--kprc-sil-ink-light);
-  -webkit-mask-image: var(--kprc-sil-offshore);
-  mask-image: var(--kprc-sil-offshore);
-  -webkit-mask-size: min(1120px, 90%) auto;
-  mask-size: min(1120px, 90%) auto;
-  -webkit-mask-position: left bottom;
-  mask-position: left bottom;
-  border-radius: 1.35rem;
-  z-index: 1;
-}
+/* 4. Offshore Platform & Cranes — /contact-us, /social */
 .kprc-cnt-channels::after {
   background: var(--kprc-sil-ink-light);
   -webkit-mask-image: var(--kprc-sil-offshore);
@@ -11981,10 +11918,8 @@ footer.footer::after {
   z-index: 0;
 }
 
-/* 5. Tank Farm & Stacks — /events, /about/certificate, /about/honors, /about/manager-note, event sidebar */
+/* 5. Tank Farm & Stacks — /about/certificate, /about/manager-note, event sidebar */
 .kprc-cert-list::after,
-.kprc-honor-shell::after,
-.kprc-ev-shell::after,
 .kprc-ceo-shell::after {
   background: var(--kprc-sil-ink-light);
   -webkit-mask-image: var(--kprc-sil-tanks);
@@ -11996,7 +11931,6 @@ footer.footer::after {
   z-index: 0;
 }
 .kprc-cert-list > *,
-.kprc-ev-shell > *,
 .kprc-ceo-shell > * {
   position: relative;
   z-index: 1;
@@ -12018,7 +11952,6 @@ footer.footer::after {
 
 /* Responsive non-repeating silhouette crops: Tablet (640–1023px) & Mobile (<640px) */
 @media (max-width: 1023.9px) {
-  footer.footer::after,
   .is-section.is-box.kprc-value-section::after {
     -webkit-mask-size: 165% auto;
     mask-size: 165% auto;
@@ -12027,15 +11960,12 @@ footer.footer::after {
   }
   #row-4box::after,
   .kprc-ph-kpis::after,
-  .kprc-es-portals-sec::after,
   .kprc-cnt-channels::after,
   .kprc-rt-vision-banner::after,
   .kprc-rt-values::after,
   .kprc-job-grid:not(.kprc-job-grid--related)::after,
   .kprc-job-detail-grid::after,
   .kprc-cert-list::after,
-  .kprc-honor-shell::after,
-  .kprc-ev-shell::after,
   .kprc-ceo-shell::after {
     -webkit-mask-size: 138% auto;
     mask-size: 138% auto;
@@ -12044,7 +11974,6 @@ footer.footer::after {
   }
 }
 @media (max-width: 639.9px) {
-  footer.footer::after,
   .is-section.is-box.kprc-value-section::after {
     -webkit-mask-size: 235% auto;
     mask-size: 235% auto;
@@ -12053,15 +11982,12 @@ footer.footer::after {
   }
   #row-4box::after,
   .kprc-ph-kpis::after,
-  .kprc-es-portals-sec::after,
   .kprc-cnt-channels::after,
   .kprc-rt-vision-banner::after,
   .kprc-rt-values::after,
   .kprc-job-grid:not(.kprc-job-grid--related)::after,
   .kprc-job-detail-grid::after,
   .kprc-cert-list::after,
-  .kprc-honor-shell::after,
-  .kprc-ev-shell::after,
   .kprc-ceo-shell::after,
   .kprc-cnt-form-card::after,
   .kprc-csr-framework-card .kprc-ph-body::after {
@@ -12174,7 +12100,6 @@ footer.footer::after {
     opacity: 1 !important;
     transform: none !important;
   }
-  .kprc-ev-lead::before,
   .kprc-ceo-pillar:nth-child(2)::before,
   .kprc-rt-pillar-card:nth-child(2)::before,
   .kprc-rt-pillar-card:nth-child(5)::before,

@@ -27,7 +27,7 @@ export function HonorsSlider({ items }: { items: Honor[] }) {
           <i aria-hidden="true" />
           تندیس برگزیده
         </span>
-        <ScalesFrame tone="mint" className="kprc-hash-frame--tight">
+        <ScalesFrame tone="brand" className="kprc-hash-frame--tight">
           <img
             key={active.id}
             alt={active.title}
