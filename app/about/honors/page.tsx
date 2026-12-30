@@ -18,12 +18,6 @@ export default async function HonorsPage() {
       minH
       breadcrumbs={["درباره ما", "افتخارات"]}
     >
-      <img
-        alt=""
-        className="grayscale-100 -rotate-20 absolute -right-10 top-100 w-100 opacity-20 z-0 <md:hidden"
-        src="/images/honors-back.png"
-      />
-
       <PageHero
         image={h.image || "/images/certificate-banner.png"}
         title={h.title}
@@ -36,7 +30,7 @@ export default async function HonorsPage() {
 
         <HonorsSlider items={honors} />
 
-        <div className="kprc-honor-grid">
+        <div className="kprc-honor-grid kprc-rv">
           {honors.map((honor, idx) => (
             <article key={honor.id} className="kprc-honor-card">
               <div className="kprc-honor-plinth">

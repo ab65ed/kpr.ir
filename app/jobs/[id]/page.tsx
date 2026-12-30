@@ -107,7 +107,7 @@ export default async function JobDetailPage({
         {otherJobs.length > 0 ? (
           <section className="flex flex-col gap-6 kprc-rv" aria-label="سایر فرصت‌های شغلی فعال">
             <SectionTitle>سایر فرصت‌های شغلی فعال</SectionTitle>
-            <div className="grid grid-cols-2 <md:grid-cols-1 gap-5">
+            <div className="kprc-job-grid kprc-job-grid--related grid grid-cols-2 <md:grid-cols-1 gap-5">
               {otherJobs.map((item) => (
                 <JobCard key={item.id} job={item} />
               ))}

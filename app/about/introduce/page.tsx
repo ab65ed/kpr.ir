@@ -94,7 +94,7 @@ export default async function IntroducePage() {
         ) : null}
 
         {phases.length > 0 ? (
-        <section className="flex flex-col gap-6">
+        <section className="kprc-intro-phases-sec flex flex-col gap-6">
           <div className="kprc-intro-sec-head">
             <span className="kprc-title-en" lang="en">Development Phases</span>
             <h3 className="kprc-intro-sec-title">فازهای توسعه پتروپالایش کنگان</h3>
@@ -128,7 +128,7 @@ export default async function IntroducePage() {
         ) : null}
 
         {milestones.length > 0 ? (
-        <section className="flex flex-col gap-6">
+        <section className="kprc-intro-roadmap-sec flex flex-col gap-6">
           <div className="kprc-intro-sec-head">
             <span className="kprc-title-en" lang="en">Milestones</span>
             <h3 className="kprc-intro-sec-title">مسیر پروژه</h3>

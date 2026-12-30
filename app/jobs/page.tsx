@@ -61,7 +61,7 @@ export default async function JobsPage() {
           <SectionTitle small="(سهامی خاص)">
             {h.sectionTitle || "فرصت‌های شغلی شرکت پتروپالایش کنگان"}
           </SectionTitle>
-          <div className="grid grid-cols-2 <md:grid-cols-1 gap-5">
+          <div className="kprc-job-grid grid grid-cols-2 <md:grid-cols-1 gap-5">
             {jobs.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}

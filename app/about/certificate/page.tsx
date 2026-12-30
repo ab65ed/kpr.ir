@@ -19,17 +19,6 @@ export default async function CertificatePage() {
       relative
       breadcrumbs={["درباره ما", "گواهینامه‌ها و جوایز"]}
     >
-      <img
-        alt=""
-        className="grayscale-100 -rotate-20 absolute left-0 transform -translate-x-10 top-100 w-100 opacity-20 z-0 <md:hidden"
-        src="/images/certificate-back.png"
-      />
-      <img
-        alt=""
-        className="grayscale-100 absolute right-0 bottom-150 w-100 opacity-20 z-0 <md:hidden"
-        src="/images/certificate-back.png"
-      />
-
       <PageHero
         image={h.image || "/images/certificate-banner.png"}
         title={h.title}
@@ -39,7 +28,7 @@ export default async function CertificatePage() {
 
       <CertificateSlider items={certificates} />
 
-      <div className="flex flex-col items-stretch gap-8 max-w-240 z-1 self-center">
+      <div className="kprc-cert-list kprc-rv flex flex-col items-stretch gap-8 max-w-240 z-1 self-center">
         {certificates.map((item, idx) => (
           <article
             key={item.id}

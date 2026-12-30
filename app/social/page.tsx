@@ -34,7 +34,7 @@ export default async function SocialPage() {
       <div className="kprc-port-shell">
         <SectionTitle>{h.sectionTitle || "اطلاعات پایه حوزه CSR شرکت پتروپالایش کنگان"}</SectionTitle>
 
-        <article className="kprc-port-card kprc-rv">
+        <article className="kprc-port-card kprc-csr-framework-card kprc-rv">
           <div className="kprc-ph-body">
             <div className="kprc-csr-split">
               <div className="flex flex-col gap-3">

@@ -79,7 +79,7 @@ export function SocialTabs({ items }: { items: SocialResponsibility[] }) {
             ) : null}
           </div>
 
-          <ul className="grid grid-cols-2 <md:grid-cols-1 gap-3.5 list-none p-0 m-0">
+          <ul className="kprc-csr-checklist grid grid-cols-2 <md:grid-cols-1 gap-3.5 list-none p-0 m-0">
             {active.items.map((entry, idx) => (
               <li key={idx} className="kprc-csr-item-card">
                 <Icon

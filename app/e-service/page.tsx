@@ -21,7 +21,7 @@ export default async function EServicePage() {
       />
 
       <div className="kprc-port-shell">
-        <section className="flex flex-col gap-6 kprc-rv" aria-label="درگاه‌های خدمات الکترونیک">
+        <section className="kprc-es-portals-sec flex flex-col gap-6 kprc-rv" aria-label="درگاه‌های خدمات الکترونیک">
           <div className="kprc-es-grid">
             {services.map((item, idx) => (
               <a
@@ -63,7 +63,7 @@ export default async function EServicePage() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-6 kprc-rv" aria-label="الزامات دسترسی به حساب کاربری">
+        <section className="kprc-es-reqs-sec flex flex-col gap-6 kprc-rv" aria-label="الزامات دسترسی به حساب کاربری">
           <SectionTitle>{h.sectionTitle || "الزامات دسترسی به حساب کاربری"}</SectionTitle>
           <p className="text-start kprc-text-muted font-medium m-0">
             برای دسترسی به حساب کاربری خود در هر بخش به موارد زیر نیاز خواهید داشت
