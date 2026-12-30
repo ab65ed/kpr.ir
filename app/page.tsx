@@ -60,68 +60,75 @@ export default async function HomePage() {
 
       <ScalesWithImageDemo note={managerNote.note} />
 
-      <div className="is-section is-box" id="row-news-ann">
-        <div className="is-boxes">
-          <div className="is-container layout-container">
-            <div className="kprc-na-grid row">
-              <div className="kprc-na-news col-md-6">
-                <div className="mb-4 flex items-end justify-between gap-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="kprc-title-en" lang="en">{headers.homeNewsEn}</span>
-                    <h3 className="text-6 font-extrabold text-primary-400">
-                      {headers.homeNewsTitle}
-                    </h3>
-                  </div>
-                  <Link
-                    className="kprc-na-archive shrink-0"
-                    href="/events"
-                    title="آرشیو اخبار"
-                  >
-                    آرشیو اخبار
-                    <Icon name="chevronLeft" className="w-4 h-4" />
-                  </Link>
-                </div>
-                <NewsSlider items={latestNews} />
-              </div>
-
-              <div className="kprc-na-ann col-md-6">
-                <div className="kprc-ann-panel w-full bg-white rounded-3xl shadow-xl p-6 <md:p-4 flex flex-col gap-4">
-                  <div className="flex flex-col gap-1 w-full">
-                    <span className="kprc-title-en" lang="en">
-                      {headers.homeAnnEn}
-                    </span>
-                    <h3 className="text-6 <md:text-5 font-extrabold text-primary-400">
-                      {headers.homeAnnTitle}
-                    </h3>
-                  </div>
-
-                  <ul className="kprc-ann-list list-none p-0 w-full flex flex-col gap-2">
-                    {announcements.map((a) => (
-                      <li key={a.id}>
-                        <Link
-                          href={`/events/${a.eventId}`}
-                          className="kprc-ann-row flex gap-5 items-center px-4 py-2 <md:px-2 rounded-2xl transition-colors duration-300"
-                        >
-                          <span className="kprc-ann-date shrink-0 bg-primary-500/10 text-primary-400 rounded-full px-4 py-2 text-xs font-bold leading-6">
-                            {formatJalali(a.date)}
-                          </span>
-                          <span className="kprc-ann-title text-4 font-bold leading-7 text-black-500">
-                            {a.title}
-                          </span>
-                          <Icon
-                            name="chevronLeft"
-                            className="kprc-ann-arrow w-6 h-6 shrink-0 text-primary-200"
-                          />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+      <section
+        className="kprc-news-showcase"
+        id="row-news-showcase"
+        aria-label={headers.homeNewsTitle}
+      >
+        <div className="kprc-news-head">
+          <div className="kprc-news-head-copy">
+            <div className="kprc-news-kicker-row">
+              <span className="kprc-news-dot" aria-hidden="true" />
+              <span className="kprc-news-rule" aria-hidden="true" />
+              <span className="kprc-news-kicker" lang="en">
+                {headers.homeNewsEn}
+              </span>
             </div>
+            <h2 className="kprc-news-heading">{headers.homeNewsTitle}</h2>
+          </div>
+          <Link
+            className="kprc-news-archive"
+            href="/events"
+            title="آرشیو اخبار"
+          >
+            آرشیو کامل اخبار
+            <Icon name="chevronLeft" className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <NewsSlider items={latestNews} />
+      </section>
+
+      <section
+        className="kprc-ann-band"
+        id="row-announcements"
+        aria-label={headers.homeAnnTitle}
+      >
+        <div className="kprc-ann-shell">
+          <div className="kprc-ann-panel w-full bg-white rounded-3xl shadow-xl p-6 <md:p-4 flex flex-col gap-4">
+            <div className="kprc-ann-head flex flex-col gap-1 w-full">
+              <span className="kprc-title-en" lang="en">
+                {headers.homeAnnEn}
+              </span>
+              <h3 className="text-6 <md:text-5 font-extrabold text-primary-400">
+                {headers.homeAnnTitle}
+              </h3>
+            </div>
+
+            <ul className="kprc-ann-list list-none p-0 w-full">
+              {announcements.map((a) => (
+                <li key={a.id}>
+                  <Link
+                    href={`/events/${a.eventId}`}
+                    className="kprc-ann-row flex gap-5 items-center px-4 py-2 <md:px-2 rounded-2xl transition-colors duration-300"
+                  >
+                    <span className="kprc-ann-date shrink-0 bg-primary-500/10 text-primary-400 rounded-full px-4 py-2 text-xs font-bold leading-6">
+                      {formatJalali(a.date)}
+                    </span>
+                    <span className="kprc-ann-title text-4 font-bold leading-7 text-black-500">
+                      {a.title}
+                    </span>
+                    <Icon
+                      name="chevronLeft"
+                      className="kprc-ann-arrow w-6 h-6 shrink-0 text-primary-200"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </div>
+      </section>
 
       <EagerSection systems={systems} />
       <OdccStorySection branches={storyBranches} />
