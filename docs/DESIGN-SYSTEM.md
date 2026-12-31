@@ -49,7 +49,7 @@
 
 - **بافت گرانج (`components/GrungeTexture.tsx`):** به‌جای بارگذاری فایل‌های سنگین تصویری، کامپوننت `GrungeTextureProvider` در ریشه (`app/layout.tsx`) با الگوریتم نقطه‌ای دترمینستیک (`seed=7`) بافت را روی Canvas تولید و از طریق متغیر `--kprc-weave-img` در سطوح سبز و خاکستری گرم اعمال می‌کند.
 - **سیلوئت‌های صنعتی (`public/images/silhouettes/`):** ۵ سیلوئت SVG خطی اختصاصی (`sil-offshore-platform.svg`، `sil-refinery-pipes.svg`، `sil-spherical-tanks.svg`، `sil-tank-farm.svg`، `sil-ultrawide-skyline.svg`) برای هویت‌بخشی مهندسی-مینیمال به صفحات داخلی.
-- **قاب‌های معماری Scales (`app/scales.css` و `components/ScalesFrame.tsx`):** قاب هاشورخورده برای پرتره مدیرعامل، گواهینامه‌ها و تندیس‌ها.
+- **قاب‌های معماری Scales (`app/scales.css`، `components/ScalesFrame.tsx` و `components/ManagerNoteShowcase.tsx`):** قاب هاشورخورده برای پرتره مدیرعامل (صفحه اصلی و پیام مدیرعامل)، گواهینامه‌ها و تندیس‌ها.
 
 ---
 
@@ -57,10 +57,10 @@
 
 | فایل | نقش |
 |---|---|
-| `app/globals.css` | توکن‌های `:root`، لایه‌بندی هدر و فوتر، استایل تمام صفحات عمومی، اسلایدرها (هیرو، اخبار 3D، گالری بنتو)، کارت‌های آمار، چیدمان Steel Plate صفحه `/jobs` و قوانین ریسپانسیو |
-| `app/scales.css` | استایل قاب‌های معماری هاشورخورده (`ScalesFrame`) |
+| `app/globals.css` | توکن‌های `:root`، لایه‌بندی هدر و فوتر، استایل تمام صفحات عمومی، اسلایدرها (هیرو، اخبار 3D، گالری بنتو)، کارت‌های آمار، چیدمان Steel Plate صفحه `/jobs` و قوانین ریسپانسیو (پاک‌سازی‌شده از کلاس‌های مرده قدیمی) |
+| `app/scales.css` | استایل قاب‌های معماری هاشورخورده (`ScalesFrame` و `ManagerNoteShowcase`) |
 | `app/about/introduce/introduce.css` | استایل اختصاصی صفحه معرفی شرکت، تایم‌لاین و دیاگرام‌ها |
-| `app/admin/admin.css` | استایل ایزوله داشبورد مدیریت `/admin` |
+| `app/admin/admin.css` | استایل ایزوله داشبورد مدیریت `/admin` شامل چیدمان دو‌ستونه ماتریس RBAC (`RolesPanel`)، کنترل‌های سه‌حالته، کارت‌های آمار و ریسپانسیو کامل با پالت رسمی KPRC |
 
 ---
 

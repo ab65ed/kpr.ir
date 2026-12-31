@@ -54,7 +54,7 @@ sequenceDiagram
 | `/e-service` | `app/e-service/page.tsx` | `e_services`، `page_headers.eService` | درگاه‌های خدمات الکترونیک و سامانه‌های کارکنان |
 | `/survey` | `app/survey/page.tsx` | `page_headers.survey` | فرم نظرسنجی مشتریان و ذی‌نفعان |
 | `/contact-us` | `app/contact-us/page.tsx` | `contact`، `page_headers.contactUs` | اطلاعات تماس، نقشه OpenStreetMap و فرم تماس با ما |
-| `/admin` | `app/admin/page.tsx` | تمام جداول SQLite از طریق `/api/admin/*` | داشبورد مدیریت محتوا، فرم‌ها، رسانه، سطل زباله، ممیزی و کاربران |
+| `/admin` | `app/admin/page.tsx` | تمام جداول SQLite از طریق `/api/admin/*` | داشبورد مدیریت محتوا، فرم‌ها، رسانه، سطل زباله، ممیزی، کاربران و تعریف نقش‌های سفارشی RBAC (جزئیات در [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./RBAC-AND-CMS-GOVERNANCE.md)) |
 
 ### ب) فایل‌های زیرساختی و سئو (`app/`)
 - `app/layout.tsx`: ریشه HTML با `lang="fa-IR"`، `dir="rtl"`، متادیتای OpenGraph، استایل‌های `globals.css`/`scales.css` و `GrungeTextureProvider`.
@@ -128,4 +128,4 @@ sequenceDiagram
 | `lib/jalali.ts` | تبدیل تاریخ میلادی/ISO به تاریخ شمسی کوتاه، کامل، عددی و کلید ماه (`YYYY-MM`) |
 | `lib/site.ts` | دامنه کانونیکال سایت (`NEXT_PUBLIC_SITE_URL`) |
 | `lib/utils.ts` | تابع کمکی `cn()` مبتنی بر `clsx` و `tailwind-merge` |
-| `lib/cms/*` | هسته دیتابیس SQLite، مخزن کوئری‌ها، رجیستری ۲۳ کلکسیون، احراز هویت RBAC و مدیریت آپلود |
+| `lib/cms/*` | هسته دیتابیس SQLite (`db.ts`)، مخزن کوئری‌ها (`repo.ts`)، رجیستری ۲۳ کلکسیون (`collections.ts`)، موتور مجوزهای Enterprise RBAC (`permissions.ts`، `auth.ts`) و مدیریت آپلودهای عمومی/خصوصی (`uploads.ts`) |

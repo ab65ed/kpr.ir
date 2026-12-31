@@ -20,10 +20,11 @@
 | سند | موضوع و پوشش |
 |---|---|
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | معماری فنی، نقشه کامل صفحات، جریان داده، فهرست تمام کامپوننت‌ها و ماژول‌های `lib/` |
-| [`docs/CMS-AND-ADMIN.md`](./docs/CMS-AND-ADMIN.md) | راهنمای جامع پنل `/admin`، ساختار دیتابیس SQLite، هر ۲۳ کلکسیون، ۹ تنظیم، فرم‌های CRM و ماتریس RBAC |
-| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۳ مسیر API (احراز هویت، خواندن عمومی CMS، ثبت فرم‌ها، فایل‌های عمومی/خصوصی و مدیریت ادمین) |
+| [`docs/CMS-AND-ADMIN.md`](./docs/CMS-AND-ADMIN.md) | راهنمای عملیاتی پنل `/admin`، ساختار دیتابیس ۸ جدولی SQLite، هر ۲۳ کلکسیون، ۹ تنظیم و فرم‌های CRM |
+| [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./docs/RBAC-AND-CMS-GOVERNANCE.md) | **مستند ویژه CMS، پنل ادمین و Enterprise RBAC:** تعریف نقش‌های سفارشی، ماتریس دسترسی ۴۲+ قابلیت، جلوگیری از ارتقای دسترسی، الگوهای سازمانی و ممیزی ۱۶گانه |
+| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۵ مسیر API (احراز هویت، خواندن عمومی CMS، ثبت فرم‌ها، فایل‌های عمومی/خصوصی، نقش‌ها و مدیریت ادمین) |
 | [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) | پالت رنگی برند KPRC، اصول شفافیت نوری بالا، تایپوگرافی، بافت گرانج، دسترس‌پذیری و قواعد `Ponytail Ultra` |
-| [`docs/DEPLOYMENT-AND-SECURITY.md`](./docs/DEPLOYMENT-AND-SECURITY.md) | راهنمای استقرار، متغیرهای محیطی، بکاپ و بازیابی SQLite، و معماری امنیتی و CSP |
+| [`docs/DEPLOYMENT-AND-SECURITY.md`](./docs/DEPLOYMENT-AND-SECURITY.md) | راهنمای استقرار، متغیرهای محیطی، بکاپ و بازیابی SQLite، تنظیم Nginx و معماری امنیتی و CSP |
 
 ---
 

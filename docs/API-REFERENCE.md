@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `POST` | `/api/auth/login` | عمومی (محدودیت نرخ) | ورود با `{ username, password }`؛ محدودیت **۵ تلاش ناموفق در ۱۵ دقیقه به ازای هر `IP:username`** و **۲۰ تلاش ناموفق در ۱۵ دقیقه به ازای هر IP** (کد `429` با `Retry-After`)؛ ست کردن کوکی نشست ۱۲ ساعته |
 | `POST` | `/api/auth/logout` | نشست فعال | حذف نشست از جدول `admin_sessions` و پاک کردن کوکی |
-| `GET` | `/api/auth/me` | عمومی / نشست | بازگرداندن اطلاعات کاربر واردشده (`{ user }`) یا `null` |
+| `GET` | `/api/auth/me` | نشست فعال | بازگرداندن `{ user: { id, username, displayName, role, roleName, permissions } }` (یا `401` در صورت عدم ورود) |
 | `POST` | `/api/auth/password` | هر کاربر واردشده | تغییر رمز عبور کاربر جاری با `{ currentPassword, newPassword }` (حداقل ۸ کاراکتر) |
 
 ---
@@ -50,56 +50,56 @@
 
 ## ۴. مسیرهای مدیریتی پنل (`/api/admin/*`)
 
-> تمام مسیرهای زیر در صورت نداشتن نشست معتبر پاسخ `401` و در صورت کافی نبودن نقش، پاسخ `403` برمی‌گردانند.
+> تمام مسیرهای زیر در صورت نداشتن نشست معتبر پاسخ `401` و در صورت کافی نبودن مجوز در ماتریس `RolePermissions` (برای جزئیات ببینید: [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./RBAC-AND-CMS-GOVERNANCE.md)) پاسخ `403` برمی‌گردانند.
 
 ### الف) داشبورد و گزارش‌ها
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/overview` | همه نقش‌ها | آمار کلکسیون‌ها، آپلودها، سطل زباله، ممیزی، کاربران و آمار/لیست فرم‌های ارسالی **متناسب با محدوده RBAC نقش** |
-| `GET` | `/api/admin/audit` | همه نقش‌ها | لیست گزارش ممیزی (پشتیبانی از `?action=` برای فیلتر نوع عملیات) |
+| `GET` | `/api/admin/overview` | هر نشست فعال | آمار کلکسیون‌ها، آپلودها، سطل زباله، ممیزی، کاربران، نقش‌ها و آخرین فرم‌ها **دقیقاً فیلترشده مطابق ماتریس RBAC کاربر** |
+| `GET` | `/api/admin/audit` | `audit: true` | لیست گزارش ممیزی ۱۶گانه (پشتیبانی از `?action=` و `?limit=`) |
 
 ### ب) مدیریت ۲۳ کلکسیون محتوایی
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/items/[collection]` | همه نقش‌ها | لیست رکوردهای کلکسیون (پشتیبانی از `?q=` برای جستجو و `?status=`) |
-| `POST` | `/api/admin/items/[collection]` | `admin`، `editor` (و `hr`/`procurement` در کلکسیون‌های مجاز خود) | ایجاد آیتم جدید + ثبت خودکار در `audit_logs` |
-| `GET` | `/api/admin/items/[collection]/[id]` | همه نقش‌ها | دریافت جزئیات یک رکورد |
-| `PATCH` | `/api/admin/items/[collection]/[id]` | مطابق مجوز کلکسیون | ویرایش رکورد + ثبت در `audit_logs` |
-| `DELETE` | `/api/admin/items/[collection]/[id]` | مطابق مجوز کلکسیون | انتقال به سطل زباله (Soft Delete) + ثبت در `audit_logs` |
+| `GET` | `/api/admin/items/[collection]` | `collections[c]` برابر `view` یا `manage` | لیست رکوردهای کلکسیون (پشتیبانی از `?q=` برای جستجو) |
+| `POST` | `/api/admin/items/[collection]` | `collections[c]` برابر `manage` | ایجاد آیتم جدید + ثبت `ITEM_CREATE` در `audit_logs` |
+| `GET` | `/api/admin/items/[collection]/[id]` | `collections[c]` برابر `view` یا `manage` | دریافت جزئیات یک رکورد |
+| `PATCH` | `/api/admin/items/[collection]/[id]` | `collections[c]` برابر `manage` | ویرایش رکورد + ثبت `ITEM_UPDATE` در `audit_logs` |
+| `DELETE` | `/api/admin/items/[collection]/[id]` | `collections[c]` برابر `manage` | انتقال به سطل زباله (Soft Delete) + ثبت `ITEM_TRASH` در `audit_logs` |
 
-### پ) تنظیمات سایت
+### پ) تنظیمات سراسری سایت
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/settings/[key]` | همه نقش‌ها | دریافت مقدار JSON کلید تنظیم |
-| `PUT` | `/api/admin/settings/[key]` | فقط `admin` و `editor` | ذخیره تنظیمات (اعمال آنی روی سایت) + ثبت در `audit_logs` |
+| `GET` | `/api/admin/settings/[key]` | `settings[key]` برابر `view` یا `manage` | دریافت مقدار JSON کلید تنظیم |
+| `PUT` | `/api/admin/settings/[key]` | `settings[key]` برابر `manage` | ذخیره تنظیمات (اعمال آنی روی سایت) + ثبت `SETTING_UPDATE` |
 
 ### ت) مدیریت فرم‌های دریافتی (CRM Inbox) و پیوست‌های محرمانه
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/submissions` | همه نقش‌ها (فیلترشده بر اساس RBAC) | لیست فرم‌ها (`hr` فقط `resume`؛ `procurement` فقط `auction_bid` و `invite_company`؛ سایر نقش‌ها همه فرم‌ها) |
-| `PATCH` | `/api/admin/submissions/[id]` | غیر از `viewer` و در محدوده نوع فرم نقش | تغییر وضعیت بین `NEW` / `REVIEWED` / `ARCHIVED` |
-| `DELETE` | `/api/admin/submissions/[id]` | غیر از `viewer` و در محدوده نوع فرم نقش | حذف رکورد فرم دریافتی و پاک‌سازی فایل‌های پیوست خصوصی مرتبط از دیسک |
-| `GET` | `/api/admin/submissions/file/[name]` | نشست معتبر + مجوز RBAC نوع فرم مرتبط | دانلود امن پیوست خصوصی از `data/private-uploads/` با هدرهای `Cache-Control: private, no-store`، `nosniff` و `CSP sandbox` |
+| `GET` | `/api/admin/submissions` | حداقل یک `submissions[t]` در سطح `view`/`manage` | لیست فرم‌ها فیلترشده بر اساس انواع مجاز نقش (درخواست `?formType=` غیرمجاز ← `403`) |
+| `PATCH` | `/api/admin/submissions/[id]` | `submissions[formType]` برابر `manage` | تغییر وضعیت بین `NEW` / `REVIEWED` / `ARCHIVED` + ثبت `SUBMISSION_STATUS` |
+| `DELETE` | `/api/admin/submissions/[id]` | `submissions[formType]` برابر `manage` | حذف رکورد فرم دریافتی و پاک‌سازی فایل‌های پیوست خصوصی مرتبط از دیسک + ثبت `SUBMISSION_DELETE` |
+| `GET` | `/api/admin/submissions/file/[name]` | `submissions[formType]` برابر `view` یا `manage` | دانلود امن پیوست خصوصی از `data/private-uploads/` با هدرهای `Cache-Control: private, no-store`، `nosniff` و `CSP sandbox` |
 
 ### ث) کتابخانه رسانه عمومی (Uploads)
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/uploads` | همه نقش‌ها | لیست تا ۳۰۰ فایل اخیر آپلودشده در کتابخانه رسانه عمومی |
-| `POST` | `/api/admin/uploads` | غیر از `viewer` | آپلود فایل (`multipart/form-data`، حداکثر `10 MB` + اعتبارسنجی Magic Bytes) و بازگرداندن لینک `/api/uploads/...` |
-| `DELETE` | `/api/admin/uploads/[id]` | غیر از `viewer` | حذف فایل از دیسک و جدول `uploads` |
+| `GET` | `/api/admin/uploads` | `media` برابر `view` / `upload` / `manage` | لیست تا ۱۵۰ فایل اخیر آپلودشده در کتابخانه رسانه عمومی |
+| `POST` | `/api/admin/uploads` | `media` برابر `upload` یا `manage` | آپلود فایل (`multipart/form-data`، حداکثر `10 MB` + اعتبارسنجی Magic Bytes) و بازگرداندن `/api/uploads/...` |
+| `DELETE` | `/api/admin/uploads/[id]` | `media` برابر `manage` | حذف فایل از دیسک و جدول `uploads` + ثبت `UPLOAD_DELETE` |
 
 ### ج) سطل زباله و بازیابی (Trash)
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/trash` | همه نقش‌ها | لیست همه آیتم‌های حذف نرم‌شده (`deleted_at IS NOT NULL`) |
-| `POST` | `/api/admin/trash/[collection]/[id]` | غیر از `viewer` | بازیابی آیتم از سطل زباله |
-| `DELETE` | `/api/admin/trash/[collection]/[id]` | **فقط `admin`** | حذف دائم و غیرقابل بازگشت (`Purge`) |
+| `GET` | `/api/admin/trash` | `trash` برابر `view` / `restore` / `purge` | لیست آیتم‌های حذف نرم‌شده **محدود به کلکسیون‌های قابل مشاهده نقش** |
+| `POST` | `/api/admin/trash/[collection]/[id]` | `trash` برابر `restore`/`purge` + `collections[c] = manage` | بازیابی آیتم از سطل زباله + ثبت `ITEM_RESTORE` |
+| `DELETE` | `/api/admin/trash/[collection]/[id]` | `trash` برابر `purge` + `collections[c] = manage` | حذف دائم و غیرقابل بازگشت (`Purge`) + ثبت `ITEM_PURGE` |
 
 ### چ) مدیریت کاربران سامانه
 

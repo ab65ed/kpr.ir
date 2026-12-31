@@ -7,7 +7,7 @@
 ## ۱. پیش‌نیازهای سرور تولید
 
 - **Node.js:** نسخه **22.x** یا بالاتر (الزامی برای ماژول بومی `node:sqlite`)
-- **فضای دیسک پایدار:** برای پوشه `data/` شامل دیتابیس `kprc-cms.sqlite` و فایل‌های آپلودشده `data/uploads/`
+- **فضای دیسک پایدار:** برای پوشه `data/` شامل دیتابیس `kprc-cms.sqlite`، رسانه عمومی `data/uploads/` و پیوست‌های محرمانه فرم‌ها `data/private-uploads/`
 - **Reverse Proxy (پیشنهادی):** Nginx یا Caddy با گواهی TLS/HTTPS برای ارسال ترافیک به پورت داخلی Next.js (مثلاً `3002`)
 
 ---
@@ -27,26 +27,25 @@ npx tsc --noEmit
 # ۴. ساخت بیلد تولید
 npm run build
 
-# ۵. اجرای سرور تولید
+# ۵. اجرای سرور تولید (کوکی Secure به‌صورت پیش‌فرض در production فعال است)
 NODE_ENV=production \
 NEXT_PUBLIC_SITE_URL=https://kpr-co.com \
-KPRC_SECURE_COOKIE=1 \
 npx next start -p 3002 -H 127.0.0.1
 ```
 
-> **نکته:** در صورت اجرا با `systemd` یا `pm2`، حتماً دایرکتوری کاری (`WorkingDirectory`) را ریشه پروژه قرار دهید تا مسیر نسبی `data/kprc-cms.sqlite` و `data/uploads/` ثابت بماند. همچنین از اجرای چند نمونه همزمان (Cluster Mode) روی یک فایل SQLite خودداری کنید و اپلیکیشن را به‌صورت تک‌پردازش (`single instance`) اجرا نمایید.
+> **نکته:** در صورت اجرا با `systemd` یا `pm2`، حتماً دایرکتوری کاری (`WorkingDirectory`) را ریشه پروژه قرار دهید تا مسیر نسبی `data/kprc-cms.sqlite`، `data/uploads/` و `data/private-uploads/` ثابت بماند. همچنین از اجرای چند نمونه همزمان (Cluster Mode) روی یک فایل SQLite خودداری کنید و اپلیکیشن را به‌صورت تک‌پردازش (`single instance`) اجرا نمایید.
 
 ---
 
 ## ۳. راه‌اندازی امن حساب مدیر اولیه (Bootstrap)
 
 هنگامی که دیتابیس `data/kprc-cms.sqlite` هنوز کاربری ندارد (`lib/cms/db.ts`):
-1. اگر متغیرهای `KPRC_ADMIN_USER` و `KPRC_ADMIN_PASSWORD` تنظیم شده باشند، کاربر اولیه با همان مشخصات ساخته می‌شود و هیچ فایلی روی دیسک نوشته نمی‌شود.
-2. اگر `KPRC_ADMIN_PASSWORD` تنظیم نشده باشد، یک رمز عبور تصادفی تولید و در `data/.admin-bootstrap.txt` ذخیره می‌شود.
+1. ۵ نقش پیش‌فرض سیستمی (`admin`، `editor`، `hr`، `procurement`، `viewer`) به‌طور خودکار در جدول `admin_roles` Seed می‌شوند.
+2. اگر متغیرهای `KPRC_ADMIN_USER` و `KPRC_ADMIN_PASSWORD` تنظیم شده باشند، کاربر اولیه با همان مشخصات ساخته می‌شود و هیچ فایلی روی دیسک نوشته نمی‌شود؛ در غیر این صورت رمز تصادفی در `data/.admin-bootstrap.txt` ذخیره می‌شود.
 3. **چک‌لیست پس از اولین ورود:**
-   - ورود به `/admin` و تغییر رمز عبور از بخش «امنیت»
+   - ورود به `/admin` و تغییر رمز عبور از بخش «امنیت و رمز عبور»
    - حذف فایل `data/.admin-bootstrap.txt` از سرور
-   - ساخت حساب‌های مجزا برای هر واحد (`editor`، `hr`، `procurement`، `viewer`) به‌جای اشتراک‌گذاری حساب `admin`
+   - تعریف نقش‌های اختصاصی مورد نیاز هر واحد در بخش **«نقش‌ها و سطوح دسترسی»** (ببینید: [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./RBAC-AND-CMS-GOVERNANCE.md)) و ساخت حساب‌های کاربری مجزا به‌جای اشتراک‌گذاری حساب `admin`
 
 ---
 
@@ -98,9 +97,10 @@ server {
 
 ## ۶. معماری امنیتی پیاده‌سازی‌شده
 
-### الف) احراز هویت و کنترل دسترسی (`lib/cms/auth.ts`)
+### الف) احراز هویت و کنترل دسترسی (`lib/cms/auth.ts` و `lib/cms/permissions.ts`)
 - **هش رمز عبور:** استفاده از `crypto.scryptSync` با Salt تصادفی ۱۶ بایتی و مقایسه مقاوم در برابر Timing Attack (`crypto.timingSafeEqual`).
 - **مدیریت نشست:** تولید توکن تصادفی ۳۲ بایتی، ذخیره هش `SHA-256` توکن در دیتابیس، اعتبار ۱۲ ساعته، کوکی `HttpOnly` و `SameSite=Lax` (فلگ `Secure` به‌صورت پیش‌فرض در `NODE_ENV=production` فعال است و تنها در تست محلی HTTP می‌توان با `KPRC_SECURE_COOKIE=0` غیرفعالش کرد).
+- **کنترل دسترسی پویا (`Enterprise RBAC`):** ارزیابی زنده مجوزهای ۴۲+ قابلیت از جدول `admin_roles` روی تمام ۲۵ مسیر API، قفل تغییرناپذیر نقش `admin`، محافظت از آخرین مدیر کل فعال و **جلوگیری از ارتقای دسترسی غیرمجاز (`exceedsActorPermissions`)** (جزئیات کامل در [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./RBAC-AND-CMS-GOVERNANCE.md)).
 - **محدودیت نرخ (Rate Limiting):**
   - ورود (`/api/auth/login`): حداکثر **۵ تلاش ناموفق در ۱۵ دقیقه به ازای هر `IP:username`** و **۲۰ تلاش ناموفق در ۱۵ دقیقه به ازای هر IP** برای جلوگیری از Password Spraying (`429 Too Many Requests`).
   - ثبت فرم‌های عمومی (`/api/submissions`): حداکثر **۲۰ درخواست در ۱۰ دقیقه** به ازای هر IP.
