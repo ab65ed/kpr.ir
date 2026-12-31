@@ -33,6 +33,7 @@ import { SubmissionsPanel, SubmissionDetailModal } from "./SubmissionsPanel";
 import { MediaPanel } from "./MediaPanel";
 import { SecurityPanel } from "./SecurityPanel";
 import { ItemEditorModal } from "./ItemEditorModal";
+import { PaginationBar } from "./PaginationBar";
 import {
   GROUP_LABELS,
   STATUS_LABELS,
@@ -48,6 +49,8 @@ import {
   type UploadItem,
 } from "./types";
 
+const PAGE_SIZE = 50;
+
 export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null }) {
   const [user, setUser] = useState<AdminUser | null>(initialUser);
   const [view, setView] = useState<ActiveView>({ kind: "overview" });
@@ -57,6 +60,8 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
   // Data state
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [items, setItems] = useState<ContentItem[]>([]);
+  const [itemTotal, setItemTotal] = useState(0);
+  const [itemOffset, setItemOffset] = useState(0);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(false);
@@ -66,23 +71,35 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
   const confirmTimer = useRef<number | null>(null);
 
   // Editor modal state
-  const [editing, setEditing] = useState<{ mode: "create" | "edit"; id?: string } | null>(null);
+  const [editing, setEditing] = useState<{
+    mode: "create" | "edit";
+    id?: string;
+    expectedUpdatedAt?: string;
+  } | null>(null);
   const [formState, setFormState] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
 
-  // Settings state
+  // Settings state (guarded against stale async responses — F-08)
   const [settingJson, setSettingJson] = useState("");
+  const [settingUpdatedAt, setSettingUpdatedAt] = useState<string | null>(null);
+  const [settingLoadedKey, setSettingLoadedKey] = useState<string | null>(null);
+  const [settingError, setSettingError] = useState("");
+  const settingReqId = useRef(0);
   const [savingSetting, setSavingSetting] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Submissions state
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
+  const [subTotal, setSubTotal] = useState(0);
+  const [subOffset, setSubOffset] = useState(0);
   const [subFilter, setSubFilter] = useState("");
   const [activeSub, setActiveSub] = useState<SubmissionItem | null>(null);
 
   // Uploads state
   const [uploads, setUploads] = useState<UploadItem[]>([]);
+  const [uploadTotal, setUploadTotal] = useState(0);
+  const [uploadOffset, setUploadOffset] = useState(0);
   const [uploadingMedia, setUploadingMedia] = useState(false);
 
   const { show, node: toastNode } = useToast();
@@ -144,14 +161,20 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
   }, [handleApiError]);
 
   const loadCollection = useCallback(
-    async (key: CollectionKey, q = "") => {
+    async (key: CollectionKey, q = "", status = "", offset = 0) => {
       setLoading(true);
       try {
-        const qs = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
-        const res = await fetch(`/api/admin/items/${key}${qs}`);
+        const params = new URLSearchParams({
+          limit: String(PAGE_SIZE),
+          offset: String(offset),
+        });
+        if (q.trim()) params.set("q", q.trim());
+        if (status) params.set("status", status);
+        const res = await fetch(`/api/admin/items/${key}?${params.toString()}`);
         if (!res.ok) return await handleApiError(res, "خطا در دریافت لیست");
-        const json = (await res.json()) as { data: ContentItem[] };
+        const json = (await res.json()) as { data: ContentItem[]; total?: number };
         setItems(json.data);
+        setItemTotal(json.total ?? json.data.length);
       } finally {
         setLoading(false);
       }
@@ -161,28 +184,57 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
 
   const loadSetting = useCallback(
     async (key: string) => {
+      const reqId = ++settingReqId.current;
+      setSettingJson("");
+      setSettingUpdatedAt(null);
+      setSettingLoadedKey(null);
+      setSettingError("");
       setLoading(true);
       try {
         const res = await fetch(`/api/admin/settings/${key}`);
-        if (!res.ok) return await handleApiError(res, "خطا در دریافت تنظیمات");
-        const json = (await res.json()) as { value: unknown };
+        if (reqId !== settingReqId.current) return;
+        if (!res.ok) {
+          if (res.status === 401) {
+            setUser(null);
+            show("نشست کاربری منقضی شده است", "error");
+            return;
+          }
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          const msg = data.error || "خطا در دریافت تنظیمات";
+          setSettingError(msg);
+          show(msg, "error");
+          return;
+        }
+        const json = (await res.json()) as { value: unknown; updatedAt?: string | null };
+        if (reqId !== settingReqId.current) return;
         setSettingJson(JSON.stringify(json.value, null, 2));
+        setSettingUpdatedAt(json.updatedAt ?? null);
+        setSettingLoadedKey(key);
+      } catch {
+        if (reqId === settingReqId.current) {
+          setSettingError("خطا در برقراری ارتباط با سرور برای دریافت تنظیمات");
+        }
       } finally {
-        setLoading(false);
+        if (reqId === settingReqId.current) setLoading(false);
       }
     },
-    [handleApiError],
+    [show],
   );
 
   const loadSubmissions = useCallback(
-    async (formType = "") => {
+    async (formType = "", offset = 0) => {
       setLoading(true);
       try {
-        const qs = formType ? `?formType=${encodeURIComponent(formType)}` : "";
-        const res = await fetch(`/api/admin/submissions${qs}`);
+        const params = new URLSearchParams({
+          limit: String(PAGE_SIZE),
+          offset: String(offset),
+        });
+        if (formType) params.set("formType", formType);
+        const res = await fetch(`/api/admin/submissions?${params.toString()}`);
         if (!res.ok) return await handleApiError(res, "خطا در دریافت پیام‌ها");
-        const json = (await res.json()) as { data: SubmissionItem[] };
+        const json = (await res.json()) as { data: SubmissionItem[]; total?: number };
         setSubmissions(json.data);
+        setSubTotal(json.total ?? json.data.length);
       } finally {
         setLoading(false);
       }
@@ -190,26 +242,48 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     [handleApiError],
   );
 
-  const loadUploads = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/uploads");
-      if (!res.ok) return await handleApiError(res, "خطا در دریافت فایل‌ها");
-      const json = (await res.json()) as { data: UploadItem[] };
-      setUploads(json.data);
-    } finally {
-      setLoading(false);
-    }
-  }, [handleApiError]);
+  const loadUploads = useCallback(
+    async (offset = 0) => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({
+          limit: String(PAGE_SIZE),
+          offset: String(offset),
+        });
+        const res = await fetch(`/api/admin/uploads?${params.toString()}`);
+        if (!res.ok) return await handleApiError(res, "خطا در دریافت فایل‌ها");
+        const json = (await res.json()) as { data: UploadItem[]; total?: number };
+        setUploads(json.data);
+        setUploadTotal(json.total ?? json.data.length);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [handleApiError],
+  );
 
   useEffect(() => {
     if (!user) return;
     if (view.kind === "overview") loadOverview();
-    else if (view.kind === "collection") loadCollection(view.key, search);
+    else if (view.kind === "collection") loadCollection(view.key, search, statusFilter, itemOffset);
     else if (view.kind === "settings") loadSetting(view.key);
-    else if (view.kind === "submissions") loadSubmissions(subFilter);
-    else if (view.kind === "uploads") loadUploads();
-  }, [user, view, search, subFilter, loadOverview, loadCollection, loadSetting, loadSubmissions, loadUploads]);
+    else if (view.kind === "submissions") loadSubmissions(subFilter, subOffset);
+    else if (view.kind === "uploads") loadUploads(uploadOffset);
+  }, [
+    user,
+    view,
+    search,
+    statusFilter,
+    itemOffset,
+    subFilter,
+    subOffset,
+    uploadOffset,
+    loadOverview,
+    loadCollection,
+    loadSetting,
+    loadSubmissions,
+    loadUploads,
+  ]);
 
   const perms = user?.permissions;
   const allowSubmissions = useMemo(
@@ -240,16 +314,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     }
   }, [settingJson]);
 
-  const statusCounts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const it of items) map[it.status] = (map[it.status] ?? 0) + 1;
-    return map;
-  }, [items]);
-
-  const filteredItems = useMemo(
-    () => (statusFilter ? items.filter((it) => it.status === statusFilter) : items),
-    [items, statusFilter],
-  );
+  const filteredItems = items;
 
   const filteredCollectionGroups = useMemo(() => {
     const q = navFilter.trim().toLowerCase();
@@ -312,14 +377,28 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     setEditing({ mode: "create" });
   };
 
-  const openEdit = (item: ContentItem) => {
-    const meta = COLLECTION_MAP.get(item.collection)!;
+  const openEdit = async (item: ContentItem) => {
+    setLoading(true);
+    let target = item;
+    try {
+      const res = await fetch(`/api/admin/items/${item.collection}/${item.id}`);
+      if (!res.ok) {
+        await handleApiError(res, "خطا در دریافت اطلاعات به‌روز آیتم");
+        return;
+      }
+      const json = (await res.json()) as { data?: ContentItem };
+      if (json.data) target = json.data;
+    } finally {
+      setLoading(false);
+    }
+
+    const meta = COLLECTION_MAP.get(target.collection)!;
     const init: Record<string, unknown> = {};
     for (const f of meta.fields) {
       const raw =
         f.target === "body"
-          ? item.body[f.key]
-          : (item as unknown as Record<string, unknown>)[f.key];
+          ? target.body[f.key]
+          : (target as unknown as Record<string, unknown>)[f.key];
       if (f.type === "lines") {
         init[f.key] = Array.isArray(raw) ? raw.join("\n") : "";
       } else if (f.type === "json") {
@@ -335,7 +414,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
       }
     }
     setFormState(init);
-    setEditing({ mode: "edit", id: item.id });
+    setEditing({ mode: "edit", id: target.id, expectedUpdatedAt: target.updatedAt });
   };
 
   const uploadForField = async (fieldKey: string, file: File | null) => {
@@ -400,6 +479,9 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     }
 
     payload.body = bodyObj;
+    if (editing.mode === "edit" && editing.expectedUpdatedAt) {
+      payload.expectedUpdatedAt = editing.expectedUpdatedAt;
+    }
     if (!String(payload.title ?? "").trim()) {
       show("عنوان الزامی است", "error");
       return;
@@ -420,7 +502,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
       if (!res.ok) return await handleApiError(res, "خطا در ذخیره اطلاعات");
       show(editing.mode === "create" ? "آیتم جدید اضافه شد" : "تغییرات ذخیره شد", "success");
       setEditing(null);
-      await loadCollection(view.key, search);
+      await loadCollection(view.key, search, statusFilter, itemOffset);
     } finally {
       setSaving(false);
     }
@@ -436,7 +518,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     const res = await fetch(`/api/admin/items/${view.key}/${id}`, { method: "DELETE" });
     if (!res.ok) return await handleApiError(res, "خطا در حذف آیتم");
     show("آیتم حذف شد", "success");
-    await loadCollection(view.key, search);
+    await loadCollection(view.key, search, statusFilter, itemOffset);
   };
 
   const formatSettingJson = () => {
@@ -446,6 +528,10 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
 
   const saveSetting = async () => {
     if (view.kind !== "settings") return;
+    if (settingLoadedKey !== view.key || settingError) {
+      show("تنظیمات این بخش هنوز به‌درستی بارگذاری نشده است", "error");
+      return;
+    }
     if (!jsonCheck.ok) {
       show("ساختار JSON معتبر نیست", "error");
       return;
@@ -455,9 +541,14 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
       const res = await fetch(`/api/admin/settings/${view.key}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ value: JSON.parse(settingJson) }),
+        body: JSON.stringify({
+          value: JSON.parse(settingJson),
+          expectedUpdatedAt: settingUpdatedAt ?? undefined,
+        }),
       });
       if (!res.ok) return await handleApiError(res, "خطا در ذخیره تنظیمات");
+      const saved = (await res.json().catch(() => ({}))) as { updatedAt?: string };
+      if (saved.updatedAt) setSettingUpdatedAt(saved.updatedAt);
       show("تنظیمات در دیتابیس ذخیره شد", "success");
     } finally {
       setSavingSetting(false);
@@ -472,7 +563,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     });
     if (!res.ok) return await handleApiError(res, "خطا در تغییر وضعیت");
     show("وضعیت به‌روزرسانی شد", "success");
-    if (view.kind === "submissions") await loadSubmissions(subFilter);
+    if (view.kind === "submissions") await loadSubmissions(subFilter, subOffset);
     else if (view.kind === "overview") await loadOverview();
     if (activeSub?.id === id) setActiveSub({ ...activeSub, status });
   };
@@ -487,7 +578,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     if (!res.ok) return await handleApiError(res, "خطا در حذف");
     setActiveSub(null);
     show("درخواست حذف شد", "success");
-    if (view.kind === "submissions") await loadSubmissions(subFilter);
+    if (view.kind === "submissions") await loadSubmissions(subFilter, subOffset);
     else if (view.kind === "overview") await loadOverview();
   };
 
@@ -504,7 +595,8 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
         return;
       }
       show("فایل در کتابخانه رسانه ذخیره شد", "success");
-      await loadUploads();
+      setUploadOffset(0);
+      await loadUploads(0);
     } finally {
       setUploadingMedia(false);
     }
@@ -519,7 +611,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     const res = await fetch(`/api/admin/uploads/${id}`, { method: "DELETE" });
     if (!res.ok) return await handleApiError(res, "خطا در حذف فایل");
     show("فایل حذف شد", "success");
-    await loadUploads();
+    await loadUploads(uploadOffset);
   };
 
   if (!user) {
@@ -560,7 +652,10 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     setView(next);
     setSearch("");
     setStatusFilter("");
+    setItemOffset(0);
     setSubFilter("");
+    setSubOffset(0);
+    setUploadOffset(0);
     setConfirmId(null);
     setEditing(null);
     setActiveSub(null);
@@ -1043,20 +1138,26 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                       placeholder={`جستجو در ${activeMeta.label}`}
                       aria-label={`جستجو در ${activeMeta.label}`}
                       value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setItemOffset(0);
+                      }}
                     />
                     {search ? (
                       <button
                         type="button"
                         className="kprc-adm-search-clear"
                         aria-label="پاک کردن جستجو"
-                        onClick={() => setSearch("")}
+                        onClick={() => {
+                          setSearch("");
+                          setItemOffset(0);
+                        }}
                       >
                         <Icon name="x" className="w-3.5 h-3.5" />
                       </button>
                     ) : null}
                   </div>
-                  <span className="kprc-adm-count-meta">{faNum(filteredItems.length)} مورد</span>
+                  <span className="kprc-adm-count-meta">{faNum(itemTotal)} مورد</span>
                 </div>
 
                 {canManageActiveCol ? (
@@ -1073,27 +1174,33 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 )}
               </div>
 
-              {Object.keys(statusCounts).length > 1 ? (
+              {activeMeta.statuses.length > 1 ? (
                 <div className="kprc-adm-chips" role="tablist" aria-label="فیلتر وضعیت">
                   <button
                     type="button"
                     role="tab"
                     aria-selected={statusFilter === ""}
                     className={`kprc-adm-chip${statusFilter === "" ? " is-active" : ""}`}
-                    onClick={() => setStatusFilter("")}
+                    onClick={() => {
+                      setStatusFilter("");
+                      setItemOffset(0);
+                    }}
                   >
-                    همه <span>{faNum(items.length)}</span>
+                    همه
                   </button>
-                  {Object.entries(statusCounts).map(([st, cnt]) => (
+                  {activeMeta.statuses.map((st) => (
                     <button
-                      key={st}
+                      key={st.value}
                       type="button"
                       role="tab"
-                      aria-selected={statusFilter === st}
-                      className={`kprc-adm-chip${statusFilter === st ? " is-active" : ""}`}
-                      onClick={() => setStatusFilter(st)}
+                      aria-selected={statusFilter === st.value}
+                      className={`kprc-adm-chip${statusFilter === st.value ? " is-active" : ""}`}
+                      onClick={() => {
+                        setStatusFilter(st.value);
+                        setItemOffset(0);
+                      }}
                     >
-                      {STATUS_LABELS[st] ?? st} <span>{faNum(cnt)}</span>
+                      {st.label}
                     </button>
                   ))}
                 </div>
@@ -1128,6 +1235,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                                 onClick={() => {
                                   setSearch("");
                                   setStatusFilter("");
+                                  setItemOffset(0);
                                 }}
                               >
                                 پاک کردن فیلترها
@@ -1203,6 +1311,13 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                   </tbody>
                 </table>
               </div>
+              <PaginationBar
+                total={itemTotal}
+                offset={itemOffset}
+                limit={PAGE_SIZE}
+                onChangeOffset={setItemOffset}
+                unitLabel="مورد"
+              />
             </div>
           ) : null}
 
@@ -1220,6 +1335,9 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
               onFormat={formatSettingJson}
               onCopy={() => copyText(settingJson, `set:${view.key}`, "محتوای JSON کپی شد")}
               copied={copiedKey === `set:${view.key}`}
+              loading={loading}
+              loaded={settingLoadedKey === view.key}
+              loadError={settingError || undefined}
             />
           ) : null}
 
@@ -1227,8 +1345,15 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             <SubmissionsPanel
               permissions={user.permissions}
               submissions={submissions}
+              total={subTotal}
+              offset={subOffset}
+              limit={PAGE_SIZE}
+              onPageChange={setSubOffset}
               subFilter={subFilter}
-              setSubFilter={setSubFilter}
+              setSubFilter={(val) => {
+                setSubFilter(val);
+                setSubOffset(0);
+              }}
               confirmId={confirmId}
               onInspect={(item) => setActiveSub(item)}
               onChangeStatus={setSubStatus}
@@ -1240,6 +1365,10 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             <MediaPanel
               permissions={user.permissions}
               uploads={uploads}
+              total={uploadTotal}
+              offset={uploadOffset}
+              limit={PAGE_SIZE}
+              onPageChange={setUploadOffset}
               uploadingMedia={uploadingMedia}
               confirmId={confirmId}
               copiedKey={copiedKey}
@@ -1269,6 +1398,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
           {view.kind === "users" && allowUsers ? (
             <UsersPanel
               currentUserId={user.id}
+              actorPermissions={user.permissions}
               canOpenRoles={allowRoles}
               onOpenRoles={() => selectView({ kind: "roles" })}
               onNotify={(kind, msg) => show(msg, kind === "ok" ? "success" : "error")}

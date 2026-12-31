@@ -4,12 +4,31 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { SYSTEM_ROLE_SEEDS } from "./permissions";
 
-export const DATA_DIR = path.join(process.cwd(), "data");
+export const DATA_DIR = process.env.KPRC_DATA_DIR
+  ? path.resolve(process.env.KPRC_DATA_DIR)
+  : path.join(process.cwd(), "data");
 export const DB_PATH = path.join(DATA_DIR, "kprc-cms.sqlite");
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 export const PRIVATE_UPLOADS_DIR = path.join(DATA_DIR, "private-uploads");
+export const BOOTSTRAP_FILE_PATH = path.join(DATA_DIR, ".admin-bootstrap.txt");
 
 let cachedDb: DatabaseSync | null = null;
+
+export function withTransaction<T>(db: DatabaseSync, fn: () => T): T {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const res = fn();
+    db.exec("COMMIT");
+    return res;
+  } catch (err) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // ignore rollback errors after failed statement
+    }
+    throw err;
+  }
+}
 
 function initSchema(db: DatabaseSync) {
   db.exec(`
@@ -88,6 +107,27 @@ function initSchema(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_submissions_type_date
       ON form_submissions(form_type, created_at DESC);
 
+    CREATE TABLE IF NOT EXISTS submission_attachments (
+      filename TEXT PRIMARY KEY,
+      submission_id TEXT NOT NULL,
+      form_type TEXT NOT NULL,
+      field_name TEXT NOT NULL,
+      original_name TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (submission_id) REFERENCES form_submissions(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_sub_att_submission_id
+      ON submission_attachments(submission_id);
+
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL,
+      reset_at INTEGER NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS uploads (
       id TEXT PRIMARY KEY,
       filename TEXT NOT NULL UNIQUE,
@@ -106,6 +146,7 @@ function initSchema(db: DatabaseSync) {
       entity_type TEXT NOT NULL,
       entity_id TEXT,
       summary TEXT NOT NULL,
+      ip TEXT,
       created_at TEXT NOT NULL
     );
 
@@ -121,6 +162,10 @@ function initSchema(db: DatabaseSync) {
   const userCols = db.prepare("PRAGMA table_info(admin_users)").all() as { name: string }[];
   if (!userCols.some((c) => c.name === "is_active")) {
     db.exec("ALTER TABLE admin_users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1");
+  }
+  const auditCols = db.prepare("PRAGMA table_info(audit_logs)").all() as { name: string }[];
+  if (!auditCols.some((c) => c.name === "ip")) {
+    db.exec("ALTER TABLE audit_logs ADD COLUMN ip TEXT");
   }
 }
 
@@ -148,9 +193,19 @@ function ensureBootstrapAdmin(db: DatabaseSync) {
   const row = db.prepare("SELECT COUNT(*) AS cnt FROM admin_users").get() as { cnt: number };
   if (row.cnt > 0) return;
 
-  const username = (process.env.KPRC_ADMIN_USER || "admin").trim();
-  const envPass = process.env.KPRC_ADMIN_PASSWORD?.trim();
-  const password = envPass || crypto.randomBytes(12).toString("base64url");
+  const username = (process.env.KPRC_ADMIN_USER || "admin").trim().toLowerCase();
+  const rawEnvPass = process.env.KPRC_ADMIN_PASSWORD?.trim();
+  let envPassValid = false;
+  if (rawEnvPass !== undefined && rawEnvPass.length > 0) {
+    if (rawEnvPass.length >= 8 && rawEnvPass.length <= 128) {
+      envPassValid = true;
+    } else {
+      console.warn(
+        "[KPRC_AUTH_WARN] KPRC_ADMIN_PASSWORD must be between 8 and 128 characters. Falling back to a generated secure password.",
+      );
+    }
+  }
+  const password = envPassValid ? rawEnvPass! : crypto.randomBytes(12).toString("base64url");
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, 64).toString("hex");
   const ts = new Date().toISOString();
@@ -160,11 +215,11 @@ function ensureBootstrapAdmin(db: DatabaseSync) {
      VALUES (?, ?, ?, ?, 'admin', 1, ?)`,
   ).run("admin-primary", username, `${salt}:${derived}`, "مدیر سامانه پتروپالایش کنگان", ts);
 
-  if (!envPass) {
+  if (!envPassValid) {
     writeFileSync(
-      path.join(DATA_DIR, ".admin-bootstrap.txt"),
+      BOOTSTRAP_FILE_PATH,
       `KPRC Admin Bootstrap Credentials\nUsername: ${username}\nPassword: ${password}\nGeneratedAt: ${ts}\nDelete this file after changing password in /admin.\n`,
-      "utf8",
+      { encoding: "utf8", mode: 0o600 },
     );
   }
 }

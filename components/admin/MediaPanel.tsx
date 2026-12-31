@@ -8,10 +8,15 @@ import {
   type RolePermissions,
 } from "@/lib/cms/permissions";
 import { fmtSize, type UploadItem } from "./types";
+import { PaginationBar } from "./PaginationBar";
 
 export function MediaPanel({
   permissions,
   uploads,
+  total,
+  offset,
+  limit,
+  onPageChange,
   uploadingMedia,
   confirmId,
   copiedKey,
@@ -21,6 +26,10 @@ export function MediaPanel({
 }: {
   permissions: RolePermissions;
   uploads: UploadItem[];
+  total: number;
+  offset: number;
+  limit: number;
+  onPageChange: (nextOffset: number) => void;
   uploadingMedia: boolean;
   confirmId: string | null;
   copiedKey: string | null;
@@ -135,6 +144,13 @@ export function MediaPanel({
           })}
         </div>
       )}
+      <PaginationBar
+        total={total}
+        offset={offset}
+        limit={limit}
+        onChangeOffset={onPageChange}
+        unitLabel="فایل"
+      />
     </div>
   );
 }

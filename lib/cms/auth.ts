@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
+import { existsSync, unlinkSync } from "node:fs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getDb } from "./db";
+import { BOOTSTRAP_FILE_PATH, getDb, withTransaction } from "./db";
 import {
   ALL_SETTING_KEYS,
   ALL_SUBMISSION_TYPES,
@@ -25,17 +26,15 @@ import {
   canViewTrash,
   createEmptyPermissions,
   createSuperAdminPermissions,
+  exceedsActorPermissions,
   getCollectionAccess,
   getSettingAccess,
   getSubmissionAccess,
   isSuperAdmin,
   normalizePermissions,
-  type AccessLevel,
-  type MediaAccess,
   type RoleDefinition,
   type RolePermissions,
   type SubmissionType,
-  type TrashAccess,
 } from "./permissions";
 import { COLLECTIONS } from "./collections";
 
@@ -58,6 +57,7 @@ export {
   canViewSetting,
   canViewSubmissionType,
   canViewTrash,
+  exceedsActorPermissions,
   isSuperAdmin,
   type RoleDefinition,
   type RolePermissions,
@@ -152,35 +152,84 @@ export function resolveRole(roleSlug: string): { roleName: string; permissions: 
   return { roleName: roleSlug, permissions: createEmptyPermissions() };
 }
 
-const ACCESS_RANK: Record<AccessLevel, number> = { none: 0, view: 1, manage: 2 };
-const MEDIA_RANK: Record<MediaAccess, number> = { none: 0, view: 1, upload: 2, manage: 3 };
-const TRASH_RANK: Record<TrashAccess, number> = { none: 0, view: 1, restore: 2, purge: 3 };
+/** Enforces consistent password length bounds across all auth mutations. */
+export function validatePassword(pw: string): string | null {
+  if (typeof pw !== "string" || pw.length < 8) {
+    return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+  }
+  if (pw.length > 128) {
+    return "رمز عبور نباید بیشتر از ۱۲۸ کاراکتر باشد.";
+  }
+  return null;
+}
 
-/** Prevents privilege escalation: a non-super-admin cannot grant rights exceeding their own. */
-function exceedsActorPermissions(actor: RolePermissions, target: RolePermissions): boolean {
-  if (actor.isSuperAdmin) return false;
-  if (target.isSuperAdmin) return true;
-  if (target.manageRoles && !actor.manageRoles) return true;
-  if (target.manageUsers && !actor.manageUsers) return true;
-  if (target.audit && !actor.audit) return true;
-  if (MEDIA_RANK[target.media] > MEDIA_RANK[actor.media]) return true;
-  if (TRASH_RANK[target.trash] > TRASH_RANK[actor.trash]) return true;
+/** Rejects cross-origin browser state-changing requests (CSRF defense-in-depth). */
+export function verifySameOrigin(req: Request): NextResponse | null {
+  const origin = req.headers.get("origin");
+  if (origin) {
+    const expectedHost = (
+      req.headers.get("x-forwarded-host")?.split(",")[0] ??
+      req.headers.get("host") ??
+      ""
+    )
+      .trim()
+      .toLowerCase();
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (!expectedHost || originHost !== expectedHost) {
+        return NextResponse.json(
+          { error: "درخواست از مبدأ غیرمجاز رد شد." },
+          { status: 403 },
+        );
+      }
+      return null;
+    } catch {
+      return NextResponse.json(
+        { error: "درخواست از مبدأ غیرمجاز رد شد." },
+        { status: 403 },
+      );
+    }
+  }
+  const secFetchSite = req.headers.get("sec-fetch-site")?.toLowerCase();
+  if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "none") {
+    return NextResponse.json(
+      { error: "درخواست از مبدأ غیرمجاز رد شد." },
+      { status: 403 },
+    );
+  }
+  return null;
+}
+
+function summarizeRoleDiff(prev: RolePermissions, next: RolePermissions): string {
+  const changes: string[] = [];
+  if (Boolean(prev.isSuperAdmin) !== Boolean(next.isSuperAdmin)) {
+    changes.push(next.isSuperAdmin ? "ارتقا به مدیر کل" : "لغو دسترسی مدیر کل");
+  }
+  if (prev.media !== next.media) changes.push(`رسانه: ${prev.media}→${next.media}`);
+  if (prev.trash !== next.trash) changes.push(`سطل زباله: ${prev.trash}→${next.trash}`);
+  if (Boolean(prev.audit) !== Boolean(next.audit)) changes.push(`ممیزی: ${next.audit ? "فعال" : "غیرفعال"}`);
+  if (Boolean(prev.manageUsers) !== Boolean(next.manageUsers)) {
+    changes.push(`کاربران: ${next.manageUsers ? "فعال" : "غیرفعال"}`);
+  }
+  if (Boolean(prev.manageRoles) !== Boolean(next.manageRoles)) {
+    changes.push(`نقش‌ها: ${next.manageRoles ? "فعال" : "غیرفعال"}`);
+  }
+  let colDiff = 0;
   for (const c of COLLECTIONS) {
-    if (ACCESS_RANK[getCollectionAccess(target, c.key)] > ACCESS_RANK[getCollectionAccess(actor, c.key)]) {
-      return true;
-    }
+    if (getCollectionAccess(prev, c.key) !== getCollectionAccess(next, c.key)) colDiff++;
   }
+  if (colDiff > 0) changes.push(`${colDiff} بخش محتوایی`);
+  let setDiff = 0;
   for (const k of ALL_SETTING_KEYS) {
-    if (ACCESS_RANK[getSettingAccess(target, k)] > ACCESS_RANK[getSettingAccess(actor, k)]) {
-      return true;
-    }
+    if (getSettingAccess(prev, k) !== getSettingAccess(next, k)) setDiff++;
   }
+  if (setDiff > 0) changes.push(`${setDiff} تنظیمات`);
+  let subDiff = 0;
   for (const t of ALL_SUBMISSION_TYPES) {
-    if (ACCESS_RANK[getSubmissionAccess(target, t)] > ACCESS_RANK[getSubmissionAccess(actor, t)]) {
-      return true;
-    }
+    if (getSubmissionAccess(prev, t) !== getSubmissionAccess(next, t)) subDiff++;
   }
-  return false;
+  if (subDiff > 0) changes.push(`${subDiff} نوع فرم`);
+  return changes.length > 0 ? changes.join("، ") : "بدون تغییر مجوز";
 }
 
 export function createRole(
@@ -253,13 +302,28 @@ export function updateRole(
     resetToDefault?: boolean;
   },
   actor: AdminUser,
-): { ok: true; role: RoleDefinition } | { ok: false; error: string } {
+): { ok: true; role: RoleDefinition; diffSummary: string } | { ok: false; error: string } {
   const slug = slugRaw.trim().toLowerCase();
   const existing = getRoleBySlug(slug);
   if (!existing) return { ok: false, error: "نقش مورد نظر یافت نشد." };
 
   if (slug === "admin") {
     return { ok: false, error: "سطوح دسترسی نقش «مدیر ارشد سامانه» غیرقابل تغییر است." };
+  }
+
+  if (!actor.permissions.isSuperAdmin) {
+    if (existing.isSystem) {
+      return { ok: false, error: "ویرایش نقش‌های پیش‌فرض سامانه فقط توسط مدیر ارشد مجاز است." };
+    }
+    if (slug === actor.role) {
+      return { ok: false, error: "امکان ویرایش نقش فعلی خودتان وجود ندارد." };
+    }
+    if (
+      existing.permissions.isSuperAdmin ||
+      exceedsActorPermissions(actor.permissions, existing.permissions)
+    ) {
+      return { ok: false, error: "امکان ویرایش نقشی با سطح دسترسی بالاتر از دسترسی‌های خودتان وجود ندارد." };
+    }
   }
 
   const nextName = input.name !== undefined ? input.name.trim() : existing.name;
@@ -287,8 +351,14 @@ export function updateRole(
     return { ok: false, error: "امکان اعطای سطح دسترسی بالاتر از دسترسی‌های خودتان وجود ندارد." };
   }
 
-  const ts = new Date().toISOString();
   const db = getDb();
+  if (existing.permissions.isSuperAdmin && !nextPerms.isSuperAdmin) {
+    if (countActiveSuperAdmins(db, slug) < 1) {
+      return { ok: false, error: "حداقل یک مدیر ارشد فعال باید در سامانه باقی بماند." };
+    }
+  }
+
+  const ts = new Date().toISOString();
   db.prepare(
     `UPDATE admin_roles
      SET name = ?, description = ?, permissions_json = ?, updated_at = ?
@@ -304,17 +374,28 @@ export function updateRole(
       permissions: nextPerms,
       updatedAt: ts,
     },
+    diffSummary: summarizeRoleDiff(existing.permissions, nextPerms),
   };
 }
 
 export function deleteRole(
   slugRaw: string,
+  actor: AdminUser,
 ): { ok: true; deletedName: string } | { ok: false; error: string } {
   const slug = slugRaw.trim().toLowerCase();
   const existing = getRoleBySlug(slug);
   if (!existing) return { ok: false, error: "نقش مورد نظر یافت نشد." };
   if (existing.isSystem) {
     return { ok: false, error: "نقش‌های پیش‌فرض سامانه قابل حذف نیستند." };
+  }
+  if (!actor.permissions.isSuperAdmin) {
+    if (
+      slug === actor.role ||
+      existing.permissions.isSuperAdmin ||
+      exceedsActorPermissions(actor.permissions, existing.permissions)
+    ) {
+      return { ok: false, error: "مجوز حذف این نقش را ندارید." };
+    }
   }
   if ((existing.userCount ?? 0) > 0) {
     return {
@@ -357,7 +438,7 @@ export function authenticateUser(username: string, password: string): AdminUser 
       `SELECT id, username, password_hash, display_name, role, is_active
        FROM admin_users WHERE username = ? LIMIT 1`,
     )
-    .get(username.trim()) as
+    .get(username.trim().toLowerCase()) as
     | {
         id: string;
         username: string;
@@ -462,9 +543,11 @@ export function changeAdminPassword(
   userId: string,
   currentPassword: string,
   newPassword: string,
+  currentToken?: string,
 ): { ok: true } | { ok: false; error: string } {
-  if (newPassword.length < 8) {
-    return { ok: false, error: "رمز عبور جدید باید حداقل ۸ کاراکتر باشد." };
+  const pwErr = validatePassword(newPassword);
+  if (pwErr) {
+    return { ok: false, error: pwErr };
   }
   const db = getDb();
   const row = db
@@ -475,10 +558,26 @@ export function changeAdminPassword(
     return { ok: false, error: "رمز عبور فعلی نادرست است." };
   }
 
-  db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(
-    hashPassword(newPassword),
-    userId,
-  );
+  const nextHash = hashPassword(newPassword);
+  withTransaction(db, () => {
+    db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(nextHash, userId);
+    if (currentToken) {
+      db.prepare("DELETE FROM admin_sessions WHERE user_id = ? AND token_hash != ?").run(
+        userId,
+        hashToken(currentToken),
+      );
+    } else {
+      db.prepare("DELETE FROM admin_sessions WHERE user_id = ?").run(userId);
+    }
+  });
+
+  if (existsSync(BOOTSTRAP_FILE_PATH)) {
+    try {
+      unlinkSync(BOOTSTRAP_FILE_PATH);
+    } catch {
+      // non-fatal cleanup of bootstrap credentials file
+    }
+  }
   return { ok: true };
 }
 
@@ -512,7 +611,7 @@ export function listAdminUsers(): AdminUserRecord[] {
   }));
 }
 
-function countActiveSuperAdmins(db: ReturnType<typeof getDb>): number {
+function countActiveSuperAdmins(db: ReturnType<typeof getDb>, excludeRoleSlug?: string): number {
   const rows = db
     .prepare(
       `SELECT u.role, r.permissions_json
@@ -523,6 +622,7 @@ function countActiveSuperAdmins(db: ReturnType<typeof getDb>): number {
     .all() as { role: string; permissions_json: string | null }[];
   let cnt = 0;
   for (const r of rows) {
+    if (excludeRoleSlug && r.role === excludeRoleSlug) continue;
     if (r.role === "admin") {
       cnt++;
       continue;
@@ -551,19 +651,25 @@ export function createAdminUser(
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
     return { ok: false, error: "نام کاربری باید بین ۳ تا ۳۲ کاراکتر انگلیسی، عدد یا ._- باشد." };
   }
-  if (!displayName) {
-    return { ok: false, error: "نام نمایشی الزامی است." };
+  if (!displayName || displayName.length > 80) {
+    return { ok: false, error: "نام نمایشی الزامی است (حداکثر ۸۰ کاراکتر)." };
   }
-  if (input.password.length < 8) {
-    return { ok: false, error: "رمز عبور باید حداقل ۸ کاراکتر باشد." };
+  const pwErr = validatePassword(input.password);
+  if (pwErr) {
+    return { ok: false, error: pwErr };
   }
 
   const targetRole = getRoleBySlug(roleSlug);
   if (!targetRole) {
     return { ok: false, error: "نقش انتخاب‌شده در سامانه تعریف نشده است." };
   }
-  if (actor && !actor.permissions.isSuperAdmin && targetRole.permissions.isSuperAdmin) {
-    return { ok: false, error: "ایجاد کاربر با نقش مدیر کل فقط توسط مدیر ارشد سامانه مجاز است." };
+  if (actor) {
+    if (!actor.permissions.isSuperAdmin && targetRole.permissions.isSuperAdmin) {
+      return { ok: false, error: "ایجاد کاربر با نقش مدیر کل فقط توسط مدیر ارشد سامانه مجاز است." };
+    }
+    if (exceedsActorPermissions(actor.permissions, targetRole.permissions)) {
+      return { ok: false, error: "امکان ایجاد کاربر با سطح دسترسی بالاتر از دسترسی‌های خودتان وجود ندارد." };
+    }
   }
 
   const db = getDb();
@@ -618,9 +724,15 @@ export function updateAdminUser(
   if (!actor.permissions.isSuperAdmin && (existingRole.permissions.isSuperAdmin || targetRole.permissions.isSuperAdmin)) {
     return { ok: false, error: "ویرایش یا انتساب نقش مدیر کل فقط توسط مدیر ارشد سامانه مجاز است." };
   }
+  if (
+    exceedsActorPermissions(actor.permissions, existingRole.permissions) ||
+    exceedsActorPermissions(actor.permissions, targetRole.permissions)
+  ) {
+    return { ok: false, error: "امکان ویرایش یا انتساب نقش با سطح دسترسی بالاتر از دسترسی‌های خودتان وجود ندارد." };
+  }
 
   const nextActive = input.isActive !== undefined ? (input.isActive ? 1 : 0) : existing.is_active;
-  const nextName = input.displayName?.trim() || existing.display_name;
+  const nextName = (input.displayName?.trim() || existing.display_name).slice(0, 80);
 
   if (existing.id === actor.id && (!nextActive || nextRoleSlug !== existing.role)) {
     return { ok: false, error: "امکان غیرفعال کردن یا تغییر نقش حساب کاربری خودتان وجود ندارد." };
@@ -634,22 +746,25 @@ export function updateAdminUser(
       return { ok: false, error: "حداقل یک مدیر ارشد فعال باید در سامانه باقی بماند." };
     }
   }
-  if (input.newPassword && input.newPassword.length < 8) {
-    return { ok: false, error: "رمز عبور جدید باید حداقل ۸ کاراکتر باشد." };
+  if (input.newPassword) {
+    const pwErr = validatePassword(input.newPassword);
+    if (pwErr) return { ok: false, error: pwErr };
   }
 
-  if (input.newPassword) {
-    db.prepare(
-      "UPDATE admin_users SET display_name = ?, role = ?, is_active = ?, password_hash = ? WHERE id = ?",
-    ).run(nextName, targetRole.slug, nextActive, hashPassword(input.newPassword), id);
-  } else {
-    db.prepare(
-      "UPDATE admin_users SET display_name = ?, role = ?, is_active = ? WHERE id = ?",
-    ).run(nextName, targetRole.slug, nextActive, id);
-  }
-  if (!nextActive) {
-    db.prepare("DELETE FROM admin_sessions WHERE user_id = ?").run(id);
-  }
+  withTransaction(db, () => {
+    if (input.newPassword) {
+      db.prepare(
+        "UPDATE admin_users SET display_name = ?, role = ?, is_active = ?, password_hash = ? WHERE id = ?",
+      ).run(nextName, targetRole.slug, nextActive, hashPassword(input.newPassword), id);
+    } else {
+      db.prepare(
+        "UPDATE admin_users SET display_name = ?, role = ?, is_active = ? WHERE id = ?",
+      ).run(nextName, targetRole.slug, nextActive, id);
+    }
+    if (!nextActive || input.newPassword) {
+      db.prepare("DELETE FROM admin_sessions WHERE user_id = ?").run(id);
+    }
+  });
 
   return {
     ok: true,
@@ -681,6 +796,9 @@ export function deleteAdminUser(
   const existingRole = resolveRole(existing.role);
   if (!actor.permissions.isSuperAdmin && existingRole.permissions.isSuperAdmin) {
     return { ok: false, error: "حذف مدیر کل فقط توسط مدیر ارشد سامانه مجاز است." };
+  }
+  if (exceedsActorPermissions(actor.permissions, existingRole.permissions)) {
+    return { ok: false, error: "امکان حذف کاربری با سطح دسترسی بالاتر از دسترسی‌های خودتان وجود ندارد." };
   }
   if (existingRole.permissions.isSuperAdmin && existing.is_active) {
     if (countActiveSuperAdmins(db) <= 1) {

@@ -16,6 +16,7 @@ import {
   statusTone,
   type SubmissionItem,
 } from "./types";
+import { PaginationBar } from "./PaginationBar";
 
 function extractAttachmentLinks(sub: SubmissionItem): { label: string; url: string }[] {
   const seen = new Set<string>();
@@ -42,6 +43,10 @@ function extractAttachmentLinks(sub: SubmissionItem): { label: string; url: stri
 export function SubmissionsPanel({
   permissions,
   submissions,
+  total,
+  offset,
+  limit,
+  onPageChange,
   subFilter,
   setSubFilter,
   confirmId,
@@ -51,6 +56,10 @@ export function SubmissionsPanel({
 }: {
   permissions: RolePermissions;
   submissions: SubmissionItem[];
+  total: number;
+  offset: number;
+  limit: number;
+  onPageChange: (nextOffset: number) => void;
   subFilter: string;
   setSubFilter: (val: string) => void;
   confirmId: string | null;
@@ -90,7 +99,7 @@ export function SubmissionsPanel({
             </button>
           ))}
         </div>
-        <span className="kprc-adm-count-meta">{faNum(submissions.length)} رکورد</span>
+        <span className="kprc-adm-count-meta">{faNum(total)} رکورد</span>
       </div>
       <div className="kprc-adm-table-wrap">
         <table className="kprc-adm-table">
@@ -184,6 +193,13 @@ export function SubmissionsPanel({
           </tbody>
         </table>
       </div>
+      <PaginationBar
+        total={total}
+        offset={offset}
+        limit={limit}
+        onChangeOffset={onPageChange}
+        unitLabel="رکورد"
+      />
     </div>
   );
 }

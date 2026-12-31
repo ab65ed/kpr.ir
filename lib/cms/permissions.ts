@@ -418,3 +418,39 @@ export function summarizePermissions(p: RolePermissions): {
 
   return { manageCount, viewCount, totalCapabilities: manageCount + viewCount };
 }
+
+const ACCESS_RANK: Record<AccessLevel, number> = { none: 0, view: 1, manage: 2 };
+const MEDIA_RANK: Record<MediaAccess, number> = { none: 0, view: 1, upload: 2, manage: 3 };
+const TRASH_RANK: Record<TrashAccess, number> = { none: 0, view: 1, restore: 2, purge: 3 };
+
+/** Prevents privilege escalation: returns true if target grants rights exceeding actor's own. */
+export function exceedsActorPermissions(
+  actor: RolePermissions | null | undefined,
+  target: RolePermissions | null | undefined,
+): boolean {
+  if (!target) return false;
+  if (!actor) return true;
+  if (actor.isSuperAdmin) return false;
+  if (target.isSuperAdmin) return true;
+  if (target.manageRoles && !actor.manageRoles) return true;
+  if (target.manageUsers && !actor.manageUsers) return true;
+  if (target.audit && !actor.audit) return true;
+  if (MEDIA_RANK[target.media] > MEDIA_RANK[actor.media]) return true;
+  if (TRASH_RANK[target.trash] > TRASH_RANK[actor.trash]) return true;
+  for (const c of COLLECTIONS) {
+    if (ACCESS_RANK[getCollectionAccess(target, c.key)] > ACCESS_RANK[getCollectionAccess(actor, c.key)]) {
+      return true;
+    }
+  }
+  for (const k of ALL_SETTING_KEYS) {
+    if (ACCESS_RANK[getSettingAccess(target, k)] > ACCESS_RANK[getSettingAccess(actor, k)]) {
+      return true;
+    }
+  }
+  for (const t of ALL_SUBMISSION_TYPES) {
+    if (ACCESS_RANK[getSubmissionAccess(target, t)] > ACCESS_RANK[getSubmissionAccess(actor, t)]) {
+      return true;
+    }
+  }
+  return false;
+}

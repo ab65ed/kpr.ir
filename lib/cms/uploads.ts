@@ -231,11 +231,13 @@ export async function deletePrivateSubmissionFile(urlOrFilename: string): Promis
   }
 }
 
-export function listUploads(limit = 100): UploadRecord[] {
+export function listUploads(limit = 100, offset = 0): UploadRecord[] {
   const db = getDb();
+  const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 300) : 100;
+  const safeOffset = Number.isFinite(offset) ? Math.max(Math.trunc(offset), 0) : 0;
   const rows = db
-    .prepare("SELECT * FROM uploads ORDER BY created_at DESC LIMIT ?")
-    .all(Math.min(Math.max(limit, 1), 300)) as {
+    .prepare("SELECT * FROM uploads ORDER BY created_at DESC LIMIT ? OFFSET ?")
+    .all(safeLimit, safeOffset) as {
     id: string;
     filename: string;
     original_name: string;
@@ -252,6 +254,12 @@ export function listUploads(limit = 100): UploadRecord[] {
     sizeBytes: r.size_bytes,
     createdAt: r.created_at,
   }));
+}
+
+export function countUploads(): number {
+  const db = getDb();
+  const row = db.prepare("SELECT COUNT(*) AS cnt FROM uploads").get() as { cnt: number };
+  return row.cnt;
 }
 
 export async function deleteUpload(id: string): Promise<boolean> {

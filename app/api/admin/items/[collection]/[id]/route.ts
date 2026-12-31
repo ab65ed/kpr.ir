@@ -4,9 +4,12 @@ import {
   canViewCollection,
   forbiddenResponse,
   requireAdmin,
+  verifySameOrigin,
 } from "@/lib/cms/auth";
 import { COLLECTION_MAP, isValidCollection } from "@/lib/cms/collections";
+import { getClientIp } from "@/lib/cms/rate-limit";
 import { getItem, updateItem, deleteItem, logAudit } from "@/lib/cms/repo";
+import { validateItemPayload } from "@/lib/cms/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,6 +38,9 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ collection: string; id: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
@@ -46,39 +52,63 @@ export async function PATCH(
     return forbiddenResponse("شما مجوز ویرایش در این بخش را ندارید.");
   }
 
+  let rawBody: Record<string, unknown>;
   try {
-    const body = (await req.json()) as Record<string, unknown>;
-    const updated = updateItem(collection, id, {
-      slug: body.slug !== undefined ? (body.slug ? String(body.slug) : null) : undefined,
-      title: body.title !== undefined ? String(body.title) : undefined,
-      subtitle: body.subtitle !== undefined ? (body.subtitle ? String(body.subtitle) : null) : undefined,
-      summary: body.summary !== undefined ? (body.summary ? String(body.summary) : null) : undefined,
-      body: body.body && typeof body.body === "object" ? (body.body as Record<string, unknown>) : undefined,
-      image: body.image !== undefined ? (body.image ? String(body.image) : null) : undefined,
-      status: body.status !== undefined ? String(body.status) : undefined,
-      priority: body.priority !== undefined ? Number(body.priority) : undefined,
-      isFeatured: body.isFeatured !== undefined ? Boolean(body.isFeatured) : undefined,
-      createdAt: body.createdAt !== undefined ? String(body.createdAt) : undefined,
-    });
-    if (!updated) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
+    const parsed = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "ساختار JSON نامعتبر است." }, { status: 400 });
+    }
+    rawBody = parsed as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "ساختار JSON نامعتبر است." }, { status: 400 });
+  }
+
+  const checked = validateItemPayload(collection, rawBody, "patch");
+  if (!checked.ok) {
+    return NextResponse.json({ error: checked.error }, { status: 400 });
+  }
+
+  const expectedUpdatedAt =
+    typeof rawBody.expectedUpdatedAt === "string" && rawBody.expectedUpdatedAt.trim()
+      ? rawBody.expectedUpdatedAt.trim()
+      : undefined;
+
+  try {
+    const result = updateItem(collection, id, checked.data, expectedUpdatedAt);
+    if (!result.ok) {
+      if (result.reason === "conflict") {
+        return NextResponse.json(
+          {
+            error: "این رکورد همزمان توسط کاربر دیگری تغییر کرده است. لطفاً پنجره ویرایش را ببندید و دوباره باز کنید.",
+            currentUpdatedAt: result.currentUpdatedAt,
+          },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
+    }
 
     logAudit({
       user: auth.user,
       action: "ITEM_UPDATE",
       entityType: collection,
-      entityId: updated.id,
-      summary: `ویرایش «${updated.title}» در ${COLLECTION_MAP.get(collection)?.label ?? collection}`,
+      entityId: result.data.id,
+      summary: `ویرایش «${result.data.title}» در ${COLLECTION_MAP.get(collection)?.label ?? collection}`,
+      ip: getClientIp(req),
     });
-    return NextResponse.json({ ok: true, data: updated });
+    return NextResponse.json({ ok: true, data: result.data });
   } catch {
     return NextResponse.json({ error: "خطا در ویرایش آیتم." }, { status: 500 });
   }
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ collection: string; id: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
@@ -100,6 +130,7 @@ export async function DELETE(
     entityType: collection,
     entityId: id,
     summary: `انتقال «${existing?.title ?? id}» به سطل زباله (${COLLECTION_MAP.get(collection)?.label ?? collection})`,
+    ip: getClientIp(req),
   });
   return NextResponse.json({ ok: true });
 }

@@ -20,11 +20,11 @@
 | سند | موضوع و پوشش |
 |---|---|
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | معماری فنی، نقشه کامل صفحات، جریان داده، فهرست تمام کامپوننت‌ها و ماژول‌های `lib/` |
-| [`docs/CMS-AND-ADMIN.md`](./docs/CMS-AND-ADMIN.md) | راهنمای عملیاتی پنل `/admin`، ساختار دیتابیس ۸ جدولی SQLite، هر ۲۳ کلکسیون، ۹ تنظیم و فرم‌های CRM |
-| [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./docs/RBAC-AND-CMS-GOVERNANCE.md) | **مستند ویژه CMS، پنل ادمین و Enterprise RBAC:** تعریف نقش‌های سفارشی، ماتریس دسترسی ۴۲+ قابلیت، جلوگیری از ارتقای دسترسی، الگوهای سازمانی و ممیزی ۱۶گانه |
-| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۵ مسیر API (احراز هویت، خواندن عمومی CMS، ثبت فرم‌ها، فایل‌های عمومی/خصوصی، نقش‌ها و مدیریت ادمین) |
+| [`docs/CMS-AND-ADMIN.md`](./docs/CMS-AND-ADMIN.md) | راهنمای عملیاتی پنل `/admin`، ساختار دیتابیس ۱۰ جدولی SQLite، هر ۲۳ کلکسیون، ۹ تنظیم و فرم‌های CRM |
+| [`docs/RBAC-AND-CMS-GOVERNANCE.md`](./docs/RBAC-AND-CMS-GOVERNANCE.md) | **مستند ویژه CMS، پنل ادمین و Enterprise RBAC:** تعریف نقش‌های سفارشی، ماتریس دسترسی ۴۲+ قابلیت، جلوگیری از ارتقای دسترسی، الگوهای سازمانی و ممیزی ۲۱گانه |
+| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۶ مسیر API (شامل `/api/health`، احراز هویت، صفحه‌بندی، `409 Conflict`، نقش‌ها و فایل‌های عمومی/خصوصی) |
 | [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) | پالت رنگی برند KPRC، اصول شفافیت نوری بالا، تایپوگرافی، بافت گرانج، دسترس‌پذیری و قواعد `Ponytail Ultra` |
-| [`docs/DEPLOYMENT-AND-SECURITY.md`](./docs/DEPLOYMENT-AND-SECURITY.md) | راهنمای استقرار، متغیرهای محیطی، بکاپ و بازیابی SQLite، تنظیم Nginx و معماری امنیتی و CSP |
+| [`docs/DEPLOYMENT-AND-SECURITY.md`](./docs/DEPLOYMENT-AND-SECURITY.md) | راهنمای استقرار، متغیرهای محیطی، بکاپ SQLite، تست‌های E2E، CI و معماری امنیتی و CSP |
 
 ---
 
@@ -33,13 +33,13 @@
 ```mermaid
 flowchart LR
   User["کاربران عمومی سایت"] --> NextApp["Next.js 15 App Router<br/>(21 صفحه عمومی)"]
-  Admin["مدیران و اپراتورها<br/>(/admin)"] --> AdminAPI["Admin & Auth APIs<br/>(RBAC + Session Cookie)"]
+  Admin["مدیران و اپراتورها<br/>(/admin)"] --> AdminAPI["Admin & Auth APIs<br/>(RBAC + CSRF + Session)"]
   User --> PubAPI["Public Forms & Media APIs<br/>(/api/submissions, /api/uploads)"]
   NextApp --> ApiLayer["lib/api.ts + lib/page-headers.ts"]
   ApiLayer --> Repo["lib/cms/repo.ts"]
   AdminAPI --> Repo
   PubAPI --> Repo
-  Repo --> SQLite[("data/kprc-cms.sqlite<br/>(node:sqlite · WAL)")]
+  Repo --> SQLite[("data/kprc-cms.sqlite<br/>(10 جدول · WAL)")]
   AdminAPI --> Uploads[("data/uploads/ (عمومی)")]
   PubAPI --> PrivateUploads[("data/private-uploads/ (محرمانه CRM)")]
   AdminAPI --> PrivateUploads
@@ -54,6 +54,7 @@ flowchart LR
 | فریم‌ورک | Next.js `^15.5.31` (App Router، رندر پویا `force-dynamic`) |
 | رابط کاربری | React `19.1.1`، TypeScript `5.9.2`، Tailwind CSS `^4.3.5` (`@tailwindcss/postcss`) |
 | دیتابیس | SQLite داخلی از طریق ماژول بومی `node:sqlite` (نیازمند **Node.js 22+**) |
+| تست و CI | تست‌های E2E داخلی با `node:test` (`npm test`) و پایپ‌لاین GitHub Actions (`.github/workflows/ci.yml`) |
 | ابزارهای کمکی | `clsx`، `tailwind-merge`، تقویم شمسی اختصاصی (`lib/jalali.ts`) |
 | فونت و رسانه | فونت داخلی `IRANSansX` (`woff2`/`woff`)، تصاویر استاتیک در `public/images/`، رسانه عمومی CMS در `data/uploads/` و پیوست‌های محرمانه فرم‌ها در `data/private-uploads/` |
 
@@ -62,10 +63,10 @@ flowchart LR
 ## راه‌اندازی سریع (Quick Start)
 
 ### پیش‌نیازها
-- **Node.js 22** یا بالاتر (به‌دلیل استفاده از `node:sqlite`)
+- **Node.js 22** یا بالاتر (`engines.node >= 22.0.0` به‌دلیل استفاده از `node:sqlite`)
 - **npm 10+**
 
-### نصب و اجرا
+### نصب، تست و اجرا
 ```bash
 # ۱. نصب وابستگی‌ها
 npm ci
@@ -73,18 +74,19 @@ npm ci
 # ۲. اجرای محیط توسعه (پورت 3002)
 npx next dev -p 3002
 
-# ۳. بررسی تایپ‌ها و بیلد تولید
-npx tsc --noEmit
+# ۳. بررسی تایپ‌ها، بیلد تولید و تست‌های E2E امنیت/CMS
+npm run typecheck
 npm run build
+npm test
 
-# ۴. اجرای سرور تولید روی پورت 3002 (پشت HTTPS؛ برای تست محلی HTTP از KPRC_SECURE_COOKIE=0 استفاده کنید)
+# ۴. اجرای سرور تولید روی پورت 3002 (پشت HTTPS؛ پایش سلامت از /api/health)
 npx next start -p 3002
 ```
 
 ### ورود اولیه به پنل مدیریت (`/admin`)
 در اولین اجرا، اگر دیتابیس `data/kprc-cms.sqlite` خالی باشد، جدول‌ها و یک حساب مدیر ارشد به‌صورت خودکار ساخته می‌شوند:
-- اگر `KPRC_ADMIN_USER` و `KPRC_ADMIN_PASSWORD` در محیط تنظیم شده باشند، از همان مقادیر استفاده می‌شود.
-- در غیر این صورت نام کاربری پیش‌فرض `admin` و رمز عبور تصادفی در فایل `data/.admin-bootstrap.txt` ذخیره می‌شود (پس از اولین ورود و تغییر رمز در بخش «امنیت» پنل، این فایل را حذف کنید).
+- اگر `KPRC_ADMIN_USER` و `KPRC_ADMIN_PASSWORD` (`8..128` کاراکتر) در محیط تنظیم شده باشند، از همان مقادیر استفاده می‌شود.
+- در غیر این صورت نام کاربری پیش‌فرض `admin` و رمز عبور تصادفی با مجوز فایل `0o600` در `data/.admin-bootstrap.txt` ذخیره می‌شود (با تغییر رمز در بخش «امنیت» پنل، این فایل به‌صورت خودکار حذف می‌گردد).
 
 ---
 
@@ -93,8 +95,9 @@ npx next start -p 3002
 | متغیر | مقدار پیش‌فرض | توضیح |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://kpr-co.com` | دامنه اصلی سایت برای `metadataBase`، `robots.txt` و `sitemap.xml` |
+| `KPRC_DATA_DIR` | `./data` | مسیر دلخواه برای دیتابیس SQLite، آپلودهای عمومی و پیوست‌های خصوصی |
 | `KPRC_ADMIN_USER` | `admin` | نام کاربری مدیر اولیه هنگام ساخت دیتابیس خالی |
-| `KPRC_ADMIN_PASSWORD` | *(تصادفی در `.admin-bootstrap.txt`)* | رمز عبور مدیر اولیه (حداقل ۸ کاراکتر) |
+| `KPRC_ADMIN_PASSWORD` | *(تصادفی در `.admin-bootstrap.txt`)* | رمز عبور مدیر اولیه (`8..128` کاراکتر) |
 | `KPRC_SECURE_COOKIE` | در `production` برابر `1`، در `development` برابر `0` | کنترل فلگ `Secure` کوکی نشست (برای اجرای `next start` محلی روی HTTP مقدار `0` تنظیم کنید) |
 | `NODE_ENV` | `development` / `production` | در حالت `production` سیاست CSP سخت‌گیرانه بدون `'unsafe-eval'` و کوکی `Secure` به‌صورت پیش‌فرض اعمال می‌شود |
 

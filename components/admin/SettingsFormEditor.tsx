@@ -163,6 +163,9 @@ export function SettingsFormEditor({
   onFormat,
   onCopy,
   copied,
+  loading = false,
+  loaded = true,
+  loadError,
 }: {
   settingKey: string;
   settingLabel: string;
@@ -176,6 +179,9 @@ export function SettingsFormEditor({
   onFormat: () => void;
   onCopy: () => void;
   copied: boolean;
+  loading?: boolean;
+  loaded?: boolean;
+  loadError?: string;
 }) {
   const [rawMode, setRawMode] = useState(false);
 
@@ -526,7 +532,7 @@ export function SettingsFormEditor({
               مرتب‌سازی
             </button>
           ) : null}
-          <button type="button" className="kprc-adm-act-btn" onClick={onCopy}>
+          <button type="button" className="kprc-adm-act-btn" disabled={!loaded || Boolean(loadError)} onClick={onCopy}>
             <Icon name={copied ? "check" : "copy"} className="w-3.5 h-3.5" />
             <span>{copied ? "کپی شد" : "کپی"}</span>
           </button>
@@ -534,7 +540,7 @@ export function SettingsFormEditor({
             <button
               type="button"
               className="kprc-adm-btn-primary"
-              disabled={saving || !jsonValid}
+              disabled={saving || loading || !loaded || Boolean(loadError) || !jsonValid}
               onClick={onSave}
             >
               {saving ? "در حال ذخیره" : "ذخیره تغییرات"}
@@ -543,33 +549,47 @@ export function SettingsFormEditor({
         </div>
       </div>
 
-      {!jsonValid ? (
-        <div className="kprc-adm-json-status-bar">
-          <span className="kprc-adm-status is-warn">
-            <span className="kprc-adm-dot" aria-hidden="true" />
-            خطای نحوی JSON
-          </span>
-          <bdi dir="ltr" className="kprc-adm-json-err">{jsonError}</bdi>
+      {loadError ? (
+        <div className="kprc-adm-pad">
+          <div className="kprc-adm-alert" role="alert">
+            {loadError}
+          </div>
         </div>
-      ) : null}
+      ) : !loaded || loading ? (
+        <div className="kprc-adm-empty">
+          <p>در حال دریافت تنظیمات از پایگاه داده...</p>
+        </div>
+      ) : (
+        <>
+          {!jsonValid ? (
+            <div className="kprc-adm-json-status-bar">
+              <span className="kprc-adm-status is-warn">
+                <span className="kprc-adm-dot" aria-hidden="true" />
+                خطای نحوی JSON
+              </span>
+              <bdi dir="ltr" className="kprc-adm-json-err">{jsonError}</bdi>
+            </div>
+          ) : null}
 
-      <div className="kprc-adm-pad">
-        {rawMode || !formContent ? (
-          <textarea
-            className={`kprc-adm-json${jsonValid ? "" : " is-invalid"}`}
-            dir="ltr"
-            rows={20}
-            spellCheck={false}
-            readOnly={!canEdit}
-            value={settingJson}
-            onChange={(e) => setSettingJson(e.target.value)}
-          />
-        ) : (
-          <fieldset disabled={!canEdit} className="border-0 p-0 m-0">
-            {formContent}
-          </fieldset>
-        )}
-      </div>
+          <div className="kprc-adm-pad">
+            {rawMode || !formContent ? (
+              <textarea
+                className={`kprc-adm-json${jsonValid ? "" : " is-invalid"}`}
+                dir="ltr"
+                rows={20}
+                spellCheck={false}
+                readOnly={!canEdit}
+                value={settingJson}
+                onChange={(e) => setSettingJson(e.target.value)}
+              />
+            ) : (
+              <fieldset disabled={!canEdit} className="border-0 p-0 m-0">
+                {formContent}
+              </fieldset>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

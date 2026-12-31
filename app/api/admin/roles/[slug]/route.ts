@@ -6,7 +6,9 @@ import {
   getRoleBySlug,
   requireAdmin,
   updateRole,
+  verifySameOrigin,
 } from "@/lib/cms/auth";
+import { getClientIp } from "@/lib/cms/rate-limit";
 import { logAudit } from "@/lib/cms/repo";
 
 export const runtime = "nodejs";
@@ -30,18 +32,31 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
   if (!canManageRolesPerm(auth.user.permissions)) return forbiddenResponse();
 
+  let body: {
+    name?: string;
+    description?: string;
+    permissions?: unknown;
+    resetToDefault?: boolean;
+  };
+  try {
+    const parsed = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "ساختار JSON نامعتبر است." }, { status: 400 });
+    }
+    body = parsed as typeof body;
+  } catch {
+    return NextResponse.json({ error: "ساختار JSON نامعتبر است." }, { status: 400 });
+  }
+
   const { slug } = await params;
   try {
-    const body = (await req.json()) as {
-      name?: string;
-      description?: string;
-      permissions?: unknown;
-      resetToDefault?: boolean;
-    };
     const res = updateRole(
       slug,
       {
@@ -61,7 +76,8 @@ export async function PATCH(
       entityId: res.role.slug,
       summary: body.resetToDefault
         ? `بازنشانی دسترسی‌های نقش «${res.role.name}» (${res.role.slug}) به پیش‌فرض`
-        : `به‌روزرسانی سطوح دسترسی نقش «${res.role.name}» (${res.role.slug})`,
+        : `ویرایش نقش «${res.role.name}» (${res.role.slug}): ${res.diffSummary}`,
+      ip: getClientIp(req),
     });
     return NextResponse.json({ ok: true, data: res.role });
   } catch {
@@ -70,15 +86,18 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
   if (!canManageRolesPerm(auth.user.permissions)) return forbiddenResponse();
 
   const { slug } = await params;
-  const res = deleteRole(slug);
+  const res = deleteRole(slug, auth.user);
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
 
   logAudit({
@@ -87,6 +106,7 @@ export async function DELETE(
     entityType: "role",
     entityId: slug,
     summary: `حذف نقش «${res.deletedName}» (${slug})`,
+    ip: getClientIp(req),
   });
   return NextResponse.json({ ok: true });
 }

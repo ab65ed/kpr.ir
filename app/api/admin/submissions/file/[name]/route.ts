@@ -9,14 +9,15 @@ import {
   requireAdmin,
 } from "@/lib/cms/auth";
 import { PRIVATE_UPLOADS_DIR } from "@/lib/cms/db";
-import { findSubmissionByAttachment } from "@/lib/cms/repo";
+import { getClientIp } from "@/lib/cms/rate-limit";
+import { findSubmissionByAttachment, logAudit } from "@/lib/cms/repo";
 import { getUploadMime } from "@/lib/cms/uploads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ name: string }> },
 ) {
   const auth = await requireAdmin();
@@ -50,6 +51,15 @@ export async function GET(
     mime === "image/png" ||
     mime === "image/webp" ||
     mime === "image/gif";
+
+  logAudit({
+    user: auth.user,
+    action: "SUBMISSION_FILE_DOWNLOAD",
+    entityType: "submission",
+    entityId: submission?.id ?? safeName,
+    summary: `دانلود پیوست خصوصی «${safeName}»`,
+    ip: getClientIp(req),
+  });
 
   return new NextResponse(new Uint8Array(bytes), {
     status: 200,

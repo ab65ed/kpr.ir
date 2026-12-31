@@ -1,15 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { COLLECTION_MAP, type CollectionKey } from "@/lib/cms/collections";
 import {
   canManageCollection,
   canPurgeTrash,
   canRestoreTrash,
+  exceedsActorPermissions,
   type RoleDefinition,
   type RolePermissions,
 } from "@/lib/cms/permissions";
 import { formatJalaliFull } from "@/lib/jalali";
+import { PaginationBar } from "./PaginationBar";
+
+const PAGE_SIZE = 50;
 
 const ACTION_LABELS: Record<string, string> = {
   ITEM_CREATE: "ایجاد آیتم",
@@ -20,6 +24,7 @@ const ACTION_LABELS: Record<string, string> = {
   SETTING_UPDATE: "تغییر تنظیمات",
   SUBMISSION_STATUS: "تغییر وضعیت فرم",
   SUBMISSION_DELETE: "حذف فرم",
+  SUBMISSION_FILE_DOWNLOAD: "دانلود پیوست فرم",
   UPLOAD_CREATE: "آپلود فایل",
   UPLOAD_DELETE: "حذف فایل",
   USER_CREATE: "ایجاد کاربر",
@@ -28,6 +33,10 @@ const ACTION_LABELS: Record<string, string> = {
   ROLE_CREATE: "تعریف نقش جدید",
   ROLE_UPDATE: "تغییر سطوح دسترسی نقش",
   ROLE_DELETE: "حذف نقش سفارشی",
+  AUTH_LOGIN_SUCCESS: "ورود موفق",
+  AUTH_LOGIN_FAILED: "ورود ناموفق",
+  AUTH_LOGOUT: "خروج از سامانه",
+  AUTH_PASSWORD_CHANGE: "تغییر رمز عبور",
 };
 
 type TrashItem = {
@@ -45,6 +54,7 @@ type AuditLog = {
   entityType: string;
   entityId: string | null;
   summary: string;
+  ip?: string | null;
   createdAt: string;
 };
 
@@ -68,18 +78,23 @@ export function TrashPanel({
   onRefreshOverview: () => void;
 }) {
   const [items, setItems] = useState<TrashItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/trash");
-      const json = (await res.json().catch(() => ({}))) as { data?: TrashItem[] };
-      if (res.ok && json.data) setItems(json.data);
+      const res = await fetch(`/api/admin/trash?limit=${PAGE_SIZE}&offset=${offset}`);
+      const json = (await res.json().catch(() => ({}))) as { data?: TrashItem[]; total?: number };
+      if (res.ok && json.data) {
+        setItems(json.data);
+        setTotal(json.total ?? json.data.length);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [offset]);
 
   useEffect(() => {
     load();
@@ -111,7 +126,7 @@ export function TrashPanel({
           <h2>سطل زباله و بازیابی محتوا</h2>
           <p className="kprc-adm-sub">تمام آیتم‌های حذف‌شده در بخش‌های مجاز شما ابتدا اینجا نگهداری می‌شوند</p>
         </div>
-        <span className="kprc-adm-count-meta">{items.length.toLocaleString("fa-IR")} مورد</span>
+        <span className="kprc-adm-count-meta">{total.toLocaleString("fa-IR")} مورد</span>
       </div>
       <div className="kprc-adm-table-wrap">
         <table className="kprc-adm-table">
@@ -162,26 +177,39 @@ export function TrashPanel({
           </tbody>
         </table>
       </div>
+      <PaginationBar
+        total={total}
+        offset={offset}
+        limit={PAGE_SIZE}
+        onChangeOffset={setOffset}
+        unitLabel="مورد"
+      />
     </div>
   );
 }
 
 export function AuditPanel() {
   const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
   const [action, setAction] = useState("");
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const qs = action ? `?action=${encodeURIComponent(action)}` : "";
-      const res = await fetch(`/api/admin/audit${qs}`);
-      const json = (await res.json().catch(() => ({}))) as { data?: AuditLog[] };
-      if (res.ok && json.data) setLogs(json.data);
+      const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
+      if (action) params.set("action", action);
+      const res = await fetch(`/api/admin/audit?${params.toString()}`);
+      const json = (await res.json().catch(() => ({}))) as { data?: AuditLog[]; total?: number };
+      if (res.ok && json.data) {
+        setLogs(json.data);
+        setTotal(json.total ?? json.data.length);
+      }
     } finally {
       setLoading(false);
     }
-  }, [action]);
+  }, [action, offset]);
 
   useEffect(() => {
     load();
@@ -192,13 +220,16 @@ export function AuditPanel() {
       <div className="kprc-adm-card-head">
         <div>
           <h2>گزارش ممیزی و تاریخچه عملیات (Audit Log)</h2>
-          <p className="kprc-adm-sub">ردیابی کامل ایجاد، ویرایش، بازیابی، مدیریت کاربران و تغییرات نقش‌های دسترسی</p>
+          <p className="kprc-adm-sub">ثبت رویدادهای محتوا، مدیریت کاربران و نقش‌ها، ورود/خروج و دانلود فایل‌های خصوصی</p>
         </div>
         <select
           className="kprc-adm-input max-w-56"
           aria-label="فیلتر نوع عملیات"
           value={action}
-          onChange={(e) => setAction(e.target.value)}
+          onChange={(e) => {
+            setAction(e.target.value);
+            setOffset(0);
+          }}
         >
           <option value="">همه عملیات‌ها</option>
           {Object.entries(ACTION_LABELS).map(([k, lbl]) => (
@@ -212,7 +243,7 @@ export function AuditPanel() {
             <tr>
               <th>عملیات</th>
               <th>شرح رویداد</th>
-              <th>کاربر</th>
+              <th>کاربر / IP</th>
               <th>زمان</th>
             </tr>
           </thead>
@@ -225,10 +256,19 @@ export function AuditPanel() {
               logs.map((log) => (
                 <tr key={log.id}>
                   <td>
-                    <span className="kprc-adm-status is-ok">{ACTION_LABELS[log.action] ?? log.action}</span>
+                    <span className={`kprc-adm-status ${log.action === "AUTH_LOGIN_FAILED" ? "is-warn" : "is-ok"}`}>
+                      {ACTION_LABELS[log.action] ?? log.action}
+                    </span>
                   </td>
                   <td className="kprc-adm-cell-title">{log.summary}</td>
-                  <td>{log.displayName || log.username || "سیستم"}</td>
+                  <td>
+                    <div>{log.displayName || log.username || "سیستم"}</div>
+                    {log.ip ? (
+                      <div className="kprc-adm-mono kprc-adm-muted" dir="ltr" style={{ fontSize: "11px" }}>
+                        {log.ip}
+                      </div>
+                    ) : null}
+                  </td>
                   <td className="whitespace-nowrap">{formatJalaliFull(log.createdAt)}</td>
                 </tr>
               ))
@@ -236,18 +276,27 @@ export function AuditPanel() {
           </tbody>
         </table>
       </div>
+      <PaginationBar
+        total={total}
+        offset={offset}
+        limit={PAGE_SIZE}
+        onChangeOffset={setOffset}
+        unitLabel="رویداد"
+      />
     </div>
   );
 }
 
 export function UsersPanel({
   currentUserId,
+  actorPermissions,
   canOpenRoles,
   onOpenRoles,
   onNotify,
   onRefreshOverview,
 }: {
   currentUserId: string;
+  actorPermissions: RolePermissions;
   canOpenRoles?: boolean;
   onOpenRoles?: () => void;
   onNotify: (kind: "ok" | "err", msg: string) => void;
@@ -256,8 +305,13 @@ export function UsersPanel({
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [roles, setRoles] = useState<RoleDefinition[]>([]);
   const [loading, setLoading] = useState(true);
-  const [form, setForm] = useState({ username: "", displayName: "", password: "", role: "editor" });
+  const [form, setForm] = useState({ username: "", displayName: "", password: "", role: "viewer" });
   const [submitting, setSubmitting] = useState(false);
+
+  // Inline password reset state (F-20)
+  const [resetUserId, setResetUserId] = useState<string | null>(null);
+  const [resetPass, setResetPass] = useState("");
+  const [resetting, setResetting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -285,6 +339,22 @@ export function UsersPanel({
     load();
   }, [load]);
 
+  const roleMap = useMemo(() => new Map(roles.map((r) => [r.slug, r])), [roles]);
+
+  const assignableRoles = useMemo(
+    () => roles.filter((r) => !exceedsActorPermissions(actorPermissions, r.permissions)),
+    [roles, actorPermissions],
+  );
+
+  useEffect(() => {
+    if (assignableRoles.length === 0) return;
+    const stillValid = assignableRoles.some((r) => r.slug === form.role);
+    if (!stillValid) {
+      const fallback = assignableRoles.find((r) => r.slug === "viewer") ?? assignableRoles[0];
+      setForm((prev) => ({ ...prev, role: fallback.slug }));
+    }
+  }, [assignableRoles, form.role]);
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -296,7 +366,9 @@ export function UsersPanel({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) return onNotify("err", json.error || "خطا در ایجاد کاربر");
-      setForm({ username: "", displayName: "", password: "", role: roles[1]?.slug ?? "editor" });
+      const defaultSlug =
+        assignableRoles.find((r) => r.slug === "viewer")?.slug ?? assignableRoles[0]?.slug ?? "viewer";
+      setForm({ username: "", displayName: "", password: "", role: defaultSlug });
       onNotify("ok", "کاربر جدید با موفقیت ایجاد شد");
       load();
       onRefreshOverview();
@@ -305,17 +377,41 @@ export function UsersPanel({
     }
   };
 
-  const patchUser = async (id: string, patch: Partial<{ role: string; isActive: boolean }>) => {
+  const patchUser = async (
+    id: string,
+    patch: Partial<{ role: string; isActive: boolean; newPassword: string }>,
+  ) => {
     const res = await fetch(`/api/admin/users/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) return onNotify("err", json.error || "خطا در تغییر اطلاعات کاربر");
-    onNotify("ok", "تغییرات دسترسی ذخیره شد");
+    if (!res.ok) {
+      onNotify("err", json.error || "خطا در تغییر اطلاعات کاربر");
+      return false;
+    }
+    onNotify("ok", patch.newPassword ? "رمز عبور کاربر بازنشانی شد و نشست‌های قبلی باطل گردید" : "تغییرات دسترسی ذخیره شد");
     load();
     onRefreshOverview();
+    return true;
+  };
+
+  const submitResetPassword = async (id: string) => {
+    if (resetPass.length < 8) {
+      onNotify("err", "رمز عبور جدید باید حداقل ۸ کاراکتر باشد");
+      return;
+    }
+    setResetting(true);
+    try {
+      const ok = await patchUser(id, { newPassword: resetPass });
+      if (ok) {
+        setResetUserId(null);
+        setResetPass("");
+      }
+    } finally {
+      setResetting(false);
+    }
   };
 
   const removeUser = async (u: AdminUserRow) => {
@@ -335,7 +431,7 @@ export function UsersPanel({
           <div>
             <h2>افزودن کاربر جدید و انتساب نقش (RBAC)</h2>
             <p className="kprc-adm-sub">
-              انتساب هر یک از نقش‌های پیش‌فرض یا نقش‌های سفارشی تعریف‌شده در ماتریس دسترسی‌ها
+              انتساب هر یک از نقش‌های مجاز در سقف سطح دسترسی شما (پیش‌فرض کم‌ترین دسترسی: ناظر)
             </p>
           </div>
           {canOpenRoles && onOpenRoles ? (
@@ -375,6 +471,7 @@ export function UsersPanel({
                 dir="ltr"
                 required
                 minLength={8}
+                maxLength={128}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
@@ -386,7 +483,7 @@ export function UsersPanel({
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                {roles.map((r) => (
+                {assignableRoles.map((r) => (
                   <option key={r.slug} value={r.slug}>
                     {r.name}{r.isSystem ? "" : " (سفارشی)"}
                   </option>
@@ -395,7 +492,11 @@ export function UsersPanel({
             </label>
           </div>
           <div className="mt-4">
-            <button type="submit" className="kprc-adm-btn-primary" disabled={submitting}>
+            <button
+              type="submit"
+              className="kprc-adm-btn-primary"
+              disabled={submitting || assignableRoles.length === 0}
+            >
               {submitting ? "در حال ایجاد..." : "ایجاد کاربر"}
             </button>
           </div>
@@ -424,6 +525,11 @@ export function UsersPanel({
               ) : (
                 users.map((u) => {
                   const isSelf = u.id === currentUserId;
+                  const targetRoleDef = roleMap.get(u.role);
+                  const canManageTarget =
+                    !isSelf &&
+                    (!targetRoleDef || !exceedsActorPermissions(actorPermissions, targetRoleDef.permissions));
+                  const isResettingThis = resetUserId === u.id;
                   return (
                     <tr key={u.id}>
                       <td className="font-bold">
@@ -431,18 +537,21 @@ export function UsersPanel({
                       </td>
                       <td dir="ltr">{u.username}</td>
                       <td>
-                        <select
-                          className="kprc-adm-input max-w-52"
-                          disabled={isSelf}
-                          value={u.role}
-                          onChange={(e) => patchUser(u.id, { role: e.target.value })}
-                        >
-                          {roles.map((r) => (
-                            <option key={r.slug} value={r.slug}>
-                              {r.name}{r.isSystem ? "" : " (سفارشی)"}
-                            </option>
-                          ))}
-                        </select>
+                        {canManageTarget ? (
+                          <select
+                            className="kprc-adm-input max-w-52"
+                            value={u.role}
+                            onChange={(e) => patchUser(u.id, { role: e.target.value })}
+                          >
+                            {assignableRoles.map((r) => (
+                              <option key={r.slug} value={r.slug}>
+                                {r.name}{r.isSystem ? "" : " (سفارشی)"}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span>{u.roleName}</span>
+                        )}
                       </td>
                       <td>
                         <span className={`kprc-adm-status ${u.isActive ? "is-ok" : "is-warn"}`}>
@@ -450,24 +559,67 @@ export function UsersPanel({
                         </span>
                       </td>
                       <td className="is-end">
-                        <div className="kprc-adm-row-acts justify-end">
-                          {!isSelf ? (
-                            <>
-                              <button
-                                type="button"
-                                className="kprc-adm-act-btn"
-                                onClick={() => patchUser(u.id, { isActive: !u.isActive })}
-                              >
-                                {u.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
-                              </button>
-                              <button
-                                type="button"
-                                className="kprc-adm-act-btn is-danger"
-                                onClick={() => removeUser(u)}
-                              >
-                                حذف
-                              </button>
-                            </>
+                        <div className="kprc-adm-row-acts justify-end" style={{ flexWrap: "wrap" }}>
+                          {canManageTarget ? (
+                            isResettingThis ? (
+                              <>
+                                <input
+                                  type="password"
+                                  dir="ltr"
+                                  className="kprc-adm-input max-w-36"
+                                  placeholder="رمز جدید (۸+)"
+                                  minLength={8}
+                                  maxLength={128}
+                                  value={resetPass}
+                                  onChange={(e) => setResetPass(e.target.value)}
+                                />
+                                <button
+                                  type="button"
+                                  className="kprc-adm-act-btn"
+                                  disabled={resetting}
+                                  onClick={() => submitResetPassword(u.id)}
+                                >
+                                  {resetting ? "..." : "ثبت رمز"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="kprc-adm-act-btn"
+                                  onClick={() => {
+                                    setResetUserId(null);
+                                    setResetPass("");
+                                  }}
+                                >
+                                  انصراف
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className="kprc-adm-act-btn"
+                                  onClick={() => {
+                                    setResetUserId(u.id);
+                                    setResetPass("");
+                                  }}
+                                >
+                                  بازنشانی رمز
+                                </button>
+                                <button
+                                  type="button"
+                                  className="kprc-adm-act-btn"
+                                  onClick={() => patchUser(u.id, { isActive: !u.isActive })}
+                                >
+                                  {u.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="kprc-adm-act-btn is-danger"
+                                  onClick={() => removeUser(u)}
+                                >
+                                  حذف
+                                </button>
+                              </>
+                            )
                           ) : (
                             <span className="kprc-adm-sub">—</span>
                           )}

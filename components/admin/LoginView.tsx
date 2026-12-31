@@ -14,7 +14,7 @@ export function LoginView({
   onNotify: (msg: string, kind: "success" | "error") => void;
   toastNode: React.ReactNode;
 }) {
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -69,6 +69,7 @@ export function LoginView({
               type="text"
               dir="ltr"
               autoComplete="username"
+              placeholder="نام کاربری"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required

@@ -4,9 +4,12 @@ import {
   canViewCollection,
   forbiddenResponse,
   requireAdmin,
+  verifySameOrigin,
 } from "@/lib/cms/auth";
 import { COLLECTION_MAP, isValidCollection } from "@/lib/cms/collections";
-import { listItems, createItem, logAudit } from "@/lib/cms/repo";
+import { getClientIp } from "@/lib/cms/rate-limit";
+import { countItems, createItem, listItems, logAudit } from "@/lib/cms/repo";
+import { validateItemPayload } from "@/lib/cms/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,19 +31,38 @@ export async function GET(
 
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") ?? undefined;
-  const items = listItems(collection, {
+  const status = searchParams.get("status") ?? undefined;
+  const rawLimit = Number(searchParams.get("limit") ?? 50);
+  const rawOffset = Number(searchParams.get("offset") ?? 0);
+  const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.trunc(rawLimit), 1), 300) : 50;
+  const offset = Number.isFinite(rawOffset) ? Math.max(Math.trunc(rawOffset), 0) : 0;
+
+  const data = listItems(collection, {
     activeOnly: false,
     q,
-    limit: 300,
+    status,
+    limit,
+    offset,
     orderByDate: collection === "events" || collection === "auctions",
   });
-  return NextResponse.json({ data: items });
+  const total = countItems(collection, { activeOnly: false, q, status });
+
+  return NextResponse.json({
+    data,
+    total,
+    limit,
+    offset,
+    hasMore: offset + data.length < total,
+  });
 }
 
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ collection: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
@@ -52,24 +74,28 @@ export async function POST(
     return forbiddenResponse("شما مجوز ایجاد یا ویرایش در این بخش را ندارید.");
   }
 
+  let rawBody: Record<string, unknown>;
   try {
-    const body = (await req.json()) as Record<string, unknown>;
-    const title = String(body.title ?? "").trim();
-    if (!title) {
-      return NextResponse.json({ error: "عنوان الزامی است." }, { status: 400 });
+    const parsed = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "ساختار JSON نامعتبر است." }, { status: 400 });
     }
+    rawBody = parsed as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "ساختار JSON نامعتبر است." }, { status: 400 });
+  }
 
+  const checked = validateItemPayload(collection, rawBody, "create");
+  if (!checked.ok) {
+    return NextResponse.json({ error: checked.error }, { status: 400 });
+  }
+
+  try {
+    const meta = COLLECTION_MAP.get(collection);
     const created = createItem(collection, {
-      slug: body.slug ? String(body.slug) : null,
-      title,
-      subtitle: body.subtitle ? String(body.subtitle) : null,
-      summary: body.summary ? String(body.summary) : null,
-      body: (body.body && typeof body.body === "object" ? body.body : {}) as Record<string, unknown>,
-      image: body.image ? String(body.image) : null,
-      status: body.status ? String(body.status) : undefined,
-      priority: body.priority !== undefined ? Number(body.priority) : 0,
-      isFeatured: Boolean(body.isFeatured),
-      createdAt: body.createdAt ? String(body.createdAt) : undefined,
+      ...checked.data,
+      title: checked.data.title!,
+      status: checked.data.status ?? meta?.defaultStatus,
     });
 
     logAudit({
@@ -77,7 +103,8 @@ export async function POST(
       action: "ITEM_CREATE",
       entityType: collection,
       entityId: created.id,
-      summary: `ایجاد «${created.title}» در ${COLLECTION_MAP.get(collection)?.label ?? collection}`,
+      summary: `ایجاد «${created.title}» در ${meta?.label ?? collection}`,
+      ip: getClientIp(req),
     });
 
     return NextResponse.json({ ok: true, data: created }, { status: 201 });

@@ -5,8 +5,10 @@ import {
   canRestoreTrash,
   forbiddenResponse,
   requireAdmin,
+  verifySameOrigin,
 } from "@/lib/cms/auth";
 import { COLLECTION_MAP, isValidCollection } from "@/lib/cms/collections";
+import { getClientIp } from "@/lib/cms/rate-limit";
 import { getItem, logAudit, purgeItem, restoreItem } from "@/lib/cms/repo";
 
 export const runtime = "nodejs";
@@ -14,9 +16,12 @@ export const dynamic = "force-dynamic";
 
 /** POST restores a soft-deleted item back into its collection. */
 export async function POST(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ collection: string; id: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
@@ -38,15 +43,19 @@ export async function POST(
     entityType: collection,
     entityId: id,
     summary: `بازیابی «${existing?.title ?? id}» از سطل زباله (${COLLECTION_MAP.get(collection)?.label ?? collection})`,
+    ip: getClientIp(req),
   });
   return NextResponse.json({ ok: true });
 }
 
-/** DELETE permanently purges an item. */
+/** DELETE permanently purges an item that is already in the recycle bin. */
 export async function DELETE(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ collection: string; id: string }> },
 ) {
+  const csrfErr = verifySameOrigin(req);
+  if (csrfErr) return csrfErr;
+
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
@@ -60,7 +69,7 @@ export async function DELETE(
 
   const existing = getItem(collection, id, { includeDeleted: true });
   const ok = purgeItem(collection, id);
-  if (!ok) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
+  if (!ok) return NextResponse.json({ error: "مورد در سطل زباله یافت نشد." }, { status: 404 });
 
   logAudit({
     user: auth.user,
@@ -68,6 +77,7 @@ export async function DELETE(
     entityType: collection,
     entityId: id,
     summary: `حذف دائم «${existing?.title ?? id}» از ${COLLECTION_MAP.get(collection)?.label ?? collection}`,
+    ip: getClientIp(req),
   });
   return NextResponse.json({ ok: true });
 }
