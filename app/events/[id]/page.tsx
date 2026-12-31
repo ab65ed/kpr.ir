@@ -1,11 +1,11 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/PageShell";
 import { Icon } from "@/components/Icon";
 import { RichText } from "@/components/RichText";
 import { BackButton } from "@/components/BackButton";
 import { asset } from "@/lib/assets";
-import { getEvent, getEvents } from "@/lib/api";
+import { getEvent, getEvents, getPageHeaders } from "@/lib/api";
 import { parseEditorContent } from "@/lib/api";
 import {
   formatJalaliFull,
@@ -37,8 +37,14 @@ export default async function EventDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [event, all] = await Promise.all([getEvent(id), getEvents()]);
+  const [event, all, headers] = await Promise.all([
+    getEvent(id),
+    getEvents(),
+    getPageHeaders(),
+  ]);
   if (!event) notFound();
+  const h = headers.events;
+  const bgUrl = h.image ? asset(h.image) : "";
 
   // related: same category as current (null matches null), excluding self,
   // newest first — up to 4 to fill the reference dg-imagebox row.
@@ -68,17 +74,24 @@ export default async function EventDetailPage({
 
   return (
     <PageShell stretch wrapperClass="w-full flex flex-col items-stretch">
-      <div className="page-title-bg">
+      <div
+        className="page-title-bg"
+        style={
+          bgUrl
+            ? ({ "--page-title-img": `url("${bgUrl}")` } as React.CSSProperties)
+            : undefined
+        }
+      >
         <div id="page-title" className="page-title dark medium">
           <div className="container page-title-container page-title-column-center">
             <div className="center">
               <div className="center-v">
                 <div className="title-area">
                   <span className="kprc-title-en kprc-title-en--light kprc-title-en--center" lang="en">
-                    KPRC NEWSROOM · REPORT
+                    {h.en || "KPRC NEWSROOM · REPORT"}
                   </span>
                   <h2 className="main-title bold mt-2">
-                    رویدادهای <span>پتروپالایش کنگان</span>
+                    {h.title || "رویدادهای پتروپالایش کنگان"}
                   </h2>
                   <nav
                     className="pagetitle-breadcrumbs-box"

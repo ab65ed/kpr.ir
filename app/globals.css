@@ -1739,7 +1739,7 @@ small.title-en span { position: absolute; right: 0; transform: rotate(-90deg); f
     var(--kprc-veil-guard),
     var(--kprc-veil-diag),
     var(--kprc-veil-glow),
-    url("/images/events.png") center / cover no-repeat;
+    var(--page-title-img, url("/images/events.png")) center / cover no-repeat;
   border-bottom: 1px solid rgba(110, 231, 183, 0.28);
 }
 .page-title { position: relative; z-index: 1; margin-top: 0; margin-bottom: 0; }

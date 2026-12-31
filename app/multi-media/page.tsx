@@ -13,9 +13,10 @@ export const dynamic = "force-dynamic";
 export default async function MultiMediaPage() {
   const [media, headers] = await Promise.all([getMedia(), getPageHeaders()]);
   const h = headers.multiMedia;
-  const items = [...media].reverse().map((m) => ({
+  const items = media.map((m) => ({
     id: m.id,
     title: m.title,
+    description: m.description ?? "",
     image: m.image,
     createdAt: m.createdAt ?? "",
   }));

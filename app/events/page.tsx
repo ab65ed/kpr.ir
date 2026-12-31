@@ -20,14 +20,24 @@ function PageTitle({
   en,
   title,
   subtitle,
+  image,
 }: {
   current: string;
   en: string;
   title: string;
   subtitle: string;
+  image?: string;
 }) {
+  const bgUrl = image ? asset(image) : "";
   return (
-    <div className="page-title-bg">
+    <div
+      className="page-title-bg"
+      style={
+        bgUrl
+          ? ({ "--page-title-img": `url("${bgUrl}")` } as React.CSSProperties)
+          : undefined
+      }
+    >
       <div id="page-title" className="page-title dark medium">
         <div className="container page-title-container page-title-column-center">
           <div className="center">
@@ -120,6 +130,7 @@ export default async function EventsPage({
         en={h.en || "KPRC NEWSROOM & EVENTS"}
         title={h.title}
         subtitle={h.subtitle || ""}
+        image={h.image}
       />
 
       <div className="kprc-ev-shell">

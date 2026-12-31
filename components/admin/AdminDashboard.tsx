@@ -114,7 +114,10 @@ const PAYLOAD_KEY_LABELS: Record<string, string> = {
   context: "زمینه همکاری",
   jobId: "شناسه شغل",
   auctionId: "شناسه آگهی",
+  auctionNumber: "شماره آگهی",
+  auctionSubject: "موضوع آگهی",
   nationalCode: "کد ملی",
+  nationalID: "کد / شناسه ملی",
   economicCode: "کد اقتصادی",
   address: "نشانی",
 };

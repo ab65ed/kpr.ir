@@ -22,6 +22,7 @@ export function Footer({
     .split(/\s+-\s+/)
     .map((p) => p.trim())
     .filter(Boolean);
+  const email = (footer.email || contact?.email || "").trim();
   const quickLinks = footer.quickLinks ?? [];
   const usefulLinks = footer.usefulLinks ?? [];
 
@@ -121,6 +122,24 @@ export function Footer({
                         </div>
                       </div>
                     </div>
+                    {email ? (
+                      <div className="kprc-footer-contact-item">
+                        <span className="kprc-footer-contact-icon" aria-hidden="true">
+                          <Icon name="mail" />
+                        </span>
+                        <div>
+                          <span className="kprc-footer-contact-label">پست الکترونیک</span>
+                          <a
+                            className="kprc-footer-contact-val"
+                            href={`mailto:${email}`}
+                            title={email}
+                            dir="ltr"
+                          >
+                            {email}
+                          </a>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </div>

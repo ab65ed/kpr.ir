@@ -11,7 +11,15 @@ import { useToast } from "./Toast";
  * The bid-info form on the auction detail page. POSTs to the same
  * /AuctionBid endpoint the live site calls, with the same field names.
  */
-export function AuctionBidForm() {
+export function AuctionBidForm({
+  auctionId,
+  auctionNumber,
+  auctionSubject,
+}: {
+  auctionId?: string;
+  auctionNumber?: string;
+  auctionSubject?: string;
+} = {}) {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -46,6 +54,9 @@ export function AuctionBidForm() {
     setSending(true);
     const body = new FormData();
     body.append("formType", "auction_bid");
+    if (auctionId) body.append("auctionId", auctionId);
+    if (auctionNumber) body.append("auctionNumber", auctionNumber);
+    if (auctionSubject) body.append("auctionSubject", auctionSubject);
     body.append("fullName", fullName.trim());
     body.append("companyName", companyName.trim());
     body.append("phoneNumber", phoneNumber.trim());

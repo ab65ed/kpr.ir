@@ -12,12 +12,12 @@ export default async function AuctionPage() {
   return (
     <PageShell stretch minH breadcrumbs={["مناقصات و مزایدات"]}>
       <PageHero
-        image={h.image || "/images/multimedia.png"}
+        image={h.image || "/images/phases.png"}
         title={h.title}
         subtitle={h.subtitle}
         en={h.en}
       />
-      <AuctionBoard auctions={auctions} />
+      <AuctionBoard auctions={auctions} sectionTitle={h.sectionTitle} />
     </PageShell>
   );
 }

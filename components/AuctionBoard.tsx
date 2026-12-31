@@ -29,7 +29,13 @@ const UNIT_LABELS: Record<string, string> = {
  * Calm Swiss enterprise procurement board for /auction.
  * Clicking a row opens /auction/[id]; clicking the subject button opens the rich-text preview modal.
  */
-export function AuctionBoard({ auctions }: { auctions: Auction[] }) {
+export function AuctionBoard({
+  auctions,
+  sectionTitle,
+}: {
+  auctions: Auction[];
+  sectionTitle?: string;
+}) {
   const [type, setType] = useState<AuctionType>("TENDER");
   const [selected, setSelected] = useState<Auction | null>(null);
   const router = useRouter();
@@ -57,7 +63,7 @@ export function AuctionBoard({ auctions }: { auctions: Auction[] }) {
 
   return (
     <div className="kprc-port-shell kprc-rv">
-      <SectionTitle>فهرست رسمی مناقصات و مزایدات</SectionTitle>
+      <SectionTitle>{sectionTitle || "فهرست رسمی مناقصات و مزایدات"}</SectionTitle>
 
       <div className="kprc-auc-toolbar">
         <div

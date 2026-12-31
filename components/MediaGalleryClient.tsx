@@ -8,6 +8,7 @@ import { formatJalali } from "@/lib/jalali";
 export type GalleryMediaItem = {
   id: string;
   title: string;
+  description?: string;
   image: string;
   createdAt: string;
 };
@@ -263,7 +264,14 @@ export function MediaGalleryClient({
               <div className="kprc-gal-stage-foot">
                 <div className="kprc-gal-stage-caption">
                   <span className="kprc-gal-stage-accent" aria-hidden="true" />
-                  <h3 className="kprc-gal-stage-title">{activeItem.title}</h3>
+                  <div>
+                    <h3 className="kprc-gal-stage-title">{activeItem.title}</h3>
+                    {activeItem.description?.trim() ? (
+                      <p className="text-xs text-white/80 m-0 mt-1 line-clamp-2">
+                        {activeItem.description.trim()}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
                 <div className="kprc-gal-stage-actions">
                   <button
@@ -407,7 +415,10 @@ export function MediaGalleryClient({
               <span className="kprc-gal-lb-date">
                 {formatJalali(lbItem.createdAt)}
               </span>
-              <span className="kprc-gal-lb-title">{lbItem.title}</span>
+              <span className="kprc-gal-lb-title">
+                {lbItem.title}
+                {lbItem.description?.trim() ? ` — ${lbItem.description.trim()}` : ""}
+              </span>
             </div>
 
             <div className="kprc-gal-lb-tools">

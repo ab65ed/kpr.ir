@@ -16,6 +16,7 @@ import type {
   Status,
 } from "./types";
 import { listItems, getItem, getSetting } from "./cms/repo";
+import { asset } from "./assets";
 
 function str(v: unknown, fallback = ""): string {
   return typeof v === "string" ? v : v != null ? String(v) : fallback;
@@ -54,7 +55,7 @@ export async function getHeroSlides(): Promise<HeroSlideItem[]> {
     const href = str(r.body.link);
     return {
       id: r.id,
-      img: r.image ?? "/images/about-us-1.jpg",
+      img: asset(r.image) || "/images/about-us-1.jpg",
       title: [r.title, accent, after],
       desc: r.summary ?? "",
       cta: label && href ? { label, href } : undefined,
@@ -78,13 +79,8 @@ export type ContactFullInfo = ContactUsInfo & {
   workingHours?: string;
 };
 
-// Editorial policy: electronic services live in footer quick links, not the top bar.
-const HEADER_HIDDEN_HREFS = new Set(["/e-service"]);
-
 export async function getNavLinks(): Promise<NavLinkItem[]> {
-  return (getSetting<NavLinkItem[]>("nav") ?? []).filter(
-    (item) => !HEADER_HIDDEN_HREFS.has(item.href),
-  );
+  return getSetting<NavLinkItem[]>("nav") ?? [];
 }
 
 export async function getFooter(): Promise<FooterFullInfo> {
@@ -101,12 +97,11 @@ export async function getFooter(): Promise<FooterFullInfo> {
       quickLinks: [],
       usefulLinks: [],
     };
-  const quickLinks = [...(footer.quickLinks ?? [])];
-  if (!quickLinks.some((l) => l.href === "/e-service")) {
-    quickLinks.push({ title: "خدمات الکترونیک", href: "/e-service" });
-  }
-  const usefulLinks = (footer.usefulLinks ?? []).filter((l) => l.href !== "/e-service");
-  return { ...footer, quickLinks, usefulLinks };
+  return {
+    ...footer,
+    quickLinks: [...(footer.quickLinks ?? [])],
+    usefulLinks: [...(footer.usefulLinks ?? [])],
+  };
 }
 
 export async function getContactUs(): Promise<ContactFullInfo> {

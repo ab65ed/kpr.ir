@@ -1,11 +1,11 @@
-﻿import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import { PageShell } from "@/components/PageShell";
 import { PageHero } from "@/components/PageHero";
 import { SectionTitle } from "@/components/SectionTitle";
 import { Icon } from "@/components/Icon";
 import { RichText } from "@/components/RichText";
 import { AuctionBidForm } from "@/components/AuctionBidForm";
-import { getAuction } from "@/lib/api";
+import { getAuction, getPageHeaders } from "@/lib/api";
 import { asset } from "@/lib/assets";
 import { formatJalali } from "@/lib/jalali";
 import { AUCTION_TYPE_LABELS } from "@/lib/types";
@@ -35,10 +35,14 @@ export default async function AuctionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const auction = await getAuction(id);
+  const [auction, headers] = await Promise.all([
+    getAuction(id),
+    getPageHeaders(),
+  ]);
 
   if (!auction) notFound();
 
+  const h = headers.auction;
   const typeLabel = AUCTION_TYPE_LABELS[auction.type] ?? "مناقصه";
 
   const infoRows = [
@@ -75,10 +79,10 @@ export default async function AuctionDetailPage({
       breadcrumbs={["مناقصات و مزایدات", `${typeLabel} شماره ${auction.number}`]}
     >
       <PageHero
-        image="/images/multimedia.png"
+        image={h.image || "/images/phases.png"}
         title={`آگهی ${typeLabel} شماره ${auction.number}`}
         subtitle={auction.subject}
-        en="Procurement Details"
+        en={h.en || "Procurement Details"}
       />
 
       <div className="kprc-port-shell">
@@ -181,7 +185,11 @@ export default async function AuctionDetailPage({
 
         <section className="flex flex-col gap-6 kprc-rv" aria-label="فرم ارسال اطلاعات شرکت‌کننده">
           <SectionTitle>فرم ارسال اطلاعات شرکت‌کننده</SectionTitle>
-          <AuctionBidForm />
+          <AuctionBidForm
+            auctionId={auction.id}
+            auctionNumber={auction.number}
+            auctionSubject={auction.subject}
+          />
         </section>
       </div>
     </PageShell>
