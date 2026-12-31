@@ -17,7 +17,7 @@ export async function GET(
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
   if (id) {
-    const item = getItem(collection, id);
+    const item = getItem(collection, id, { activeOnly: true });
     if (!item) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
     return NextResponse.json({ data: item });
   }

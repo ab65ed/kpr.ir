@@ -59,27 +59,50 @@ npx next start -p 3002 -H 127.0.0.1
 mkdir -p /backups/kprc
 sqlite3 data/kprc-cms.sqlite ".backup '/backups/kprc/kprc-cms-$(date +%F).sqlite'"
 
-# بکاپ از فایل‌های آپلودشده و پیوست فرم‌ها
-tar -czf "/backups/kprc/uploads-$(date +%F).tar.gz" data/uploads
+# بکاپ از فایل‌های رسانه عمومی و پیوست‌های محرمانه فرم‌ها
+tar -czf "/backups/kprc/uploads-$(date +%F).tar.gz" data/uploads data/private-uploads
 ```
 
 ### بازیابی (Restore)
 1. سرویس Next.js را متوقف کنید.
 2. فایل‌های قدیمی `data/kprc-cms.sqlite`، `data/kprc-cms.sqlite-wal` و `data/kprc-cms.sqlite-shm` را حذف یا جابه‌جا کنید.
-3. فایل بکاپ را در `data/kprc-cms.sqlite` قرار داده و آرشیو `data/uploads/` را استخراج کنید.
+3. فایل بکاپ را در `data/kprc-cms.sqlite` قرار داده و آرشیو `data/uploads/` و `data/private-uploads/` را استخراج کنید.
 4. سرویس Next.js را مجدداً اجرا کنید.
 
 > پوشه `data/` به‌طور کامل در `.gitignore` قرار دارد تا هیچ‌گاه دیتابیس، فایل‌های آپلودشده یا اطلاعات ورود به مخزن گیت وارد نشوند.
 
 ---
 
-## ۵. معماری امنیتی پیاده‌سازی‌شده
+## ۵. تنظیم پیشنهادی Reverse Proxy (Nginx)
+
+برای جلوگیری از جعل هدر `X-Forwarded-For` (که مبنای Rate Limiting است) و پشتیبانی از آپلود فایل تا `10 MB`، تنظیم زیر توصیه می‌شود:
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name kpr-co.com www.kpr-co.com;
+    client_max_body_size 15M;
+
+    location / {
+        proxy_pass http://127.0.0.1:3002;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+---
+
+## ۶. معماری امنیتی پیاده‌سازی‌شده
 
 ### الف) احراز هویت و کنترل دسترسی (`lib/cms/auth.ts`)
 - **هش رمز عبور:** استفاده از `crypto.scryptSync` با Salt تصادفی ۱۶ بایتی و مقایسه مقاوم در برابر Timing Attack (`crypto.timingSafeEqual`).
-- **مدیریت نشست:** تولید توکن تصادفی ۳۲ بایتی، ذخیره هش `SHA-256` توکن در دیتابیس، اعتبار ۱۲ ساعته، کوکی `HttpOnly` و `SameSite=Lax` (و `Secure` هنگام `KPRC_SECURE_COOKIE=1`).
+- **مدیریت نشست:** تولید توکن تصادفی ۳۲ بایتی، ذخیره هش `SHA-256` توکن در دیتابیس، اعتبار ۱۲ ساعته، کوکی `HttpOnly` و `SameSite=Lax` (فلگ `Secure` به‌صورت پیش‌فرض در `NODE_ENV=production` فعال است و تنها در تست محلی HTTP می‌توان با `KPRC_SECURE_COOKIE=0` غیرفعالش کرد).
 - **محدودیت نرخ (Rate Limiting):**
-  - ورود (`/api/auth/login`): حداکثر **۵ تلاش ناموفق در ۱۵ دقیقه** به ازای هر `IP:username` (`429 Too Many Requests`).
+  - ورود (`/api/auth/login`): حداکثر **۵ تلاش ناموفق در ۱۵ دقیقه به ازای هر `IP:username`** و **۲۰ تلاش ناموفق در ۱۵ دقیقه به ازای هر IP** برای جلوگیری از Password Spraying (`429 Too Many Requests`).
   - ثبت فرم‌های عمومی (`/api/submissions`): حداکثر **۲۰ درخواست در ۱۰ دقیقه** به ازای هر IP.
 
 ### ب) هدرهای امنیتی و CSP (`next.config.ts`)
@@ -95,8 +118,8 @@ tar -czf "/backups/kprc/uploads-$(date +%F).tar.gz" data/uploads
 - **`Referrer-Policy: strict-origin-when-cross-origin`**
 - **`Permissions-Policy: camera=(), microphone=(), geolocation=()`**
 
-### پ) امنیت آپلود و سرو فایل (`lib/cms/uploads.ts` و `app/api/uploads/[name]/route.ts`)
-- محدودیت حجم فایل: **`10 MB`**
-- لیست سفید پسوندها: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.svg`, `.pdf`, `.doc`, `.docx`
-- جلوگیری از Path Traversal با `path.basename()` و رد کردن مسیرهای شامل `..`
-- ایزوله‌سازی فایل‌های `SVG` با هدر `Content-Security-Policy: default-src 'none'; sandbox` هنگام سرو
+### پ) امنیت آپلود و ایزوله‌سازی فایل‌های خصوصی (`lib/cms/uploads.ts`)
+- محدودیت حجم فایل: **`10 MB`** و اعتبارسنجی دوگانه پسوند + **امضای باینری فایل (Magic Bytes)**.
+- فایل‌های عمومی CMS در `data/uploads/` ذخیره و از `/api/uploads/[name]` سرو می‌شوند (فایل‌های `SVG` با هدر `Content-Security-Policy: default-src 'none'; sandbox` ایزوله می‌شوند).
+- پیوست‌های محرمانه فرم‌های مخاطبان (رزومه، روزنامه رسمی، فیش واریزی) بدون اجازه آپلود `SVG` و پس از اعتبارسنجی کامل فرم در `data/private-uploads/` ذخیره شده و منحصراً از مسیر محافظت‌شده `/api/admin/submissions/file/[name]` با احراز هویت، بررسی RBAC و هدر `Cache-Control: private, no-store` ارائه می‌شوند.
+- جلوگیری از Path Traversal با `path.basename()` و رد کردن مسیرهای شامل `..`.

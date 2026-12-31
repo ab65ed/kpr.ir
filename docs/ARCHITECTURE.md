@@ -94,7 +94,7 @@ sequenceDiagram
 ### ت) گرافیک، بافت و آیکون‌ها
 - `GrungeTexture.tsx`: تولید رویه‌ای (Procedural Canvas) بافت نقطه‌ای گرانج با بذر ثابت (`seed=7`) و تزریق آن به متغیرهای CSS.
 - `Icon.tsx` و `icons-data.ts`: مجموعه آیکون‌های SVG درونی (بدون وابستگی به فونت آیکون خارجی).
-- `ScalesFrame.tsx`، `scales-with-image-demo.tsx`، `ui/scales.tsx`: قاب‌های معماری هاشورخورده برای پرتره مدیرعامل، گواهینامه‌ها و تندیس‌ها.
+- `ScalesFrame.tsx`، `ManagerNoteShowcase.tsx`، `ui/scales.tsx`: قاب‌های معماری هاشورخورده برای پرتره مدیرعامل (صفحه اصلی و صفحه پیام)، گواهینامه‌ها و تندیس‌ها.
 - `MapBox.tsx`: امبد نقشه OpenStreetMap در صفحه تماس با ما.
 
 ### ث) دیاگرام‌های اختصاصی (ثابت در کد)
@@ -104,9 +104,15 @@ sequenceDiagram
 - `IntroMapPanel.tsx`: نقشه جغرافیایی موقعیت مجتمع کنگان در صفحه معرفی.
 
 ### ج) کامپوننت‌های پنل مدیریت (`components/admin/`)
-- `AdminDashboard.tsx`: داشبورد اصلی مدیریت شامل صفحه ورود، نمای کلی آماری، جداول CRUD برای ۲۳ کلکسیون، مودال ویرایشگر، صندوق فرم‌ها، کتابخانه آپلود و بخش امنیت.
+- `AdminDashboard.tsx`: پوسته اصلی داشبورد شامل ناوبری سایدبار، نمای کلی آماری و جداول CRUD برای ۲۳ کلکسیون.
+- `LoginView.tsx`: صفحه احراز هویت مدیران.
+- `ItemEditorModal.tsx`: مودال ویرایشگر پویا برای ۲۳ کلکسیون محتوایی.
+- `SubmissionsPanel.tsx`: صندوق فرم‌های ارسالی (`SubmissionsPanel`) و مودال جزئیات با لینک دانلود چندپیوسته محافظت‌شده (`SubmissionDetailModal`) منطبق با RBAC هر نقش.
+- `MediaPanel.tsx`: کتابخانه رسانه با پشتیبانی Drag & Drop و کپی لینک.
+- `SecurityPanel.tsx`: فرم تغییر رمز عبور کاربر جاری.
 - `SettingsFormEditor.tsx`: ویرایشگر فرم‌محور (به‌همراه سوئیچ حالت JSON پیشرفته) برای ۹ بخش تنظیمات سایت.
 - `EnterprisePanels.tsx`: پنل‌های سطل زباله (`TrashPanel`)، گزارش ممیزی (`AuditPanel`) و مدیریت کاربران و نقش‌ها (`UsersPanel`).
+- `types.ts`: تایپ‌ها، برچسب‌ها و توابع کمکی مشترک پنل مدیریت.
 
 ---
 

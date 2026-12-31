@@ -217,7 +217,7 @@ export async function getEvents(): Promise<EventItem[]> {
 }
 
 export async function getEvent(id: string): Promise<EventItem | undefined> {
-  const r = getItem("events", id);
+  const r = getItem("events", id, { activeOnly: true });
   if (!r) return undefined;
   return {
     id: r.id,
@@ -266,7 +266,7 @@ export async function getJobs(): Promise<Job[]> {
 }
 
 export async function getJob(id: string): Promise<Job | undefined> {
-  const r = getItem("jobs", id);
+  const r = getItem("jobs", id, { activeOnly: true });
   if (!r) return undefined;
   return {
     id: r.id,
@@ -307,7 +307,7 @@ export async function getAuctions(type?: AuctionType): Promise<Auction[]> {
 }
 
 export async function getAuction(id: string): Promise<Auction | undefined> {
-  const r = getItem("auctions", id);
+  const r = getItem("auctions", id, { activeOnly: true });
   if (!r) return undefined;
   return {
     id: r.id,

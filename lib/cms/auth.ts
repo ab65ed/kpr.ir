@@ -19,6 +19,19 @@ export const VALID_ROLES = new Set<string>(Object.keys(ROLE_LABELS));
 const HR_COLLECTIONS = new Set<string>(["jobs", "job_benefits", "events", "announcements"]);
 const PROCUREMENT_COLLECTIONS = new Set<string>(["auctions", "events", "announcements"]);
 
+export const ALL_SUBMISSION_TYPES = [
+  "contact",
+  "survey",
+  "resume",
+  "invite_company",
+  "auction_bid",
+] as const;
+
+export type SubmissionType = (typeof ALL_SUBMISSION_TYPES)[number];
+
+const HR_SUBMISSIONS = new Set<string>(["resume"]);
+const PROCUREMENT_SUBMISSIONS = new Set<string>(["auction_bid", "invite_company"]);
+
 export function canManageUsers(role: string): boolean {
   return role === "admin";
 }
@@ -33,6 +46,27 @@ export function canEditSettings(role: string): boolean {
 
 export function canEditSubmissions(role: string): boolean {
   return role !== "viewer";
+}
+
+export function allowedSubmissionTypes(role: string): SubmissionType[] {
+  if (role === "admin" || role === "editor" || role === "viewer") {
+    return [...ALL_SUBMISSION_TYPES];
+  }
+  if (role === "hr") return ["resume"];
+  if (role === "procurement") return ["auction_bid", "invite_company"];
+  return [];
+}
+
+export function canAccessSubmissionType(role: string, formType: string): boolean {
+  if (role === "admin" || role === "editor" || role === "viewer") return true;
+  if (role === "hr") return HR_SUBMISSIONS.has(formType);
+  if (role === "procurement") return PROCUREMENT_SUBMISSIONS.has(formType);
+  return false;
+}
+
+export function canEditSubmissionType(role: string, formType: string): boolean {
+  if (role === "viewer") return false;
+  return canAccessSubmissionType(role, formType);
 }
 
 export function canUpload(role: string): boolean {
@@ -354,7 +388,9 @@ export function deleteAdminUser(id: string, actorId: string): { ok: true } | { o
 }
 
 export function secureCookieOptions(expiresAt: string) {
-  const isHttps = process.env.KPRC_SECURE_COOKIE === "1";
+  const envVal = process.env.KPRC_SECURE_COOKIE;
+  const isHttps =
+    envVal !== undefined ? envVal === "1" : process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
     sameSite: "lax" as const,

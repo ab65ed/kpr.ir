@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { HeroSlider } from "@/components/HeroSlider";
-import ScalesWithImageDemo from "@/components/scales-with-image-demo";
+import ManagerNoteShowcase from "@/components/ManagerNoteShowcase";
 import { CounterBand } from "@/components/CounterBand";
 import { BackTop } from "@/components/BackTop";
 import { Icon } from "@/components/Icon";
@@ -58,7 +58,7 @@ export default async function HomePage() {
     >
       <HeroSlider slides={slides} />
 
-      <ScalesWithImageDemo note={managerNote.note} />
+      <ManagerNoteShowcase note={managerNote.note} />
 
       <section
         className="kprc-news-showcase"

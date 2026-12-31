@@ -9,39 +9,47 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_ATTEMPTS = 5;
+const MAX_USER_ATTEMPTS = 5;
+const MAX_IP_ATTEMPTS = 20;
 const WINDOW_MS = 15 * 60 * 1000;
 // shortcut: in-memory login limiter (single Node process), move to Redis/KV when scaling horizontally
-const attempts = new Map<string, { count: number; resetAt: number }>();
+const userAttempts = new Map<string, { count: number; resetAt: number }>();
+const ipAttempts = new Map<string, { count: number; resetAt: number }>();
 
-function getClientKey(req: Request, username: string): string {
+function getClientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = fwd || req.headers.get("x-real-ip")?.trim() || "local";
-  return `${ip}:${username.toLowerCase()}`;
+  return fwd || req.headers.get("x-real-ip")?.trim() || "local";
 }
 
-function checkRateLimit(key: string): { allowed: true } | { allowed: false; retryAfterSec: number } {
-  const now = Date.now();
-  if (attempts.size > 500) {
-    for (const [k, v] of attempts) {
-      if (v.resetAt <= now) attempts.delete(k);
-    }
+function pruneExpired(map: Map<string, { count: number; resetAt: number }>, now: number) {
+  if (map.size <= 500) return;
+  for (const [k, v] of map) {
+    if (v.resetAt <= now) map.delete(k);
   }
-  const entry = attempts.get(key);
+}
+
+function checkBucket(
+  map: Map<string, { count: number; resetAt: number }>,
+  key: string,
+  max: number,
+): { allowed: true } | { allowed: false; retryAfterSec: number } {
+  const now = Date.now();
+  pruneExpired(map, now);
+  const entry = map.get(key);
   if (!entry || entry.resetAt <= now) return { allowed: true };
-  if (entry.count >= MAX_ATTEMPTS) {
+  if (entry.count >= max) {
     return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
   }
   return { allowed: true };
 }
 
-function recordFailure(key: string) {
+function recordBucketFailure(map: Map<string, { count: number; resetAt: number }>, key: string) {
   const now = Date.now();
-  const entry = attempts.get(key);
+  const entry = map.get(key);
   if (!entry || entry.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
+    map.set(key, { count: 1, resetAt: now + WINDOW_MS });
   } else {
-    attempts.set(key, { count: entry.count + 1, resetAt: entry.resetAt });
+    map.set(key, { count: entry.count + 1, resetAt: entry.resetAt });
   }
 }
 
@@ -58,25 +66,33 @@ export async function POST(req: Request) {
       );
     }
 
-    const key = getClientKey(req, username);
-    const gate = checkRateLimit(key);
-    if (!gate.allowed) {
+    const ip = getClientIp(req);
+    const userKey = `${ip}:${username.toLowerCase()}`;
+    const ipGate = checkBucket(ipAttempts, ip, MAX_IP_ATTEMPTS);
+    const userGate = checkBucket(userAttempts, userKey, MAX_USER_ATTEMPTS);
+    if (!ipGate.allowed || !userGate.allowed) {
+      const retryAfter = !ipGate.allowed
+        ? ipGate.retryAfterSec
+        : !userGate.allowed
+          ? userGate.retryAfterSec
+          : 60;
       return NextResponse.json(
         { error: "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید." },
-        { status: 429, headers: { "Retry-After": String(gate.retryAfterSec) } },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } },
       );
     }
 
     const user = authenticateUser(username, password);
     if (!user) {
-      recordFailure(key);
+      recordBucketFailure(userAttempts, userKey);
+      recordBucketFailure(ipAttempts, ip);
       return NextResponse.json(
         { error: "نام کاربری یا رمز عبور نادرست است." },
         { status: 401 },
       );
     }
 
-    attempts.delete(key);
+    userAttempts.delete(userKey);
     const { token, expiresAt } = createSession(user.id);
     const res = NextResponse.json({ ok: true, user });
     res.cookies.set(SESSION_COOKIE, token, secureCookieOptions(expiresAt));

@@ -18,7 +18,7 @@ const DEFAULT_NOTE: Required<CeoHighlightNote> = {
   lead: "شرکت پتروپالایش از نخستین روز، هدفش ساختن آینده‌ای درخشان برای صنعت انرژی ایران بود.",
 };
 
-export default function ScalesWithImageDemo({
+export default function ManagerNoteShowcase({
   note,
 }: {
   note?: CeoHighlightNote | null;

@@ -22,4 +22,4 @@
    - در پایان **هر درخواست**، ارزیابی صریح از طریق `apexlaya` (`laya_system_one_decide`) بر پایه معیارهای توافق‌شده (`ui_ux_clarity`, `palette_fidelity`, `ponytail_yagni`, `cohesion`) انجام شده و کارنامه امتیازدهی لایا در گزارش نهایی درج می‌شود.
 
 6. **حفظ قراردادها و راستی‌آزمایی:**
-   - معماری تک‌زبانه فارسی (`fa-IR` RTL خالص؛ بدون لایه `i18n`/`locale` بر اساس `Ponytail Ultra YAGNI`) و حفظ قراردادهای `lib/api.ts` / `lib/snapshot/*.json` به همراه راستی‌آزمایی `npx tsc --noEmit`، `npm run build` و سرور محلی (`http://localhost:3002`).
+   - معماری تک‌زبانه فارسی (`fa-IR` RTL خالص؛ بدون لایه `i18n`/`locale` بر اساس `Ponytail Ultra YAGNI`) و حفظ قراردادهای `lib/api.ts` و هسته CMS مبتنی بر `node:sqlite` (`lib/cms/*`، رندر پویا `force-dynamic`) به همراه راستی‌آزمایی `npx tsc --noEmit`، `npm run build` و سرور محلی (`http://localhost:3002`).

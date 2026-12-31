@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { createSubmission } from "@/lib/cms/repo";
-import { saveUploadedFile } from "@/lib/cms/uploads";
+import {
+  deletePrivateSubmissionFile,
+  savePrivateSubmissionFile,
+  validateUploadCandidate,
+  type ValidatedUpload,
+} from "@/lib/cms/uploads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,6 +48,7 @@ function isEmailValid(email: string): boolean {
 }
 
 export async function POST(req: Request) {
+  const writtenFiles: string[] = [];
   try {
     const gate = checkSubmissionLimit(req);
     if (!gate.allowed) {
@@ -66,40 +72,58 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "نوع فرم نامعتبر است." }, { status: 400 });
       }
 
-      const attachments: Record<string, string> = {};
+      // 1) Separate text fields and candidate files without writing to disk yet
+      const candidateFiles: { field: string; file: File }[] = [];
       for (const [k, v] of fd.entries()) {
         if (k === "formType") continue;
         if (v instanceof File) {
           if (v.size === 0) continue;
-          const saved = await saveUploadedFile(v);
-          if (!saved.ok) {
-            return NextResponse.json({ error: saved.error }, { status: 400 });
-          }
-          attachments[k] = saved.record.url;
-          if (!attachmentPath) attachmentPath = saved.record.url;
+          candidateFiles.push({ field: k, file: v });
         } else {
           payload[k] = String(v).trim();
         }
-      }
-      if (Object.keys(attachments).length > 0) {
-        payload.attachments = attachments;
       }
 
       fullName = String(payload.fullName ?? payload.name ?? payload.companyName ?? "").trim() || null;
       email = String(payload.email ?? "").trim() || null;
       phone = String(payload.phoneNumber ?? "").trim() || null;
 
+      // 2) Validate all text fields and required attachment presence before disk I/O
       if (email && !isEmailValid(email)) {
         return NextResponse.json({ error: "فرمت ایمیل معتبر نیست." }, { status: 400 });
       }
-      if (formType === "resume" && (!payload.fullName || !payload.phoneNumber || !email || !attachmentPath)) {
+      const hasAnyFile = candidateFiles.length > 0;
+      const hasNewspaper = candidateFiles.some((f) => f.field === "newspaper");
+      if (formType === "resume" && (!payload.fullName || !payload.phoneNumber || !email || !hasAnyFile)) {
         return NextResponse.json({ error: "تکمیل فیلدهای الزامی و فایل رزومه ضروری است." }, { status: 400 });
       }
-      if (formType === "invite_company" && (!payload.nationalId || !payload.economicCode || !email || !attachments.newspaper)) {
+      if (formType === "invite_company" && (!payload.nationalId || !payload.economicCode || !email || !hasNewspaper)) {
         return NextResponse.json({ error: "تکمیل اطلاعات شرکت و روزنامه رسمی ضروری است." }, { status: 400 });
       }
-      if (formType === "auction_bid" && (!payload.fullName || !payload.companyName || !payload.nationalID || !email || !attachmentPath)) {
+      if (formType === "auction_bid" && (!payload.fullName || !payload.companyName || !payload.nationalID || !email || !hasAnyFile)) {
         return NextResponse.json({ error: "تکمیل مشخصات و فیش واریزی ضروری است." }, { status: 400 });
+      }
+
+      // 3) Validate every file's size, extension (no SVG), and magic-byte signature in memory
+      const validatedFiles: { field: string; data: ValidatedUpload }[] = [];
+      for (const item of candidateFiles) {
+        const checked = await validateUploadCandidate(item.file, { allowSvg: false });
+        if (!checked.ok) {
+          return NextResponse.json({ error: checked.error }, { status: 400 });
+        }
+        validatedFiles.push({ field: item.field, data: checked.data });
+      }
+
+      // 4) All validations passed — persist attachments into private storage
+      const attachments: Record<string, string> = {};
+      for (const item of validatedFiles) {
+        const saved = await savePrivateSubmissionFile(item.data);
+        writtenFiles.push(saved.filename);
+        attachments[item.field] = saved.url;
+        if (!attachmentPath) attachmentPath = saved.url;
+      }
+      if (Object.keys(attachments).length > 0) {
+        payload.attachments = attachments;
       }
     } else {
       const body = (await req.json()) as Record<string, unknown>;
@@ -124,6 +148,9 @@ export async function POST(req: Request) {
       if (formType === "survey" && !rest.companyName) {
         return NextResponse.json({ error: "نام شرکت الزامی است." }, { status: 400 });
       }
+      if (formType === "resume" || formType === "invite_company" || formType === "auction_bid") {
+        return NextResponse.json({ error: "ارسال فایل پیوست برای این فرم الزامی است." }, { status: 400 });
+      }
     }
 
     const record = createSubmission({
@@ -140,6 +167,9 @@ export async function POST(req: Request) {
       { status: 201 },
     );
   } catch {
+    for (const filename of writtenFiles) {
+      await deletePrivateSubmissionFile(filename).catch(() => {});
+    }
     return NextResponse.json({ error: "خطا در ثبت اطلاعات فرم." }, { status: 500 });
   }
 }

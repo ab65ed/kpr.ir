@@ -21,7 +21,7 @@
 |---|---|
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | معماری فنی، نقشه کامل صفحات، جریان داده، فهرست تمام کامپوننت‌ها و ماژول‌های `lib/` |
 | [`docs/CMS-AND-ADMIN.md`](./docs/CMS-AND-ADMIN.md) | راهنمای جامع پنل `/admin`، ساختار دیتابیس SQLite، هر ۲۳ کلکسیون، ۹ تنظیم، فرم‌های CRM و ماتریس RBAC |
-| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۲ مسیر API (احراز هویت، خواندن عمومی CMS، ثبت فرم‌ها، آپلود و مدیریت ادمین) |
+| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۳ مسیر API (احراز هویت، خواندن عمومی CMS، ثبت فرم‌ها، فایل‌های عمومی/خصوصی و مدیریت ادمین) |
 | [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) | پالت رنگی برند KPRC، اصول شفافیت نوری بالا، تایپوگرافی، بافت گرانج، دسترس‌پذیری و قواعد `Ponytail Ultra` |
 | [`docs/DEPLOYMENT-AND-SECURITY.md`](./docs/DEPLOYMENT-AND-SECURITY.md) | راهنمای استقرار، متغیرهای محیطی، بکاپ و بازیابی SQLite، و معماری امنیتی و CSP |
 
@@ -39,8 +39,9 @@ flowchart LR
   AdminAPI --> Repo
   PubAPI --> Repo
   Repo --> SQLite[("data/kprc-cms.sqlite<br/>(node:sqlite · WAL)")]
-  AdminAPI --> Uploads[("data/uploads/")]
-  PubAPI --> Uploads
+  AdminAPI --> Uploads[("data/uploads/ (عمومی)")]
+  PubAPI --> PrivateUploads[("data/private-uploads/ (محرمانه CRM)")]
+  AdminAPI --> PrivateUploads
 ```
 
 ---
@@ -53,7 +54,7 @@ flowchart LR
 | رابط کاربری | React `19.1.1`، TypeScript `5.9.2`، Tailwind CSS `^4.3.5` (`@tailwindcss/postcss`) |
 | دیتابیس | SQLite داخلی از طریق ماژول بومی `node:sqlite` (نیازمند **Node.js 22+**) |
 | ابزارهای کمکی | `clsx`، `tailwind-merge`، تقویم شمسی اختصاصی (`lib/jalali.ts`) |
-| فونت و رسانه | فونت داخلی `IRANSansX` (`woff2`/`woff`)، تصاویر در `public/images/` و آپلودهای CMS در `data/uploads/` |
+| فونت و رسانه | فونت داخلی `IRANSansX` (`woff2`/`woff`)، تصاویر استاتیک در `public/images/`، رسانه عمومی CMS در `data/uploads/` و پیوست‌های محرمانه فرم‌ها در `data/private-uploads/` |
 
 ---
 
@@ -75,7 +76,7 @@ npx next dev -p 3002
 npx tsc --noEmit
 npm run build
 
-# ۴. اجرای سرور تولید روی پورت 3002
+# ۴. اجرای سرور تولید روی پورت 3002 (پشت HTTPS؛ برای تست محلی HTTP از KPRC_SECURE_COOKIE=0 استفاده کنید)
 npx next start -p 3002
 ```
 
@@ -93,8 +94,8 @@ npx next start -p 3002
 | `NEXT_PUBLIC_SITE_URL` | `https://kpr-co.com` | دامنه اصلی سایت برای `metadataBase`، `robots.txt` و `sitemap.xml` |
 | `KPRC_ADMIN_USER` | `admin` | نام کاربری مدیر اولیه هنگام ساخت دیتابیس خالی |
 | `KPRC_ADMIN_PASSWORD` | *(تصادفی در `.admin-bootstrap.txt`)* | رمز عبور مدیر اولیه (حداقل ۸ کاراکتر) |
-| `KPRC_SECURE_COOKIE` | `0` (غیرفعال) | در محیط تولید پشت HTTPS مقدار `1` قرار دهید تا کوکی نشست `Secure` شود |
-| `NODE_ENV` | `development` / `production` | در حالت `production` سیاست CSP سخت‌گیرانه بدون `'unsafe-eval'` اعمال می‌شود |
+| `KPRC_SECURE_COOKIE` | در `production` برابر `1`، در `development` برابر `0` | کنترل فلگ `Secure` کوکی نشست (برای اجرای `next start` محلی روی HTTP مقدار `0` تنظیم کنید) |
+| `NODE_ENV` | `development` / `production` | در حالت `production` سیاست CSP سخت‌گیرانه بدون `'unsafe-eval'` و کوکی `Secure` به‌صورت پیش‌فرض اعمال می‌شود |
 
 ---
 
@@ -102,7 +103,7 @@ npx next start -p 3002
 
 ```text
 kpr.ir/
-├── app/                     # صفحات App Router، لایه‌بندی‌ها، استایل‌ها و ۲۲ مسیر API
+├── app/                     # صفحات App Router، لایه‌بندی‌ها، استایل‌ها و ۲۳ مسیر API
 │   ├── about/               # introduce، manager-note، routing-basis، certificate، honors
 │   ├── admin/               # پنل مدیریت CMS/CRM و admin.css
 │   ├── api/                 # auth/، cms/، admin/، submissions/، uploads/
@@ -118,14 +119,14 @@ kpr.ir/
 │   ├── contact-us/          # تماس با ما و نقشه
 │   ├── globals.css          # سیستم طراحی و استایل‌های اصلی
 │   └── scales.css           # استایل قاب‌های معماری Scales
-├── components/              # ۵۰ کامپوننت UI، فرم‌ها، اسلایدرها، دیاگرام‌ها و پنل ادمین
-│   ├── admin/               # AdminDashboard، SettingsFormEditor، EnterprisePanels
+├── components/              # ۵۵ ماژول کامپوننت UI، فرم‌ها، اسلایدرها، دیاگرام‌ها و پنل ادمین
+│   ├── admin/               # AdminDashboard، LoginView، SubmissionsPanel، MediaPanel، SecurityPanel، ItemEditorModal، SettingsFormEditor، EnterprisePanels، types
 │   └── ui/                  # کامپوننت‌های پایه (scales)
 ├── lib/                     # لایه داده، تاریخ شمسی، دارایی‌ها، تیتر صفحات و هسته CMS
 │   └── cms/                 # db.ts، repo.ts، collections.ts، auth.ts، uploads.ts
 ├── public/                  # فونت‌های IRANSansX، تصاویر استاتیک، سیلوئت‌های SVG و app.apk
 ├── docs/                    # مستندات تخصصی معماری، CMS، API، دیزاین سیستم و استقرار
-├── data/                    # (gitignored) دیتابیس kprc-cms.sqlite و فایل‌های آپلودشده
+├── data/                    # (gitignored) دیتابیس kprc-cms.sqlite، uploads/ عمومی و private-uploads/ محرمانه
 ├── graphify-out/            # گراف AST پروژه و گزارش GRAPH_REPORT.md
 ├── AGENTS.md / CLAUDE.md    # قواعد حاکمیتی و استانداردهای مهندسی پروژه
 └── next.config.ts           # تنظیمات Next.js، external بودن node:sqlite و هدرهای امنیتی CSP

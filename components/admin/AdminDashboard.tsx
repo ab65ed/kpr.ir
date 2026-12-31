@@ -10,171 +10,35 @@ import {
   FORM_TYPE_LABELS,
   SETTING_LABELS,
   type CollectionKey,
-  type FieldDef,
 } from "@/lib/cms/collections";
 import { formatJalali } from "@/lib/jalali";
 import { SettingsFormEditor } from "./SettingsFormEditor";
 import { AuditPanel, TrashPanel, UsersPanel } from "./EnterprisePanels";
-
-type AdminUser = {
-  id: string;
-  username: string;
-  displayName: string;
-  role: string;
-};
-
-type ContentItem = {
-  id: string;
-  collection: CollectionKey;
-  slug: string | null;
-  title: string;
-  subtitle: string | null;
-  summary: string | null;
-  body: Record<string, unknown>;
-  image: string | null;
-  status: string;
-  priority: number;
-  isFeatured: boolean;
-  viewsCount: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type OverviewData = {
-  collections: Record<string, number>;
-  trashTotal?: number;
-  auditTotal?: number;
-  usersTotal?: number;
-  submissionsTotal: number;
-  submissionsNew: number;
-  submissionsByType: Record<string, number>;
-  uploadsTotal: number;
-  recentSubmissions: SubmissionItem[];
-};
-
-type SubmissionItem = {
-  id: string;
-  formType: string;
-  fullName: string | null;
-  email: string | null;
-  phone: string | null;
-  payload: Record<string, unknown>;
-  attachmentPath: string | null;
-  status: string;
-  trackingCode: string;
-  createdAt: string;
-};
-
-type UploadItem = {
-  id: string;
-  filename: string;
-  url: string;
-  originalName: string;
-  mimeType: string;
-  sizeBytes: number;
-  createdAt: string;
-};
-
-type ActiveView =
-  | { kind: "overview" }
-  | { kind: "collection"; key: CollectionKey }
-  | { kind: "settings"; key: string }
-  | { kind: "submissions" }
-  | { kind: "uploads" }
-  | { kind: "trash" }
-  | { kind: "audit" }
-  | { kind: "users" }
-  | { kind: "security" };
-
-const STATUS_LABELS: Record<string, string> = {
-  ACTIVE: "فعال",
-  DEACTIVE: "غیرفعال",
-  INPROGRESS: "در حال انجام",
-  RENEWED: "تجدید شده",
-  CANCELLED: "باطل شده",
-  NEW: "جدید",
-  REVIEWED: "بررسی‌شده",
-  ARCHIVED: "بایگانی",
-};
-
-const GROUP_LABELS: Record<string, string> = {
-  content: "محتوای اصلی",
-  home: "صفحه اصلی",
-  pages: "صفحات سازمانی",
-};
-
-const PAYLOAD_KEY_LABELS: Record<string, string> = {
-  firstName: "نام",
-  lastName: "نام خانوادگی",
-  fullName: "نام کامل",
-  companyName: "نام شرکت",
-  phoneNumber: "شماره تماس",
-  email: "ایمیل",
-  description: "توضیحات",
-  context: "زمینه همکاری",
-  jobId: "شناسه شغل",
-  auctionId: "شناسه آگهی",
-  auctionNumber: "شماره آگهی",
-  auctionSubject: "موضوع آگهی",
-  nationalCode: "کد ملی",
-  nationalID: "کد / شناسه ملی",
-  economicCode: "کد اقتصادی",
-  address: "نشانی",
-};
-
-function faNum(n: number): string {
-  return n.toLocaleString("fa-IR");
-}
-
-function fmtSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function statusTone(status: string): "ok" | "warn" | "muted" | "info" {
-  if (status === "ACTIVE" || status === "INPROGRESS" || status === "REVIEWED") return "ok";
-  if (status === "RENEWED" || status === "NEW") return "info";
-  if (status === "CANCELLED" || status === "DEACTIVE") return "warn";
-  return "muted";
-}
-
-function resolveImg(raw: string): string {
-  return raw.startsWith("/") ? raw : `/images/${raw.split("?")[0].split("/").pop()}`;
-}
-
-function isWideField(f: FieldDef): boolean {
-  return (
-    f.key === "title" ||
-    f.key === "summary" ||
-    f.key === "description" ||
-    f.type === "textarea" ||
-    f.type === "lines" ||
-    f.type === "json" ||
-    f.type === "image" ||
-    f.type === "file"
-  );
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "م";
-  if (parts.length === 1) return parts[0].slice(0, 1);
-  return `${parts[0].slice(0, 1)}${parts[1].slice(0, 1)}`;
-}
+import { LoginView } from "./LoginView";
+import { SubmissionsPanel, SubmissionDetailModal } from "./SubmissionsPanel";
+import { MediaPanel } from "./MediaPanel";
+import { SecurityPanel } from "./SecurityPanel";
+import { ItemEditorModal } from "./ItemEditorModal";
+import {
+  GROUP_LABELS,
+  STATUS_LABELS,
+  faNum,
+  getInitials,
+  resolveImg,
+  statusTone,
+  type ActiveView,
+  type AdminUser,
+  type ContentItem,
+  type OverviewData,
+  type SubmissionItem,
+  type UploadItem,
+} from "./types";
 
 export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null }) {
   const [user, setUser] = useState<AdminUser | null>(initialUser);
   const [view, setView] = useState<ActiveView>({ kind: "overview" });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [navFilter, setNavFilter] = useState("");
-
-  // Login state
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("");
-  const [showLoginPass, setShowLoginPass] = useState(false);
-  const [loginError, setLoginError] = useState("");
-  const [loggingIn, setLoggingIn] = useState(false);
 
   // Data state
   const [overview, setOverview] = useState<OverviewData | null>(null);
@@ -206,14 +70,6 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
   // Uploads state
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [uploadingMedia, setUploadingMedia] = useState(false);
-  const [dragOver, setDragOver] = useState(false);
-
-  // Security state
-  const [curPass, setCurPass] = useState("");
-  const [newPass, setNewPass] = useState("");
-  const [confirmPass, setConfirmPass] = useState("");
-  const [showSecPass, setShowSecPass] = useState(false);
-  const [changingPass, setChangingPass] = useState(false);
 
   const { show, node: toastNode } = useToast();
 
@@ -401,33 +257,6 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     [overview],
   );
 
-  const doLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!username.trim() || !password) return;
-    setLoggingIn(true);
-    setLoginError("");
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-      const json = (await res.json().catch(() => ({}))) as { user?: AdminUser; error?: string };
-      if (!res.ok || !json.user) {
-        const msg = json.error || "ورود ناموفق بود";
-        setLoginError(msg);
-        show(msg, "error");
-        return;
-      }
-      setUser(json.user);
-      setPassword("");
-      setLoginError("");
-      show("ورود انجام شد", "success");
-    } finally {
-      setLoggingIn(false);
-    }
-  };
-
   const doLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
@@ -611,7 +440,8 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     });
     if (!res.ok) return await handleApiError(res, "خطا در تغییر وضعیت");
     show("وضعیت به‌روزرسانی شد", "success");
-    await loadSubmissions(subFilter);
+    if (view.kind === "submissions") await loadSubmissions(subFilter);
+    else if (view.kind === "overview") await loadOverview();
     if (activeSub?.id === id) setActiveSub({ ...activeSub, status });
   };
 
@@ -625,7 +455,8 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     if (!res.ok) return await handleApiError(res, "خطا در حذف");
     setActiveSub(null);
     show("درخواست حذف شد", "success");
-    await loadSubmissions(subFilter);
+    if (view.kind === "submissions") await loadSubmissions(subFilter);
+    else if (view.kind === "overview") await loadOverview();
   };
 
   const handleDirectUpload = async (file: File | null) => {
@@ -659,96 +490,13 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     await loadUploads();
   };
 
-  const doChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (confirmPass && newPass !== confirmPass) {
-      show("تکرار رمز عبور جدید یکسان نیست", "error");
-      return;
-    }
-    setChangingPass(true);
-    try {
-      const res = await fetch("/api/auth/password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
-      });
-      const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        show(json.error || "خطا در تغییر رمز", "error");
-        return;
-      }
-      setCurPass("");
-      setNewPass("");
-      setConfirmPass("");
-      show("رمز عبور تغییر کرد", "success");
-    } finally {
-      setChangingPass(false);
-    }
-  };
-
-  // --- Unauthenticated Login Screen ---
   if (!user) {
     return (
-      <div className="kprc-adm-login-wrap" dir="rtl" lang="fa">
-        <form className="kprc-adm-login-card" onSubmit={doLogin} noValidate>
-          <div className="kprc-adm-login-head">
-            <img src="/images/logo.png" alt="پتروپالایش کنگان" className="kprc-adm-login-logo" />
-            <div>
-              <span className="kprc-adm-login-kicker">سامانه پتروپالایش کنگان</span>
-              <h1>ورود به مدیریت محتوا</h1>
-            </div>
-          </div>
-          <div className="kprc-adm-login-body">
-            {loginError ? (
-              <div className="kprc-adm-alert" role="alert">
-                {loginError}
-              </div>
-            ) : null}
-            <label className="kprc-adm-field">
-              <span>نام کاربری</span>
-              <input
-                type="text"
-                dir="ltr"
-                autoComplete="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </label>
-            <label className="kprc-adm-field">
-              <span>رمز عبور</span>
-              <div className="kprc-adm-input-wrap">
-                <input
-                  type={showLoginPass ? "text" : "password"}
-                  dir="ltr"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="رمز عبور"
-                  required
-                />
-                <button
-                  type="button"
-                  className="kprc-adm-input-btn"
-                  aria-label={showLoginPass ? "مخفی کردن رمز" : "نمایش رمز"}
-                  onClick={() => setShowLoginPass((v) => !v)}
-                >
-                  <Icon name="eye" className="w-4 h-4" />
-                </button>
-              </div>
-            </label>
-            <button type="submit" className="kprc-adm-btn-primary w-full" disabled={loggingIn}>
-              {loggingIn ? <Icon name="spinner" className="w-4 h-4 kprc-adm-spin" /> : null}
-              <span>{loggingIn ? "در حال بررسی" : "ورود به داشبورد"}</span>
-            </button>
-            <Link href="/" className="kprc-adm-back-home">
-              <Icon name="chevronLeft" className="w-4 h-4 kprc-adm-flip" />
-              <span>بازگشت به وب‌سایت</span>
-            </Link>
-          </div>
-        </form>
-        {toastNode}
-      </div>
+      <LoginView
+        onSuccess={(nextUser) => setUser(nextUser)}
+        onNotify={(msg, kind) => show(msg, kind)}
+        toastNode={toastNode}
+      />
     );
   }
 
@@ -776,6 +524,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     setView(next);
     setSearch("");
     setStatusFilter("");
+    setSubFilter("");
     setConfirmId(null);
     setEditing(null);
     setActiveSub(null);
@@ -1028,7 +777,6 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
         </header>
 
         <div className="kprc-adm-content">
-          {/* OVERVIEW */}
           {view.kind === "overview" && overview ? (
             <div className="kprc-adm-stack">
               <div className="kprc-adm-kpis">
@@ -1073,7 +821,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 >
                   <span className="kprc-adm-kpi-label">فایل‌های رسانه</span>
                   <strong className="kprc-adm-kpi-val">{faNum(overview.uploadsTotal)}</strong>
-                  <span className="kprc-adm-kpi-meta">تصاویر و پیوست‌ها</span>
+                  <span className="kprc-adm-kpi-meta">تصاویر و اسناد سایت</span>
                 </button>
               </div>
 
@@ -1194,7 +942,6 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             </div>
           ) : null}
 
-          {/* COLLECTION CRUD */}
           {view.kind === "collection" && activeMeta ? (
             <div className="kprc-adm-card">
               <div className="kprc-adm-card-head">
@@ -1364,7 +1111,6 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             </div>
           ) : null}
 
-          {/* SETTINGS FORM-DRIVEN EDITOR */}
           {view.kind === "settings" ? (
             <SettingsFormEditor
               settingKey={view.key}
@@ -1382,224 +1128,32 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             />
           ) : null}
 
-          {/* SUBMISSIONS INBOX */}
           {view.kind === "submissions" ? (
-            <div className="kprc-adm-card">
-              <div className="kprc-adm-card-head">
-                <div className="kprc-adm-chips" role="tablist" aria-label="فیلتر نوع فرم">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={subFilter === ""}
-                    className={`kprc-adm-chip${subFilter === "" ? " is-active" : ""}`}
-                    onClick={() => setSubFilter("")}
-                  >
-                    همه فرم‌ها
-                  </button>
-                  {Object.entries(FORM_TYPE_LABELS).map(([k, lbl]) => (
-                    <button
-                      key={k}
-                      type="button"
-                      role="tab"
-                      aria-selected={subFilter === k}
-                      className={`kprc-adm-chip${subFilter === k ? " is-active" : ""}`}
-                      onClick={() => setSubFilter(k)}
-                    >
-                      {lbl}
-                    </button>
-                  ))}
-                </div>
-                <span className="kprc-adm-count-meta">{faNum(submissions.length)} رکورد</span>
-              </div>
-              <div className="kprc-adm-table-wrap">
-                <table className="kprc-adm-table">
-                  <thead>
-                    <tr>
-                      <th>نوع فرم</th>
-                      <th>نام / شرکت</th>
-                      <th>تماس</th>
-                      <th>کد رهگیری</th>
-                      <th>وضعیت</th>
-                      <th>تاریخ</th>
-                      <th className="is-end">عملیات</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {submissions.length === 0 ? (
-                      <tr>
-                        <td colSpan={7}>
-                          <div className="kprc-adm-empty">
-                            <Icon name="mail" className="kprc-adm-empty-ic" />
-                            <p>درخواستی در این بخش ثبت نشده است</p>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : (
-                      submissions.map((s) => {
-                        const armed = confirmId === `sub:${s.id}`;
-                        return (
-                          <tr key={s.id}>
-                            <td className="kprc-adm-strong">
-                              {FORM_TYPE_LABELS[s.formType] ?? s.formType}
-                            </td>
-                            <td>
-                              <bdi>{s.fullName || "—"}</bdi>
-                            </td>
-                            <td>
-                              <bdi dir="ltr" className="kprc-adm-mono">
-                                {s.phone || s.email || "—"}
-                              </bdi>
-                            </td>
-                            <td>
-                              <bdi dir="ltr" className="kprc-adm-mono">
-                                {s.trackingCode}
-                              </bdi>
-                            </td>
-                            <td>
-                              <select
-                                className={`kprc-adm-mini-select is-${statusTone(s.status)}`}
-                                aria-label={`وضعیت ${s.trackingCode}`}
-                                value={s.status}
-                                onChange={(e) => setSubStatus(s.id, e.target.value)}
-                              >
-                                <option value="NEW">جدید</option>
-                                <option value="REVIEWED">بررسی‌شده</option>
-                                <option value="ARCHIVED">بایگانی</option>
-                              </select>
-                            </td>
-                            <td className="kprc-adm-muted kprc-adm-num">
-                              {formatJalali(s.createdAt)}
-                            </td>
-                            <td className="is-end">
-                              <div className="kprc-adm-row-acts">
-                                <button
-                                  type="button"
-                                  className="kprc-adm-act-btn"
-                                  onClick={() => setActiveSub(s)}
-                                >
-                                  جزئیات
-                                </button>
-                                <button
-                                  type="button"
-                                  className={`kprc-adm-act-btn is-danger${armed ? " is-armed" : ""}`}
-                                  onClick={() => removeSub(s.id)}
-                                >
-                                  {armed ? "تأیید حذف" : "حذف"}
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <SubmissionsPanel
+              userRole={user.role}
+              submissions={submissions}
+              subFilter={subFilter}
+              setSubFilter={setSubFilter}
+              confirmId={confirmId}
+              onInspect={(item) => setActiveSub(item)}
+              onChangeStatus={setSubStatus}
+              onRemove={removeSub}
+            />
           ) : null}
 
-          {/* MEDIA LIBRARY */}
           {view.kind === "uploads" ? (
-            <div className="kprc-adm-card">
-              <div className="kprc-adm-card-head">
-                <div>
-                  <h2>فایل‌ها و تصاویر بارگذاری‌شده</h2>
-                  <p className="kprc-adm-sub">حداکثر حجم مجاز ۱۰ مگابایت — تصویر، PDF و Word</p>
-                </div>
-                <label className="kprc-adm-btn-primary cursor-pointer">
-                  <Icon name="upload" className="w-4 h-4" />
-                  <span>{uploadingMedia ? "در حال آپلود" : "آپلود فایل"}</span>
-                  <input
-                    type="file"
-                    hidden
-                    accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.pdf,.doc,.docx"
-                    onChange={(e) => handleDirectUpload(e.target.files?.[0] ?? null)}
-                  />
-                </label>
-              </div>
-
-              <label
-                className={`kprc-adm-dropzone${dragOver ? " is-over" : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOver(false);
-                  handleDirectUpload(e.dataTransfer.files?.[0] ?? null);
-                }}
-              >
-                <Icon name="upload" className="w-5 h-5" />
-                <span>فایل را اینجا رها کنید یا برای انتخاب کلیک نمایید</span>
-                <input
-                  type="file"
-                  hidden
-                  accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.pdf,.doc,.docx"
-                  onChange={(e) => handleDirectUpload(e.target.files?.[0] ?? null)}
-                />
-              </label>
-
-              {uploads.length === 0 ? (
-                <div className="kprc-adm-empty">
-                  <p>هنوز فایلی از طریق پنل مدیریت آپلود نشده است</p>
-                </div>
-              ) : (
-                <div className="kprc-adm-media-grid">
-                  {uploads.map((u) => {
-                    const ext = u.originalName.split(".").pop()?.toUpperCase() || "FILE";
-                    const armed = confirmId === `up:${u.id}`;
-                    return (
-                      <div key={u.id} className="kprc-adm-media-tile">
-                        <div className="kprc-adm-media-stage">
-                          {u.mimeType.startsWith("image/") ? (
-                            <img src={u.url} alt={u.originalName} className="kprc-adm-media-img" />
-                          ) : (
-                            <div className="kprc-adm-media-file">
-                              <Icon name="download" className="w-6 h-6" />
-                            </div>
-                          )}
-                          <span className="kprc-adm-mime-tag">{ext}</span>
-                        </div>
-                        <div className="kprc-adm-media-meta">
-                          <strong className="kprc-adm-truncate">
-                            <bdi>{u.originalName}</bdi>
-                          </strong>
-                          <span className="kprc-adm-mono kprc-adm-muted" dir="ltr">
-                            {fmtSize(u.sizeBytes)}
-                          </span>
-                          <div className="kprc-adm-row-acts">
-                            <button
-                              type="button"
-                              className="kprc-adm-act-btn is-grow"
-                              onClick={() => copyText(u.url, `up:${u.id}`, "آدرس فایل کپی شد")}
-                            >
-                              <Icon
-                                name={copiedKey === `up:${u.id}` ? "check" : "copy"}
-                                className="w-3.5 h-3.5"
-                              />
-                              <span>{copiedKey === `up:${u.id}` ? "کپی شد" : "کپی لینک"}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className={`kprc-adm-act-btn is-danger${armed ? " is-armed" : ""}`}
-                              aria-label="حذف فایل"
-                              onClick={() => removeUpload(u.id)}
-                            >
-                              {armed ? "تأیید" : <Icon name="trash" className="w-3.5 h-3.5" />}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <MediaPanel
+              userRole={user.role}
+              uploads={uploads}
+              uploadingMedia={uploadingMedia}
+              confirmId={confirmId}
+              copiedKey={copiedKey}
+              onUpload={handleDirectUpload}
+              onCopy={copyText}
+              onRemove={removeUpload}
+            />
           ) : null}
 
-          {/* SECURITY */}
           {view.kind === "trash" ? (
             <TrashPanel
               userRole={user.role}
@@ -1619,330 +1173,34 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
           ) : null}
 
           {view.kind === "security" ? (
-            <form className="kprc-adm-card kprc-adm-narrow" onSubmit={doChangePassword}>
-              <div className="kprc-adm-card-head">
-                <div>
-                  <h2>تغییر رمز عبور مدیر</h2>
-                  <p className="kprc-adm-sub">رمز عبور با الگوریتم scrypt و salt یکتا ذخیره می‌شود</p>
-                </div>
-              </div>
-              <div className="kprc-adm-pad kprc-adm-stack-sm">
-                <label className="kprc-adm-field">
-                  <span>رمز عبور فعلی</span>
-                  <div className="kprc-adm-input-wrap">
-                    <input
-                      type={showSecPass ? "text" : "password"}
-                      dir="ltr"
-                      autoComplete="current-password"
-                      value={curPass}
-                      onChange={(e) => setCurPass(e.target.value)}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="kprc-adm-input-btn"
-                      aria-label={showSecPass ? "مخفی کردن رمز" : "نمایش رمز"}
-                      onClick={() => setShowSecPass((v) => !v)}
-                    >
-                      <Icon name="eye" className="w-4 h-4" />
-                    </button>
-                  </div>
-                </label>
-                <label className="kprc-adm-field">
-                  <span>رمز عبور جدید</span>
-                  <input
-                    type={showSecPass ? "text" : "password"}
-                    dir="ltr"
-                    minLength={8}
-                    autoComplete="new-password"
-                    value={newPass}
-                    onChange={(e) => setNewPass(e.target.value)}
-                    required
-                  />
-                  <span
-                    className={`kprc-adm-hint${newPass.length >= 8 ? " is-ok" : ""}`}
-                  >
-                    حداقل {faNum(8)} کاراکتر ({faNum(newPass.length)} کاراکتر وارد شده)
-                  </span>
-                </label>
-                <label className="kprc-adm-field">
-                  <span>تکرار رمز عبور جدید</span>
-                  <input
-                    type={showSecPass ? "text" : "password"}
-                    dir="ltr"
-                    minLength={8}
-                    autoComplete="new-password"
-                    value={confirmPass}
-                    onChange={(e) => setConfirmPass(e.target.value)}
-                    required
-                  />
-                  {confirmPass ? (
-                    <span
-                      className={`kprc-adm-hint${confirmPass === newPass ? " is-ok" : " is-warn"}`}
-                    >
-                      {confirmPass === newPass ? "رمز عبور مطابقت دارد" : "رمزها یکسان نیستند"}
-                    </span>
-                  ) : null}
-                </label>
-                <div>
-                  <button
-                    type="submit"
-                    className="kprc-adm-btn-primary"
-                    disabled={changingPass || (confirmPass.length > 0 && confirmPass !== newPass)}
-                  >
-                    {changingPass ? "در حال ذخیره" : "ثبت رمز جدید"}
-                  </button>
-                </div>
-              </div>
-            </form>
+            <SecurityPanel onNotify={(msg, kind) => show(msg, kind)} />
           ) : null}
         </div>
       </main>
 
-      {/* ITEM EDITOR MODAL */}
       {editing && activeMeta ? (
-        <div
-          className="kprc-adm-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editing.mode === "create" ? `افزودن به ${activeMeta.label}` : `ویرایش ${activeMeta.label}`}
-          onClick={() => setEditing(null)}
-        >
-          <form
-            className="kprc-adm-modal"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={saveItem}
-          >
-            <div className="kprc-adm-modal-head">
-              <h2>
-                {editing.mode === "create"
-                  ? `افزودن به ${activeMeta.label}`
-                  : `ویرایش ${activeMeta.label}`}
-              </h2>
-              <button
-                type="button"
-                aria-label="بستن"
-                className="kprc-adm-modal-close"
-                onClick={() => setEditing(null)}
-              >
-                <Icon name="x" className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="kprc-adm-modal-body">
-              <div className="kprc-adm-form-grid">
-                {activeMeta.fields.map((f: FieldDef) => (
-                  <div
-                    key={f.key}
-                    className={`kprc-adm-field${isWideField(f) ? " is-full" : ""}`}
-                  >
-                    <span>{f.label}</span>
-                    {f.type === "textarea" || f.type === "lines" || f.type === "json" ? (
-                      <textarea
-                        rows={f.type === "json" ? 6 : 4}
-                        dir={f.type === "json" ? "ltr" : f.dir}
-                        placeholder={f.placeholder}
-                        value={String(formState[f.key] ?? "")}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, [f.key]: e.target.value }))
-                        }
-                      />
-                    ) : f.type === "select" ? (
-                      <select
-                        value={String(formState[f.key] ?? "")}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, [f.key]: e.target.value }))
-                        }
-                      >
-                        {(f.options ?? []).map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    ) : f.type === "boolean" ? (
-                      <label className="kprc-adm-check">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(formState[f.key])}
-                          onChange={(e) =>
-                            setFormState((p) => ({ ...p, [f.key]: e.target.checked }))
-                          }
-                        />
-                        <span>فعال</span>
-                      </label>
-                    ) : f.type === "image" || f.type === "file" ? (
-                      <div className="kprc-adm-stack-xs">
-                        <div className="kprc-adm-upload-row">
-                          <input
-                            type="text"
-                            dir="ltr"
-                            placeholder="/api/uploads/... یا /images/..."
-                            value={String(formState[f.key] ?? "")}
-                            onChange={(e) =>
-                              setFormState((p) => ({ ...p, [f.key]: e.target.value }))
-                            }
-                          />
-                          {formState[f.key] ? (
-                            <button
-                              type="button"
-                              className="kprc-adm-act-btn"
-                              aria-label="پاک کردن آدرس فایل"
-                              onClick={() => setFormState((p) => ({ ...p, [f.key]: "" }))}
-                            >
-                              <Icon name="x" className="w-3.5 h-3.5" />
-                            </button>
-                          ) : null}
-                          <label className="kprc-adm-act-btn cursor-pointer kprc-adm-shrink-0">
-                            <Icon name="upload" className="w-3.5 h-3.5" />
-                            <span>{uploadingField === f.key ? "صبر کنید" : "آپلود"}</span>
-                            <input
-                              type="file"
-                              hidden
-                              accept={
-                                f.type === "image"
-                                  ? ".jpg,.jpeg,.png,.webp,.gif,.svg"
-                                  : ".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
-                              }
-                              onChange={(e) => uploadForField(f.key, e.target.files?.[0] ?? null)}
-                            />
-                          </label>
-                        </div>
-                        {f.type === "image" && formState[f.key] ? (
-                          <img
-                            src={resolveImg(String(formState[f.key]))}
-                            alt=""
-                            className="kprc-adm-preview"
-                          />
-                        ) : null}
-                      </div>
-                    ) : (
-                      <input
-                        type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
-                        dir={f.dir}
-                        placeholder={f.placeholder}
-                        value={String(formState[f.key] ?? "")}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, [f.key]: e.target.value }))
-                        }
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="kprc-adm-modal-foot">
-              <button type="button" className="kprc-adm-act-btn" onClick={() => setEditing(null)}>
-                انصراف
-              </button>
-              <button type="submit" className="kprc-adm-btn-primary" disabled={saving}>
-                {saving ? "در حال ذخیره" : "ذخیره تغییرات"}
-              </button>
-            </div>
-          </form>
-        </div>
+        <ItemEditorModal
+          mode={editing.mode}
+          meta={activeMeta}
+          formState={formState}
+          setFormState={setFormState}
+          saving={saving}
+          uploadingField={uploadingField}
+          onUploadField={uploadForField}
+          onSubmit={saveItem}
+          onClose={() => setEditing(null)}
+        />
       ) : null}
 
-      {/* SUBMISSION DETAIL MODAL */}
       {activeSub ? (
-        <div
-          className="kprc-adm-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`جزئیات ${activeSub.trackingCode}`}
-          onClick={() => setActiveSub(null)}
-        >
-          <div className="kprc-adm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="kprc-adm-modal-head">
-              <div>
-                <h2>{FORM_TYPE_LABELS[activeSub.formType] ?? activeSub.formType}</h2>
-                <bdi dir="ltr" className="kprc-adm-modal-code">
-                  {activeSub.trackingCode}
-                </bdi>
-              </div>
-              <button
-                type="button"
-                aria-label="بستن"
-                className="kprc-adm-modal-close"
-                onClick={() => setActiveSub(null)}
-              >
-                <Icon name="x" className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="kprc-adm-modal-body">
-              <div className="kprc-adm-kv-grid">
-                <div className="kprc-adm-kv">
-                  <span>نام / شرکت</span>
-                  <strong><bdi>{activeSub.fullName || "—"}</bdi></strong>
-                </div>
-                <div className="kprc-adm-kv">
-                  <span>تلفن</span>
-                  <strong><bdi dir="ltr" className="kprc-adm-mono">{activeSub.phone || "—"}</bdi></strong>
-                </div>
-                <div className="kprc-adm-kv">
-                  <span>ایمیل</span>
-                  <strong><bdi dir="ltr" className="kprc-adm-mono">{activeSub.email || "—"}</bdi></strong>
-                </div>
-                <div className="kprc-adm-kv">
-                  <span>تاریخ ثبت</span>
-                  <strong className="kprc-adm-num">{formatJalali(activeSub.createdAt)}</strong>
-                </div>
-              </div>
-
-              {activeSub.attachmentPath ? (
-                <a
-                  href={activeSub.attachmentPath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="kprc-adm-act-btn kprc-adm-attach"
-                >
-                  <Icon name="download" className="w-4 h-4" />
-                  <span>دانلود فایل پیوست</span>
-                </a>
-              ) : null}
-
-              <div className="kprc-adm-kv-list">
-                {Object.entries(activeSub.payload).map(([k, v]) => (
-                  <div key={k} className="kprc-adm-kv-row">
-                    <span>{PAYLOAD_KEY_LABELS[k] ?? k}</span>
-                    <div>
-                      <bdi>{typeof v === "object" ? JSON.stringify(v) : String(v ?? "—")}</bdi>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <details className="kprc-adm-raw-details">
-                <summary>نمایش JSON خام</summary>
-                <pre className="kprc-adm-json" dir="ltr">
-                  {JSON.stringify(activeSub.payload, null, 2)}
-                </pre>
-              </details>
-            </div>
-            <div className="kprc-adm-modal-foot is-split">
-              <select
-                className={`kprc-adm-mini-select is-${statusTone(activeSub.status)}`}
-                value={activeSub.status}
-                onChange={(e) => setSubStatus(activeSub.id, e.target.value)}
-              >
-                <option value="NEW">جدید</option>
-                <option value="REVIEWED">بررسی‌شده</option>
-                <option value="ARCHIVED">بایگانی</option>
-              </select>
-              <div className="kprc-adm-row-acts">
-                <button
-                  type="button"
-                  className={`kprc-adm-act-btn is-danger${confirmId === `sub:${activeSub.id}` ? " is-armed" : ""}`}
-                  onClick={() => removeSub(activeSub.id)}
-                >
-                  {confirmId === `sub:${activeSub.id}` ? "تأیید حذف" : "حذف"}
-                </button>
-                <button type="button" className="kprc-adm-act-btn" onClick={() => setActiveSub(null)}>
-                  بستن
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <SubmissionDetailModal
+          submission={activeSub}
+          userRole={user.role}
+          confirmId={confirmId}
+          onClose={() => setActiveSub(null)}
+          onChangeStatus={setSubStatus}
+          onRemove={removeSub}
+        />
       ) : null}
 
       {toastNode}

@@ -125,17 +125,29 @@ export function listItems(
   return rows.map(mapRow);
 }
 
+export function isPublicStatus(collection: CollectionKey, status: string): boolean {
+  if (collection === "auctions") {
+    return status === "INPROGRESS" || status === "RENEWED" || status === "CANCELLED";
+  }
+  return status === "ACTIVE";
+}
+
 export function getItem(
   collection: CollectionKey,
   id: string,
-  options?: { includeDeleted?: boolean },
+  options?: { includeDeleted?: boolean; activeOnly?: boolean },
 ): ContentRecord | null {
   const db = getDb();
   const sql = options?.includeDeleted
     ? "SELECT * FROM content_items WHERE collection = ? AND id = ? LIMIT 1"
     : "SELECT * FROM content_items WHERE collection = ? AND id = ? AND deleted_at IS NULL LIMIT 1";
   const row = db.prepare(sql).get(collection, id) as RawContentRow | undefined;
-  return row ? mapRow(row) : null;
+  if (!row) return null;
+  const item = mapRow(row);
+  if (options?.activeOnly && !isPublicStatus(collection, item.status)) {
+    return null;
+  }
+  return item;
 }
 
 export function createItem(
@@ -364,41 +376,21 @@ export function createSubmission(input: {
   };
 }
 
-export function listSubmissions(options?: {
-  formType?: string;
-  status?: string;
-  limit?: number;
-}): SubmissionRecord[] {
-  const db = getDb();
-  const clauses: string[] = [];
-  const params: (string | number)[] = [];
-  if (options?.formType) {
-    clauses.push("form_type = ?");
-    params.push(options.formType);
-  }
-  if (options?.status) {
-    clauses.push("status = ?");
-    params.push(options.status);
-  }
-  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-  const limit = Math.min(Math.max(options?.limit ?? 150, 1), 500);
+type RawSubmissionRow = {
+  id: string;
+  form_type: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  payload_json: string;
+  attachment_path: string | null;
+  status: string;
+  tracking_code: string;
+  created_at: string;
+};
 
-  const rows = db
-    .prepare(`SELECT * FROM form_submissions ${where} ORDER BY created_at DESC LIMIT ?`)
-    .all(...params, limit) as {
-    id: string;
-    form_type: string;
-    full_name: string | null;
-    email: string | null;
-    phone: string | null;
-    payload_json: string;
-    attachment_path: string | null;
-    status: string;
-    tracking_code: string;
-    created_at: string;
-  }[];
-
-  return rows.map((r) => ({
+function mapSubmissionRow(r: RawSubmissionRow): SubmissionRecord {
+  return {
     id: r.id,
     formType: r.form_type,
     fullName: r.full_name,
@@ -409,7 +401,62 @@ export function listSubmissions(options?: {
     status: r.status,
     trackingCode: r.tracking_code,
     createdAt: r.created_at,
-  }));
+  };
+}
+
+export function getSubmissionById(id: string): SubmissionRecord | null {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT * FROM form_submissions WHERE id = ? LIMIT 1")
+    .get(id) as RawSubmissionRow | undefined;
+  return row ? mapSubmissionRow(row) : null;
+}
+
+export function findSubmissionByAttachment(filename: string): SubmissionRecord | null {
+  const db = getDb();
+  const url = `/api/admin/submissions/file/${filename}`;
+  const row = db
+    .prepare(
+      `SELECT * FROM form_submissions
+       WHERE attachment_path = ? OR payload_json LIKE ?
+       LIMIT 1`,
+    )
+    .get(url, `%${url}%`) as RawSubmissionRow | undefined;
+  return row ? mapSubmissionRow(row) : null;
+}
+
+export function listSubmissions(options?: {
+  formType?: string;
+  allowedTypes?: string[];
+  status?: string;
+  limit?: number;
+}): SubmissionRecord[] {
+  if (options?.allowedTypes && options.allowedTypes.length === 0) {
+    return [];
+  }
+  const db = getDb();
+  const clauses: string[] = [];
+  const params: (string | number)[] = [];
+  if (options?.formType) {
+    clauses.push("form_type = ?");
+    params.push(options.formType);
+  }
+  if (options?.allowedTypes && options.allowedTypes.length > 0) {
+    clauses.push(`form_type IN (${options.allowedTypes.map(() => "?").join(", ")})`);
+    params.push(...options.allowedTypes);
+  }
+  if (options?.status) {
+    clauses.push("status = ?");
+    params.push(options.status);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+  const limit = Math.min(Math.max(options?.limit ?? 150, 1), 500);
+
+  const rows = db
+    .prepare(`SELECT * FROM form_submissions ${where} ORDER BY created_at DESC LIMIT ?`)
+    .all(...params, limit) as RawSubmissionRow[];
+
+  return rows.map(mapSubmissionRow);
 }
 
 export function updateSubmissionStatus(id: string, status: string): boolean {
@@ -513,7 +560,7 @@ export function listAuditLogs(options?: { action?: string; limit?: number }): Au
   }));
 }
 
-export function getOverviewCounts() {
+export function getOverviewCounts(allowedSubmissionTypes?: string[]) {
   const db = getDb();
   const colRows = db
     .prepare(
@@ -535,10 +582,12 @@ export function getOverviewCounts() {
   const collections: Record<string, number> = {};
   for (const r of colRows) collections[r.collection] = r.cnt;
 
+  const allowedSet = allowedSubmissionTypes ? new Set(allowedSubmissionTypes) : null;
   let submissionsTotal = 0;
   let submissionsNew = 0;
   const submissionsByType: Record<string, number> = {};
   for (const r of subRows) {
+    if (allowedSet && !allowedSet.has(r.form_type)) continue;
     submissionsTotal += r.cnt;
     if (r.status === "NEW") submissionsNew += r.cnt;
     submissionsByType[r.form_type] = (submissionsByType[r.form_type] ?? 0) + r.cnt;

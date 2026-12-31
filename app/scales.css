@@ -2,5 +2,5 @@
 @import "tailwindcss/utilities.css";
 @source not "../app/**";
 @source not "../components/**";
-@source "../components/scales-with-image-demo.tsx";
+@source "../components/ManagerNoteShowcase.tsx";
 @source "../components/ui/scales.tsx";

@@ -6,6 +6,7 @@ import path from "node:path";
 export const DATA_DIR = path.join(process.cwd(), "data");
 export const DB_PATH = path.join(DATA_DIR, "kprc-cms.sqlite");
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
+export const PRIVATE_UPLOADS_DIR = path.join(DATA_DIR, "private-uploads");
 
 let cachedDb: DatabaseSync | null = null;
 
@@ -141,6 +142,7 @@ export function getDb(): DatabaseSync {
   if (cachedDb) return cachedDb;
   mkdirSync(DATA_DIR, { recursive: true });
   mkdirSync(UPLOADS_DIR, { recursive: true });
+  mkdirSync(PRIVATE_UPLOADS_DIR, { recursive: true });
   const db = new DatabaseSync(DB_PATH);
   initSchema(db);
   ensureBootstrapAdmin(db);
