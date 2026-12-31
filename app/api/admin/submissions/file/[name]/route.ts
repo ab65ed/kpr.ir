@@ -3,8 +3,9 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import {
-  canAccessSubmissionType,
+  canViewSubmissionType,
   forbiddenResponse,
+  isSuperAdmin,
   requireAdmin,
 } from "@/lib/cms/auth";
 import { PRIVATE_UPLOADS_DIR } from "@/lib/cms/db";
@@ -29,10 +30,10 @@ export async function GET(
 
   const submission = findSubmissionByAttachment(safeName);
   if (submission) {
-    if (!canAccessSubmissionType(auth.user.role, submission.formType)) {
+    if (!canViewSubmissionType(auth.user.permissions, submission.formType)) {
       return forbiddenResponse("دسترسی به پیوست این نوع فرم برای نقش شما مجاز نیست.");
     }
-  } else if (auth.user.role !== "admin" && auth.user.role !== "editor") {
+  } else if (!isSuperAdmin(auth.user.permissions)) {
     return forbiddenResponse();
   }
 

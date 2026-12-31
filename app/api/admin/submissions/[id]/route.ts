@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  canEditSubmissionType,
+  canManageSubmissionType,
   forbiddenResponse,
   requireAdmin,
 } from "@/lib/cms/auth";
@@ -27,7 +27,7 @@ export async function PATCH(
   if (!existing) {
     return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
   }
-  if (!canEditSubmissionType(auth.user.role, existing.formType)) {
+  if (!canManageSubmissionType(auth.user.permissions, existing.formType)) {
     return forbiddenResponse();
   }
 
@@ -57,14 +57,13 @@ export async function DELETE(
   if (!existing) {
     return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
   }
-  if (!canEditSubmissionType(auth.user.role, existing.formType)) {
+  if (!canManageSubmissionType(auth.user.permissions, existing.formType)) {
     return forbiddenResponse();
   }
 
   const ok = deleteSubmission(id);
   if (!ok) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });
 
-  // Clean up any private attachment files linked to this submission
   const fileUrls = new Set<string>();
   if (existing.attachmentPath) fileUrls.add(existing.attachmentPath);
   const attachMap = existing.payload?.attachments;

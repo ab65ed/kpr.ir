@@ -10,6 +10,7 @@ export function ItemEditorModal({
   formState,
   setFormState,
   saving,
+  canUpload = true,
   uploadingField,
   onUploadField,
   onSubmit,
@@ -20,6 +21,7 @@ export function ItemEditorModal({
   formState: Record<string, unknown>;
   setFormState: React.Dispatch<React.SetStateAction<Record<string, unknown>>>;
   saving: boolean;
+  canUpload?: boolean;
   uploadingField: string | null;
   onUploadField: (fieldKey: string, file: File | null) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -111,20 +113,22 @@ export function ItemEditorModal({
                           <Icon name="x" className="w-3.5 h-3.5" />
                         </button>
                       ) : null}
-                      <label className="kprc-adm-act-btn cursor-pointer kprc-adm-shrink-0">
-                        <Icon name="upload" className="w-3.5 h-3.5" />
-                        <span>{uploadingField === f.key ? "صبر کنید" : "آپلود"}</span>
-                        <input
-                          type="file"
-                          hidden
-                          accept={
-                            f.type === "image"
-                              ? ".jpg,.jpeg,.png,.webp,.gif,.svg"
-                              : ".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
-                          }
-                          onChange={(e) => onUploadField(f.key, e.target.files?.[0] ?? null)}
-                        />
-                      </label>
+                      {canUpload ? (
+                        <label className="kprc-adm-act-btn cursor-pointer kprc-adm-shrink-0">
+                          <Icon name="upload" className="w-3.5 h-3.5" />
+                          <span>{uploadingField === f.key ? "صبر کنید" : "آپلود"}</span>
+                          <input
+                            type="file"
+                            hidden
+                            accept={
+                              f.type === "image"
+                                ? ".jpg,.jpeg,.png,.webp,.gif,.svg"
+                                : ".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
+                            }
+                            onChange={(e) => onUploadField(f.key, e.target.files?.[0] ?? null)}
+                          />
+                        </label>
+                      ) : null}
                     </div>
                     {f.type === "image" && formState[f.key] ? (
                       <img

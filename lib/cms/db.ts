@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import crypto from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { SYSTEM_ROLE_SEEDS } from "./permissions";
 
 export const DATA_DIR = path.join(process.cwd(), "data");
 export const DB_PATH = path.join(DATA_DIR, "kprc-cms.sqlite");
@@ -15,6 +16,16 @@ function initSchema(db: DatabaseSync) {
     PRAGMA journal_mode = WAL;
     PRAGMA busy_timeout = 5000;
     PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS admin_roles (
+      slug TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      is_system INTEGER NOT NULL DEFAULT 0,
+      permissions_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
 
     CREATE TABLE IF NOT EXISTS admin_users (
       id TEXT PRIMARY KEY,
@@ -113,6 +124,26 @@ function initSchema(db: DatabaseSync) {
   }
 }
 
+function ensureSystemRoles(db: DatabaseSync) {
+  const ts = new Date().toISOString();
+  const stmt = db.prepare(
+    `INSERT OR IGNORE INTO admin_roles
+     (slug, name, description, is_system, permissions_json, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  );
+  for (const r of SYSTEM_ROLE_SEEDS) {
+    stmt.run(
+      r.slug,
+      r.name,
+      r.description,
+      r.isSystem ? 1 : 0,
+      JSON.stringify(r.permissions),
+      ts,
+      ts,
+    );
+  }
+}
+
 function ensureBootstrapAdmin(db: DatabaseSync) {
   const row = db.prepare("SELECT COUNT(*) AS cnt FROM admin_users").get() as { cnt: number };
   if (row.cnt > 0) return;
@@ -145,6 +176,7 @@ export function getDb(): DatabaseSync {
   mkdirSync(PRIVATE_UPLOADS_DIR, { recursive: true });
   const db = new DatabaseSync(DB_PATH);
   initSchema(db);
+  ensureSystemRoles(db);
   ensureBootstrapAdmin(db);
   cachedDb = db;
   return db;

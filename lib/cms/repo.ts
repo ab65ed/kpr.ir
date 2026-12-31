@@ -272,13 +272,26 @@ export function purgeItem(collection: CollectionKey, id: string): boolean {
   return res.changes > 0;
 }
 
-export function listTrash(limit = 200): ContentRecord[] {
+export function listTrash(limit = 200, allowedCollections?: CollectionKey[]): ContentRecord[] {
+  if (allowedCollections && allowedCollections.length === 0) return [];
   const db = getDb();
+  const safeLimit = Math.min(Math.max(limit, 1), 500);
+  if (allowedCollections && allowedCollections.length > 0) {
+    const placeholders = allowedCollections.map(() => "?").join(", ");
+    const rows = db
+      .prepare(
+        `SELECT * FROM content_items
+         WHERE deleted_at IS NOT NULL AND collection IN (${placeholders})
+         ORDER BY deleted_at DESC LIMIT ?`,
+      )
+      .all(...allowedCollections, safeLimit) as RawContentRow[];
+    return rows.map(mapRow);
+  }
   const rows = db
     .prepare(
       "SELECT * FROM content_items WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT ?",
     )
-    .all(Math.min(Math.max(limit, 1), 500)) as RawContentRow[];
+    .all(safeLimit) as RawContentRow[];
   return rows.map(mapRow);
 }
 
@@ -560,47 +573,91 @@ export function listAuditLogs(options?: { action?: string; limit?: number }): Au
   }));
 }
 
-export function getOverviewCounts(allowedSubmissionTypes?: string[]) {
+export function getOverviewCounts(options?: {
+  allowedCollections?: CollectionKey[];
+  allowedSubmissionTypes?: string[];
+  canViewMedia?: boolean;
+  canViewTrash?: boolean;
+  canViewAudit?: boolean;
+  canManageUsers?: boolean;
+  canManageRoles?: boolean;
+}) {
   const db = getDb();
   const colRows = db
     .prepare(
       "SELECT collection, COUNT(*) AS cnt FROM content_items WHERE deleted_at IS NULL GROUP BY collection",
     )
     .all() as { collection: string; cnt: number }[];
-  const trashRow = db
-    .prepare("SELECT COUNT(*) AS cnt FROM content_items WHERE deleted_at IS NOT NULL")
-    .get() as { cnt: number };
+
+  const allowedColsSet = options?.allowedCollections ? new Set<string>(options.allowedCollections) : null;
+  const collections: Record<string, number> = {};
+  for (const r of colRows) {
+    if (allowedColsSet && !allowedColsSet.has(r.collection)) continue;
+    collections[r.collection] = r.cnt;
+  }
+
+  let trashTotal = 0;
+  if (options?.canViewTrash ?? true) {
+    if (allowedColsSet) {
+      if (allowedColsSet.size > 0) {
+        const trashRows = db
+          .prepare(
+            "SELECT collection, COUNT(*) AS cnt FROM content_items WHERE deleted_at IS NOT NULL GROUP BY collection",
+          )
+          .all() as { collection: string; cnt: number }[];
+        for (const r of trashRows) {
+          if (allowedColsSet.has(r.collection)) trashTotal += r.cnt;
+        }
+      }
+    } else {
+      const trashRow = db
+        .prepare("SELECT COUNT(*) AS cnt FROM content_items WHERE deleted_at IS NOT NULL")
+        .get() as { cnt: number };
+      trashTotal = trashRow.cnt;
+    }
+  }
+
   const subRows = db
     .prepare("SELECT form_type, status, COUNT(*) AS cnt FROM form_submissions GROUP BY form_type, status")
     .all() as { form_type: string; status: string; cnt: number }[];
-  const uploadRow = db.prepare("SELECT COUNT(*) AS cnt FROM uploads").get() as { cnt: number };
-  const auditRow = db.prepare("SELECT COUNT(*) AS cnt FROM audit_logs").get() as { cnt: number };
-  const usersRow = db.prepare("SELECT COUNT(*) AS cnt FROM admin_users WHERE is_active = 1").get() as {
-    cnt: number;
-  };
 
-  const collections: Record<string, number> = {};
-  for (const r of colRows) collections[r.collection] = r.cnt;
-
-  const allowedSet = allowedSubmissionTypes ? new Set(allowedSubmissionTypes) : null;
+  const allowedSubSet = options?.allowedSubmissionTypes ? new Set(options.allowedSubmissionTypes) : null;
   let submissionsTotal = 0;
   let submissionsNew = 0;
   const submissionsByType: Record<string, number> = {};
   for (const r of subRows) {
-    if (allowedSet && !allowedSet.has(r.form_type)) continue;
+    if (allowedSubSet && !allowedSubSet.has(r.form_type)) continue;
     submissionsTotal += r.cnt;
     if (r.status === "NEW") submissionsNew += r.cnt;
     submissionsByType[r.form_type] = (submissionsByType[r.form_type] ?? 0) + r.cnt;
   }
 
+  const uploadsTotal =
+    (options?.canViewMedia ?? true)
+      ? ((db.prepare("SELECT COUNT(*) AS cnt FROM uploads").get() as { cnt: number }).cnt)
+      : 0;
+  const auditTotal =
+    (options?.canViewAudit ?? true)
+      ? ((db.prepare("SELECT COUNT(*) AS cnt FROM audit_logs").get() as { cnt: number }).cnt)
+      : 0;
+  const usersTotal =
+    (options?.canManageUsers ?? true)
+      ? ((db.prepare("SELECT COUNT(*) AS cnt FROM admin_users WHERE is_active = 1").get() as { cnt: number }).cnt)
+      : 0;
+  const rolesTotal =
+    (options?.canManageRoles ?? true)
+      ? ((db.prepare("SELECT COUNT(*) AS cnt FROM admin_roles").get() as { cnt: number }).cnt)
+      : 0;
+
   return {
     collections,
-    trashTotal: trashRow.cnt,
+    trashTotal,
     submissionsTotal,
     submissionsNew,
     submissionsByType,
-    uploadsTotal: uploadRow.cnt,
-    auditTotal: auditRow.cnt,
-    usersTotal: usersRow.cnt,
+    uploadsTotal,
+    auditTotal,
+    usersTotal,
+    rolesTotal,
   };
 }

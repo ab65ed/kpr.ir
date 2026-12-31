@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
-import { canEditSettings, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import {
+  canManageSetting,
+  canViewSetting,
+  forbiddenResponse,
+  requireAdmin,
+} from "@/lib/cms/auth";
 import { SETTING_LABELS } from "@/lib/cms/collections";
-import { getSetting, logAudit, upsertSetting } from "@/lib/cms/repo";
+import { getSetting, upsertSetting, logAudit } from "@/lib/cms/repo";
 import { PAGE_HEADER_DEFAULTS } from "@/lib/page-headers";
 
 export const runtime = "nodejs";
@@ -15,6 +20,13 @@ export async function GET(
   if (auth.error) return auth.error;
 
   const { key } = await params;
+  if (!(key in SETTING_LABELS)) {
+    return NextResponse.json({ error: "کلید تنظیم معتبر نیست." }, { status: 400 });
+  }
+  if (!canViewSetting(auth.user.permissions, key)) {
+    return forbiddenResponse("شما مجوز مشاهده این بخش از تنظیمات را ندارید.");
+  }
+
   const value = getSetting(key);
   if (value === null) {
     if (key === "page_headers") {
@@ -42,11 +54,13 @@ export async function PUT(
 ) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
-  if (!canEditSettings(auth.user.role)) return forbiddenResponse();
 
   const { key } = await params;
   if (!(key in SETTING_LABELS)) {
     return NextResponse.json({ error: "کلید تنظیم معتبر نیست." }, { status: 400 });
+  }
+  if (!canManageSetting(auth.user.permissions, key)) {
+    return forbiddenResponse("شما مجوز ویرایش این بخش از تنظیمات را ندارید.");
   }
 
   try {

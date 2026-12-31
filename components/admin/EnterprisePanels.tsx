@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { COLLECTION_MAP, type CollectionKey } from "@/lib/cms/collections";
+import {
+  canManageCollection,
+  canPurgeTrash,
+  canRestoreTrash,
+  type RoleDefinition,
+  type RolePermissions,
+} from "@/lib/cms/permissions";
 import { formatJalaliFull } from "@/lib/jalali";
-
-const ROLE_LABELS: Record<string, string> = {
-  admin: "مدیر ارشد سامانه",
-  editor: "سردبیر محتوا",
-  hr: "منابع انسانی",
-  procurement: "تدارکات و پیمان‌ها",
-  viewer: "ناظر (فقط مشاهده)",
-};
 
 const ACTION_LABELS: Record<string, string> = {
   ITEM_CREATE: "ایجاد آیتم",
@@ -26,6 +25,9 @@ const ACTION_LABELS: Record<string, string> = {
   USER_CREATE: "ایجاد کاربر",
   USER_UPDATE: "ویرایش کاربر",
   USER_DELETE: "حذف کاربر",
+  ROLE_CREATE: "تعریف نقش جدید",
+  ROLE_UPDATE: "تغییر سطوح دسترسی نقش",
+  ROLE_DELETE: "حذف نقش سفارشی",
 };
 
 type TrashItem = {
@@ -51,16 +53,17 @@ type AdminUserRow = {
   username: string;
   displayName: string;
   role: string;
+  roleName: string;
   isActive: boolean;
   createdAt: string;
 };
 
 export function TrashPanel({
-  userRole,
+  permissions,
   onNotify,
   onRefreshOverview,
 }: {
-  userRole: string;
+  permissions: RolePermissions;
   onNotify: (kind: "ok" | "err", msg: string) => void;
   onRefreshOverview: () => void;
 }) {
@@ -106,7 +109,7 @@ export function TrashPanel({
       <div className="kprc-adm-card-head">
         <div>
           <h2>سطل زباله و بازیابی محتوا</h2>
-          <p className="kprc-adm-sub">تمام آیتم‌های حذف‌شده ابتدا اینجا نگهداری می‌شوند تا امکان بازگشت داشته باشند</p>
+          <p className="kprc-adm-sub">تمام آیتم‌های حذف‌شده در بخش‌های مجاز شما ابتدا اینجا نگهداری می‌شوند</p>
         </div>
         <span className="kprc-adm-count-meta">{items.length.toLocaleString("fa-IR")} مورد</span>
       </div>
@@ -126,27 +129,35 @@ export function TrashPanel({
             ) : items.length === 0 ? (
               <tr><td colSpan={4} className="kprc-adm-empty">سطل زباله خالی است.</td></tr>
             ) : (
-              items.map((item) => (
-                <tr key={`${item.collection}-${item.id}`}>
-                  <td className="kprc-adm-cell-title font-bold">{item.title}</td>
-                  <td>{COLLECTION_MAP.get(item.collection)?.label ?? item.collection}</td>
-                  <td>{item.deletedAt ? formatJalaliFull(item.deletedAt) : "—"}</td>
-                  <td className="is-end">
-                    <div className="kprc-adm-row-acts justify-end">
-                      {userRole !== "viewer" ? (
-                        <button type="button" className="kprc-adm-act-btn" onClick={() => restore(item)}>
-                          بازیابی
-                        </button>
-                      ) : null}
-                      {userRole === "admin" ? (
-                        <button type="button" className="kprc-adm-act-btn is-danger" onClick={() => purge(item)}>
-                          حذف دائم
-                        </button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))
+              items.map((item) => {
+                const canManageCol = canManageCollection(permissions, item.collection);
+                const allowRestore = canRestoreTrash(permissions) && canManageCol;
+                const allowPurge = canPurgeTrash(permissions) && canManageCol;
+                return (
+                  <tr key={`${item.collection}-${item.id}`}>
+                    <td className="kprc-adm-cell-title font-bold">{item.title}</td>
+                    <td>{COLLECTION_MAP.get(item.collection)?.label ?? item.collection}</td>
+                    <td>{item.deletedAt ? formatJalaliFull(item.deletedAt) : "—"}</td>
+                    <td className="is-end">
+                      <div className="kprc-adm-row-acts justify-end">
+                        {allowRestore ? (
+                          <button type="button" className="kprc-adm-act-btn" onClick={() => restore(item)}>
+                            بازیابی
+                          </button>
+                        ) : null}
+                        {allowPurge ? (
+                          <button type="button" className="kprc-adm-act-btn is-danger" onClick={() => purge(item)}>
+                            حذف دائم
+                          </button>
+                        ) : null}
+                        {!allowRestore && !allowPurge ? (
+                          <span className="kprc-adm-sub">فقط مشاهده</span>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -181,10 +192,10 @@ export function AuditPanel() {
       <div className="kprc-adm-card-head">
         <div>
           <h2>گزارش ممیزی و تاریخچه عملیات (Audit Log)</h2>
-          <p className="kprc-adm-sub">ردیابی کامل ایجاد، ویرایش، انتقال به سطل زباله، بازیابی و تغییرات کاربران</p>
+          <p className="kprc-adm-sub">ردیابی کامل ایجاد، ویرایش، بازیابی، مدیریت کاربران و تغییرات نقش‌های دسترسی</p>
         </div>
         <select
-          className="kprc-adm-input max-w-52"
+          className="kprc-adm-input max-w-56"
           aria-label="فیلتر نوع عملیات"
           value={action}
           onChange={(e) => setAction(e.target.value)}
@@ -231,14 +242,19 @@ export function AuditPanel() {
 
 export function UsersPanel({
   currentUserId,
+  canOpenRoles,
+  onOpenRoles,
   onNotify,
   onRefreshOverview,
 }: {
   currentUserId: string;
+  canOpenRoles?: boolean;
+  onOpenRoles?: () => void;
   onNotify: (kind: "ok" | "err", msg: string) => void;
   onRefreshOverview: () => void;
 }) {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [roles, setRoles] = useState<RoleDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ username: "", displayName: "", password: "", role: "editor" });
   const [submitting, setSubmitting] = useState(false);
@@ -246,10 +262,20 @@ export function UsersPanel({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/users");
-      const json = (await res.json().catch(() => ({}))) as { data?: AdminUserRow[]; error?: string };
-      if (res.ok && json.data) setUsers(json.data);
-      else onNotify("err", json.error || "خطا در دریافت لیست کاربران");
+      const [uRes, rRes] = await Promise.all([
+        fetch("/api/admin/users"),
+        fetch("/api/admin/roles"),
+      ]);
+      const uJson = (await uRes.json().catch(() => ({}))) as {
+        data?: AdminUserRow[];
+        error?: string;
+      };
+      const rJson = (await rRes.json().catch(() => ({}))) as {
+        data?: RoleDefinition[];
+      };
+      if (uRes.ok && uJson.data) setUsers(uJson.data);
+      else onNotify("err", uJson.error || "خطا در دریافت لیست کاربران");
+      if (rRes.ok && rJson.data) setRoles(rJson.data);
     } finally {
       setLoading(false);
     }
@@ -270,7 +296,7 @@ export function UsersPanel({
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) return onNotify("err", json.error || "خطا در ایجاد کاربر");
-      setForm({ username: "", displayName: "", password: "", role: "editor" });
+      setForm({ username: "", displayName: "", password: "", role: roles[1]?.slug ?? "editor" });
       onNotify("ok", "کاربر جدید با موفقیت ایجاد شد");
       load();
       onRefreshOverview();
@@ -307,9 +333,16 @@ export function UsersPanel({
       <div className="kprc-adm-card">
         <div className="kprc-adm-card-head">
           <div>
-            <h2>افزودن کاربر جدید و تعیین نقش (RBAC)</h2>
-            <p className="kprc-adm-sub">سطوح دسترسی تفکیک‌شده برای روابط عمومی، منابع انسانی، تدارکات و ناظران</p>
+            <h2>افزودن کاربر جدید و انتساب نقش (RBAC)</h2>
+            <p className="kprc-adm-sub">
+              انتساب هر یک از نقش‌های پیش‌فرض یا نقش‌های سفارشی تعریف‌شده در ماتریس دسترسی‌ها
+            </p>
           </div>
+          {canOpenRoles && onOpenRoles ? (
+            <button type="button" className="kprc-adm-act-btn" onClick={onOpenRoles}>
+              تعریف و ویرایش نقش‌ها
+            </button>
+          ) : null}
         </div>
         <form onSubmit={handleCreate} className="kprc-adm-pad">
           <div className="kprc-adm-form-grid">
@@ -353,8 +386,10 @@ export function UsersPanel({
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
-                {Object.entries(ROLE_LABELS).map(([k, lbl]) => (
-                  <option key={k} value={k}>{lbl}</option>
+                {roles.map((r) => (
+                  <option key={r.slug} value={r.slug}>
+                    {r.name}{r.isSystem ? "" : " (سفارشی)"}
+                  </option>
                 ))}
               </select>
             </label>
@@ -391,17 +426,21 @@ export function UsersPanel({
                   const isSelf = u.id === currentUserId;
                   return (
                     <tr key={u.id}>
-                      <td className="font-bold">{u.displayName} {isSelf ? <span className="kprc-adm-cnt">شما</span> : null}</td>
+                      <td className="font-bold">
+                        {u.displayName} {isSelf ? <span className="kprc-adm-cnt">شما</span> : null}
+                      </td>
                       <td dir="ltr">{u.username}</td>
                       <td>
                         <select
-                          className="kprc-adm-input max-w-44"
+                          className="kprc-adm-input max-w-52"
                           disabled={isSelf}
                           value={u.role}
                           onChange={(e) => patchUser(u.id, { role: e.target.value })}
                         >
-                          {Object.entries(ROLE_LABELS).map(([k, lbl]) => (
-                            <option key={k} value={k}>{lbl}</option>
+                          {roles.map((r) => (
+                            <option key={r.slug} value={r.slug}>
+                              {r.name}{r.isSystem ? "" : " (سفارشی)"}
+                            </option>
                           ))}
                         </select>
                       </td>

@@ -2,13 +2,16 @@
 
 import { Icon } from "@/components/Icon";
 import { FORM_TYPE_LABELS } from "@/lib/cms/collections";
+import {
+  allowedSubmissionTypesFor,
+  canManageSubmissionType,
+  type RolePermissions,
+} from "@/lib/cms/permissions";
 import { formatJalali } from "@/lib/jalali";
 import {
   ATTACHMENT_FIELD_LABELS,
   PAYLOAD_KEY_LABELS,
   STATUS_LABELS,
-  allowedSubmissionTypesForRole,
-  canEditSubmissionsForRole,
   faNum,
   statusTone,
   type SubmissionItem,
@@ -37,7 +40,7 @@ function extractAttachmentLinks(sub: SubmissionItem): { label: string; url: stri
 }
 
 export function SubmissionsPanel({
-  userRole,
+  permissions,
   submissions,
   subFilter,
   setSubFilter,
@@ -46,7 +49,7 @@ export function SubmissionsPanel({
   onChangeStatus,
   onRemove,
 }: {
-  userRole: string;
+  permissions: RolePermissions;
   submissions: SubmissionItem[];
   subFilter: string;
   setSubFilter: (val: string) => void;
@@ -55,8 +58,7 @@ export function SubmissionsPanel({
   onChangeStatus: (id: string, status: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const allowedTypes = allowedSubmissionTypesForRole(userRole);
-  const canEdit = canEditSubmissionsForRole(userRole);
+  const allowedTypes = allowedSubmissionTypesFor(permissions);
 
   return (
     <div className="kprc-adm-card">
@@ -116,6 +118,7 @@ export function SubmissionsPanel({
             ) : (
               submissions.map((s) => {
                 const armed = confirmId === `sub:${s.id}`;
+                const canEditRow = canManageSubmissionType(permissions, s.formType);
                 return (
                   <tr key={s.id}>
                     <td className="kprc-adm-strong">
@@ -135,7 +138,7 @@ export function SubmissionsPanel({
                       </bdi>
                     </td>
                     <td>
-                      {canEdit ? (
+                      {canEditRow ? (
                         <select
                           className={`kprc-adm-mini-select is-${statusTone(s.status)}`}
                           aria-label={`وضعیت ${s.trackingCode}`}
@@ -163,7 +166,7 @@ export function SubmissionsPanel({
                         >
                           جزئیات
                         </button>
-                        {canEdit ? (
+                        {canEditRow ? (
                           <button
                             type="button"
                             className={`kprc-adm-act-btn is-danger${armed ? " is-armed" : ""}`}
@@ -187,20 +190,20 @@ export function SubmissionsPanel({
 
 export function SubmissionDetailModal({
   submission,
-  userRole,
+  permissions,
   confirmId,
   onClose,
   onChangeStatus,
   onRemove,
 }: {
   submission: SubmissionItem;
-  userRole: string;
+  permissions: RolePermissions;
   confirmId: string | null;
   onClose: () => void;
   onChangeStatus: (id: string, status: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const canEdit = canEditSubmissionsForRole(userRole);
+  const canEdit = canManageSubmissionType(permissions, submission.formType);
   const attachments = extractAttachmentLinks(submission);
   const visiblePayloadEntries = Object.entries(submission.payload).filter(
     ([k]) => k !== "attachments",

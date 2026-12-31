@@ -9,7 +9,7 @@
 ## ویژگی‌های کلیدی
 
 - **پورتال عمومی کامل (۲۱ صفحه فعال):** صفحه اصلی (اسلایدر هیرو، سخن مدیرعامل، اخبار 3D Coverflow، اطلاعیه‌ها، سامانه‌ها، روایت اعداد، کارت‌های ارزش و شمارنده‌های آماری)، معرفی جامع، پیام مدیرعامل، ارکان جهت‌ساز، گواهینامه‌ها، افتخارات، فازهای عملیاتی، مسئولیت اجتماعی، اخبار و رویدادها، گالری نمایشگاهی چندرسانه‌ای، مناقصات و مزایدات، فرصت‌های شغلی و ارسال رزومه، دعوت از شرکت‌ها، خدمات الکترونیک، نظرسنجی و تماس با ما.
-- **پنل مدیریت یکپارچه (`/admin`):** مدیریت **۲۳ کلکسیون محتوایی**، **۹ بخش تنظیمات فرم‌محور (+ JSON پیشرفته)**، **۵ نوع فرم دریافتی مخاطبان با کد رهگیری**، کتابخانه رسانه، سطل زباله (Soft Delete / Restore / Purge)، گزارش ممیزی (Audit Log) و **۵ نقش کاربری (RBAC)**.
+- **پنل مدیریت یکپارچه (`/admin`):** مدیریت **۲۳ کلکسیون محتوایی**، **۹ بخش تنظیمات فرم‌محور (+ JSON پیشرفته)**، **۵ نوع فرم دریافتی مخاطبان با کد رهگیری**، کتابخانه رسانه، سطل زباله (Soft Delete / Restore / Purge)، گزارش ممیزی (Audit Log) و **سیستم RBAC پویا (۵ نقش پیش‌فرض + تعریف نقش‌های سفارشی نامحدود با ماتریس دسترسی بخش‌به‌بخش)**.
 - **بدون وابستگی به دیتابیس خارجی:** استفاده مستقیم از `node:sqlite` در Node.js 22+ با حالت `WAL`، اعمال آنی تغییرات بدون نیاز به بیلد مجدد.
 - **هویت بصری اختصاصی و امنیت تولید:** فونت داخلی `IRANSansX`، بافت گرانج رویه‌ای (`GrungeTexture`)، هدرهای امنیتی کامل (`CSP`، `X-Frame-Options`، `Permissions-Policy`) و احراز هویت `scrypt` + کوکی نشست سرورساید.
 
@@ -103,10 +103,10 @@ npx next start -p 3002
 
 ```text
 kpr.ir/
-├── app/                     # صفحات App Router، لایه‌بندی‌ها، استایل‌ها و ۲۳ مسیر API
+├── app/                     # صفحات App Router، لایه‌بندی‌ها، استایل‌ها و ۲۵ مسیر API
 │   ├── about/               # introduce، manager-note، routing-basis، certificate، honors
 │   ├── admin/               # پنل مدیریت CMS/CRM و admin.css
-│   ├── api/                 # auth/، cms/، admin/، submissions/، uploads/
+│   ├── api/                 # auth/، cms/، admin/ (شامل roles/)، submissions/، uploads/
 │   ├── auction/             # فهرست و جزئیات مناقصات و مزایدات + فرم ارسال فیش
 │   ├── events/              # آرشیو اخبار/رویدادها و صفحه جزئیات خبر
 │   ├── jobs/                # فرصت‌های شغلی، جزئیات شغل و ارسال رزومه
@@ -119,11 +119,11 @@ kpr.ir/
 │   ├── contact-us/          # تماس با ما و نقشه
 │   ├── globals.css          # سیستم طراحی و استایل‌های اصلی
 │   └── scales.css           # استایل قاب‌های معماری Scales
-├── components/              # ۵۵ ماژول کامپوننت UI، فرم‌ها، اسلایدرها، دیاگرام‌ها و پنل ادمین
-│   ├── admin/               # AdminDashboard، LoginView، SubmissionsPanel، MediaPanel، SecurityPanel، ItemEditorModal، SettingsFormEditor، EnterprisePanels، types
+├── components/              # ۵۶ ماژول کامپوننت UI، فرم‌ها، اسلایدرها، دیاگرام‌ها و پنل ادمین
+│   ├── admin/               # AdminDashboard، RolesPanel، LoginView، SubmissionsPanel، MediaPanel، SecurityPanel، ItemEditorModal، SettingsFormEditor، EnterprisePanels، types
 │   └── ui/                  # کامپوننت‌های پایه (scales)
 ├── lib/                     # لایه داده، تاریخ شمسی، دارایی‌ها، تیتر صفحات و هسته CMS
-│   └── cms/                 # db.ts، repo.ts، collections.ts، auth.ts، uploads.ts
+│   └── cms/                 # db.ts، repo.ts، collections.ts، permissions.ts، auth.ts، uploads.ts
 ├── public/                  # فونت‌های IRANSansX، تصاویر استاتیک، سیلوئت‌های SVG و app.apk
 ├── docs/                    # مستندات تخصصی معماری، CMS، API، دیزاین سیستم و استقرار
 ├── data/                    # (gitignored) دیتابیس kprc-cms.sqlite، uploads/ عمومی و private-uploads/ محرمانه

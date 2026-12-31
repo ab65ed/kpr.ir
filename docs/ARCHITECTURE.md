@@ -111,7 +111,8 @@ sequenceDiagram
 - `MediaPanel.tsx`: کتابخانه رسانه با پشتیبانی Drag & Drop و کپی لینک.
 - `SecurityPanel.tsx`: فرم تغییر رمز عبور کاربر جاری.
 - `SettingsFormEditor.tsx`: ویرایشگر فرم‌محور (به‌همراه سوئیچ حالت JSON پیشرفته) برای ۹ بخش تنظیمات سایت.
-- `EnterprisePanels.tsx`: پنل‌های سطل زباله (`TrashPanel`)، گزارش ممیزی (`AuditPanel`) و مدیریت کاربران و نقش‌ها (`UsersPanel`).
+- `RolesPanel.tsx`: مدیریت نقش‌های پیش‌فرض و سفارشی با ماتریس سطوح دسترسی ۳سطحی برای ۲۳ کلکسیون، ۹ تنظیم، ۵ فرم CRM و قابلیت‌های سیستمی.
+- `EnterprisePanels.tsx`: پنل‌های سطل زباله (`TrashPanel`)، گزارش ممیزی (`AuditPanel`) و مدیریت کاربران (`UsersPanel`).
 - `types.ts`: تایپ‌ها، برچسب‌ها و توابع کمکی مشترک پنل مدیریت.
 
 ---

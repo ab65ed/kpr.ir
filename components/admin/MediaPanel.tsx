@@ -2,10 +2,15 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
+import {
+  canDeleteMedia,
+  canUploadMedia,
+  type RolePermissions,
+} from "@/lib/cms/permissions";
 import { fmtSize, type UploadItem } from "./types";
 
 export function MediaPanel({
-  userRole,
+  permissions,
   uploads,
   uploadingMedia,
   confirmId,
@@ -14,7 +19,7 @@ export function MediaPanel({
   onCopy,
   onRemove,
 }: {
-  userRole: string;
+  permissions: RolePermissions;
   uploads: UploadItem[];
   uploadingMedia: boolean;
   confirmId: string | null;
@@ -24,7 +29,8 @@ export function MediaPanel({
   onRemove: (id: string) => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
-  const canEdit = userRole !== "viewer";
+  const allowUpload = canUploadMedia(permissions);
+  const allowDelete = canDeleteMedia(permissions);
 
   return (
     <div className="kprc-adm-card">
@@ -33,7 +39,7 @@ export function MediaPanel({
           <h2>فایل‌ها و تصاویر بارگذاری‌شده</h2>
           <p className="kprc-adm-sub">حداکثر حجم مجاز ۱۰ مگابایت — تصویر، PDF و Word</p>
         </div>
-        {canEdit ? (
+        {allowUpload ? (
           <label className="kprc-adm-btn-primary cursor-pointer">
             <Icon name="upload" className="w-4 h-4" />
             <span>{uploadingMedia ? "در حال آپلود" : "آپلود فایل"}</span>
@@ -47,7 +53,7 @@ export function MediaPanel({
         ) : null}
       </div>
 
-      {canEdit ? (
+      {allowUpload ? (
         <label
           className={`kprc-adm-dropzone${dragOver ? " is-over" : ""}`}
           onDragOver={(e) => {
@@ -112,7 +118,7 @@ export function MediaPanel({
                       />
                       <span>{copiedKey === `up:${u.id}` ? "کپی شد" : "کپی لینک"}</span>
                     </button>
-                    {canEdit ? (
+                    {allowDelete ? (
                       <button
                         type="button"
                         className={`kprc-adm-act-btn is-danger${armed ? " is-armed" : ""}`}

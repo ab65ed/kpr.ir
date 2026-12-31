@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  canManageUsers,
+  canManageUsersPerm,
   deleteAdminUser,
   forbiddenResponse,
   requireAdmin,
@@ -17,7 +17,7 @@ export async function PATCH(
 ) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
-  if (!canManageUsers(auth.user.role)) return forbiddenResponse();
+  if (!canManageUsersPerm(auth.user.permissions)) return forbiddenResponse();
 
   const { id } = await params;
   try {
@@ -35,7 +35,7 @@ export async function PATCH(
         isActive: body.isActive,
         newPassword: body.newPassword,
       },
-      auth.user.id,
+      auth.user,
     );
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
 
@@ -44,7 +44,7 @@ export async function PATCH(
       action: "USER_UPDATE",
       entityType: "user",
       entityId: res.user.id,
-      summary: `ویرایش کاربر «${res.user.username}» (${res.user.role} · ${res.user.isActive ? "فعال" : "غیرفعال"})`,
+      summary: `ویرایش کاربر «${res.user.username}» (${res.user.roleName} · ${res.user.isActive ? "فعال" : "غیرفعال"})`,
     });
     return NextResponse.json({ ok: true, data: res.user });
   } catch {
@@ -58,10 +58,10 @@ export async function DELETE(
 ) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
-  if (!canManageUsers(auth.user.role)) return forbiddenResponse();
+  if (!canManageUsersPerm(auth.user.permissions)) return forbiddenResponse();
 
   const { id } = await params;
-  const res = deleteAdminUser(id, auth.user.id);
+  const res = deleteAdminUser(id, auth.user);
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
 
   logAudit({

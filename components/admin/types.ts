@@ -1,10 +1,13 @@
 import type { CollectionKey, FieldDef } from "@/lib/cms/collections";
+import type { RolePermissions } from "@/lib/cms/permissions";
 
 export type AdminUser = {
   id: string;
   username: string;
   displayName: string;
   role: string;
+  roleName: string;
+  permissions: RolePermissions;
 };
 
 export type ContentItem = {
@@ -42,6 +45,7 @@ export type OverviewData = {
   trashTotal?: number;
   auditTotal?: number;
   usersTotal?: number;
+  rolesTotal?: number;
   submissionsTotal: number;
   submissionsNew: number;
   submissionsByType: Record<string, number>;
@@ -68,6 +72,7 @@ export type ActiveView =
   | { kind: "trash" }
   | { kind: "audit" }
   | { kind: "users" }
+  | { kind: "roles" }
   | { kind: "security" };
 
 export const STATUS_LABELS: Record<string, string> = {
@@ -115,19 +120,6 @@ export const ATTACHMENT_FIELD_LABELS: Record<string, string> = {
   catalog: "کاتالوگ و معرفی‌نامه",
   receipt: "فیش واریزی",
 };
-
-export function allowedSubmissionTypesForRole(role: string): string[] {
-  if (role === "admin" || role === "editor" || role === "viewer") {
-    return ["contact", "survey", "resume", "invite_company", "auction_bid"];
-  }
-  if (role === "hr") return ["resume"];
-  if (role === "procurement") return ["auction_bid", "invite_company"];
-  return [];
-}
-
-export function canEditSubmissionsForRole(role: string): boolean {
-  return role !== "viewer";
-}
 
 export function faNum(n: number): string {
   return n.toLocaleString("fa-IR");

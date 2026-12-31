@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  canEditCollection,
-  canPurge,
+  canManageCollection,
+  canPurgeTrash,
+  canRestoreTrash,
   forbiddenResponse,
   requireAdmin,
 } from "@/lib/cms/auth";
@@ -23,7 +24,9 @@ export async function POST(
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
   }
-  if (!canEditCollection(auth.user.role, collection)) return forbiddenResponse();
+  if (!canRestoreTrash(auth.user.permissions) || !canManageCollection(auth.user.permissions, collection)) {
+    return forbiddenResponse("شما مجوز بازیابی آیتم‌های این بخش را ندارید.");
+  }
 
   const existing = getItem(collection, id, { includeDeleted: true });
   const ok = restoreItem(collection, id);
@@ -39,19 +42,22 @@ export async function POST(
   return NextResponse.json({ ok: true });
 }
 
-/** DELETE permanently purges an item (admin only). */
+/** DELETE permanently purges an item. */
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ collection: string; id: string }> },
 ) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
-  if (!canPurge(auth.user.role)) return forbiddenResponse("حذف دائم فقط برای مدیر ارشد مجاز است.");
 
   const { collection, id } = await params;
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
   }
+  if (!canPurgeTrash(auth.user.permissions) || !canManageCollection(auth.user.permissions, collection)) {
+    return forbiddenResponse("حذف دائم برای نقش شما مجاز نیست.");
+  }
+
   const existing = getItem(collection, id, { includeDeleted: true });
   const ok = purgeItem(collection, id);
   if (!ok) return NextResponse.json({ error: "مورد یافت نشد." }, { status: 404 });

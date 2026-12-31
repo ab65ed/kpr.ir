@@ -1,6 +1,6 @@
 # مرجع کامل APIها (`app/api/`)
 
-تمام ۲۳ مسیر API پروژه با `runtime = "nodejs"` و `dynamic = "force-dynamic"` اجرا می‌شوند. مسیرهای مدیریتی از طریق کوکی نشست `HttpOnly` (`kprc_admin_session`) و کنترل دسترسی مبتنی بر نقش (`RBAC`) محافظت می‌شوند.
+تمام ۲۵ مسیر API پروژه با `runtime = "nodejs"` و `dynamic = "force-dynamic"` اجرا می‌شوند. مسیرهای مدیریتی از طریق کوکی نشست `HttpOnly` (`kprc_admin_session`) و کنترل دسترسی پویا (`Enterprise RBAC`) محافظت می‌شوند.
 
 ---
 
@@ -101,11 +101,21 @@
 | `POST` | `/api/admin/trash/[collection]/[id]` | غیر از `viewer` | بازیابی آیتم از سطل زباله |
 | `DELETE` | `/api/admin/trash/[collection]/[id]` | **فقط `admin`** | حذف دائم و غیرقابل بازگشت (`Purge`) |
 
-### چ) مدیریت کاربران و نقش‌ها (RBAC)
+### چ) مدیریت کاربران سامانه
 
-| متد | مسیر | نقش مجاز | توضیح |
+| متد | مسیر | مجوز لازم | توضیح |
 |---|---|---|---|
-| `GET` | `/api/admin/users` | **فقط `admin`** | فهرست تمام کاربران پنل |
-| `POST` | `/api/admin/users` | **فقط `admin`** | ایجاد کاربر جدید (`username`، `displayName`، `password >= 8`، `role`) |
-| `PATCH` | `/api/admin/users/[id]` | **فقط `admin`** | تغییر نقش، نام نمایشی یا فعال/غیرفعال‌سازی (`isActive`) |
-| `DELETE` | `/api/admin/users/[id]` | **فقط `admin`** | حذف کاربر (با محافظت از حذف حساب کاربری فعال خود ادمین) |
+| `GET` | `/api/admin/users` | `manageUsers` | فهرست تمام کاربران پنل همراه با نام نقش |
+| `POST` | `/api/admin/users` | `manageUsers` | ایجاد کاربر جدید با هر یک از نقش‌های سیستمی یا سفارشی |
+| `PATCH` | `/api/admin/users/[id]` | `manageUsers` | تغییر نقش، نام نمایشی، رمز یا فعال/غیرفعال‌سازی (`isActive`) |
+| `DELETE` | `/api/admin/users/[id]` | `manageUsers` | حذف کاربر (با محافظت از خود کاربر و آخرین مدیر کل فعال) |
+
+### ح) مدیریت نقش‌ها و ماتریس سطوح دسترسی (`/api/admin/roles`)
+
+| متد | مسیر | مجوز لازم | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/roles` | `manageRoles` یا `manageUsers` | لیست تمام نقش‌های سیستمی و سفارشی همراه با تعداد کاربران و ماتریس `permissions` |
+| `POST` | `/api/admin/roles` | `manageRoles` | تعریف نقش سفارشی جدید (`slug`، `name`، `description`، `permissions`) + ثبت `ROLE_CREATE` |
+| `GET` | `/api/admin/roles/[slug]` | `manageRoles` | دریافت جزئیات و ماتریس دسترسی یک نقش |
+| `PATCH` | `/api/admin/roles/[slug]` | `manageRoles` | ویرایش نام/توضیحات/ماتریس دسترسی نقش یا بازنشانی پیش‌فرض (`resetToDefault: true`) + ثبت `ROLE_UPDATE` |
+| `DELETE` | `/api/admin/roles/[slug]` | `manageRoles` | حذف نقش سفارشی (نقش‌های سیستمی و نقش‌های دارای کاربر مسدودند) + ثبت `ROLE_DELETE` |

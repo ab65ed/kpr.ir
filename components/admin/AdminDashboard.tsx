@@ -11,9 +11,23 @@ import {
   SETTING_LABELS,
   type CollectionKey,
 } from "@/lib/cms/collections";
+import {
+  allowedSubmissionTypesFor,
+  canManageCollection,
+  canManageRolesPerm,
+  canManageSetting,
+  canManageUsersPerm,
+  canUploadMedia,
+  canViewAudit,
+  canViewCollection,
+  canViewMedia,
+  canViewSetting,
+  canViewTrash,
+} from "@/lib/cms/permissions";
 import { formatJalali } from "@/lib/jalali";
 import { SettingsFormEditor } from "./SettingsFormEditor";
 import { AuditPanel, TrashPanel, UsersPanel } from "./EnterprisePanels";
+import { RolesPanel } from "./RolesPanel";
 import { LoginView } from "./LoginView";
 import { SubmissionsPanel, SubmissionDetailModal } from "./SubmissionsPanel";
 import { MediaPanel } from "./MediaPanel";
@@ -47,7 +61,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Inline 2-step delete confirmation (replaces blocking window.confirm)
+  // Inline 2-step delete confirmation
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const confirmTimer = useRef<number | null>(null);
 
@@ -85,7 +99,6 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     };
   }, []);
 
-  // Close active modal or mobile drawer with Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -198,6 +211,22 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     else if (view.kind === "uploads") loadUploads();
   }, [user, view, search, subFilter, loadOverview, loadCollection, loadSetting, loadSubmissions, loadUploads]);
 
+  const perms = user?.permissions;
+  const allowSubmissions = useMemo(
+    () => allowedSubmissionTypesFor(perms).length > 0,
+    [perms],
+  );
+  const allowMedia = canViewMedia(perms);
+  const allowTrash = canViewTrash(perms);
+  const allowAudit = canViewAudit(perms);
+  const allowUsers = canManageUsersPerm(perms);
+  const allowRoles = canManageRolesPerm(perms);
+
+  const visibleCollections = useMemo(
+    () => COLLECTIONS.filter((c) => canViewCollection(perms, c.key)),
+    [perms],
+  );
+
   const jsonCheck = useMemo<{ ok: true } | { ok: false; error: string }>(() => {
     if (!settingJson.trim()) return { ok: false, error: "متن JSON خالی است" };
     try {
@@ -226,31 +255,34 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     const q = navFilter.trim().toLowerCase();
     return (["content", "home", "pages"] as const).map((grp) => ({
       grp,
-      list: COLLECTIONS.filter(
+      list: visibleCollections.filter(
         (c) => c.group === grp && (!q || c.label.toLowerCase().includes(q) || c.key.includes(q)),
       ),
     }));
-  }, [navFilter]);
+  }, [navFilter, visibleCollections]);
 
   const filteredSettings = useMemo(() => {
     const q = navFilter.trim().toLowerCase();
     return Object.entries(SETTING_LABELS).filter(
-      ([k, label]) => !q || label.toLowerCase().includes(q) || k.toLowerCase().includes(q),
+      ([k, label]) =>
+        canViewSetting(perms, k) &&
+        (!q || label.toLowerCase().includes(q) || k.toLowerCase().includes(q)),
     );
-  }, [navFilter]);
+  }, [navFilter, perms]);
 
   const distributionBars = useMemo(() => {
     if (!overview) return [];
-    const entries = COLLECTIONS.map((c) => ({
-      key: c.key,
-      label: c.label,
-      count: overview.collections[c.key] ?? 0,
-    }))
+    const entries = visibleCollections
+      .map((c) => ({
+        key: c.key,
+        label: c.label,
+        count: overview.collections[c.key] ?? 0,
+      }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 8);
     const max = Math.max(1, entries[0]?.count ?? 1);
     return entries.map((e, idx) => ({ ...e, pct: Math.round((e.count / max) * 100), isLead: idx === 0 }));
-  }, [overview]);
+  }, [overview, visibleCollections]);
 
   const totalContentCount = useMemo(
     () => (overview ? Object.values(overview.collections).reduce((a, b) => a + b, 0) : 0),
@@ -501,6 +533,10 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
   }
 
   const activeMeta = view.kind === "collection" ? COLLECTION_MAP.get(view.key) : undefined;
+  const canManageActiveCol = activeMeta
+    ? canManageCollection(user.permissions, activeMeta.key)
+    : false;
+
   const viewContext =
     view.kind === "overview"
       ? "پایش و کنترل"
@@ -516,8 +552,8 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 ? "بازیابی محتوا"
                 : view.kind === "audit"
                   ? "پایش و کنترل"
-                  : view.kind === "users"
-                    ? "دسترسی‌ها و نقش‌ها"
+                  : view.kind === "users" || view.kind === "roles"
+                    ? "دسترسی‌ها و حاکمیت RBAC"
                     : "حساب کاربری";
 
   const selectView = (next: ActiveView) => {
@@ -530,6 +566,8 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
     setActiveSub(null);
     setSidebarOpen(false);
   };
+
+  const quickCollections = visibleCollections.filter((c) => c.group === "content");
 
   return (
     <div className="kprc-adm-shell" dir="rtl" lang="fa">
@@ -595,33 +633,37 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 </span>
               </button>
 
-              <button
-                type="button"
-                className={`kprc-adm-nav-item${view.kind === "submissions" ? " is-active" : ""}`}
-                aria-current={view.kind === "submissions" ? "page" : undefined}
-                onClick={() => selectView({ kind: "submissions" })}
-              >
-                <span className="kprc-adm-nav-lead">
-                  <Icon name="mail" className="kprc-adm-nav-ic" />
-                  <span>فرم‌های ارسالی</span>
-                </span>
-                {overview && overview.submissionsNew > 0 ? (
-                  <span className="kprc-adm-pill">{faNum(overview.submissionsNew)}</span>
-                ) : null}
-              </button>
+              {allowSubmissions ? (
+                <button
+                  type="button"
+                  className={`kprc-adm-nav-item${view.kind === "submissions" ? " is-active" : ""}`}
+                  aria-current={view.kind === "submissions" ? "page" : undefined}
+                  onClick={() => selectView({ kind: "submissions" })}
+                >
+                  <span className="kprc-adm-nav-lead">
+                    <Icon name="mail" className="kprc-adm-nav-ic" />
+                    <span>فرم‌های ارسالی</span>
+                  </span>
+                  {overview && overview.submissionsNew > 0 ? (
+                    <span className="kprc-adm-pill">{faNum(overview.submissionsNew)}</span>
+                  ) : null}
+                </button>
+              ) : null}
 
-              <button
-                type="button"
-                className={`kprc-adm-nav-item${view.kind === "uploads" ? " is-active" : ""}`}
-                aria-current={view.kind === "uploads" ? "page" : undefined}
-                onClick={() => selectView({ kind: "uploads" })}
-              >
-                <span className="kprc-adm-nav-lead">
-                  <Icon name="upload" className="kprc-adm-nav-ic" />
-                  <span>کتابخانه رسانه</span>
-                </span>
-                {overview ? <span className="kprc-adm-cnt">{faNum(overview.uploadsTotal)}</span> : null}
-              </button>
+              {allowMedia ? (
+                <button
+                  type="button"
+                  className={`kprc-adm-nav-item${view.kind === "uploads" ? " is-active" : ""}`}
+                  aria-current={view.kind === "uploads" ? "page" : undefined}
+                  onClick={() => selectView({ kind: "uploads" })}
+                >
+                  <span className="kprc-adm-nav-lead">
+                    <Icon name="upload" className="kprc-adm-nav-ic" />
+                    <span>کتابخانه رسانه</span>
+                  </span>
+                  {overview ? <span className="kprc-adm-cnt">{faNum(overview.uploadsTotal)}</span> : null}
+                </button>
+              ) : null}
             </>
           ) : null}
 
@@ -673,31 +715,49 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
           {!navFilter ? (
             <div className="kprc-adm-nav-group">
               <div className="kprc-adm-nav-label">حاکمیت و سیستم</div>
-              <button
-                type="button"
-                className={`kprc-adm-nav-item${view.kind === "trash" ? " is-active" : ""}`}
-                aria-current={view.kind === "trash" ? "page" : undefined}
-                onClick={() => selectView({ kind: "trash" })}
-              >
-                <span className="kprc-adm-nav-lead">
-                  <Icon name="trash" className="kprc-adm-nav-ic" />
-                  <span>سطل زباله</span>
-                </span>
-                {overview?.trashTotal ? <span className="kprc-adm-cnt">{faNum(overview.trashTotal)}</span> : null}
-              </button>
-              <button
-                type="button"
-                className={`kprc-adm-nav-item${view.kind === "audit" ? " is-active" : ""}`}
-                aria-current={view.kind === "audit" ? "page" : undefined}
-                onClick={() => selectView({ kind: "audit" })}
-              >
-                <span className="kprc-adm-nav-lead">
-                  <Icon name="clipboardCheck" className="kprc-adm-nav-ic" />
-                  <span>گزارش ممیزی</span>
-                </span>
-                {overview?.auditTotal ? <span className="kprc-adm-cnt">{faNum(overview.auditTotal)}</span> : null}
-              </button>
-              {user.role === "admin" ? (
+              {allowTrash ? (
+                <button
+                  type="button"
+                  className={`kprc-adm-nav-item${view.kind === "trash" ? " is-active" : ""}`}
+                  aria-current={view.kind === "trash" ? "page" : undefined}
+                  onClick={() => selectView({ kind: "trash" })}
+                >
+                  <span className="kprc-adm-nav-lead">
+                    <Icon name="trash" className="kprc-adm-nav-ic" />
+                    <span>سطل زباله</span>
+                  </span>
+                  {overview?.trashTotal ? <span className="kprc-adm-cnt">{faNum(overview.trashTotal)}</span> : null}
+                </button>
+              ) : null}
+              {allowAudit ? (
+                <button
+                  type="button"
+                  className={`kprc-adm-nav-item${view.kind === "audit" ? " is-active" : ""}`}
+                  aria-current={view.kind === "audit" ? "page" : undefined}
+                  onClick={() => selectView({ kind: "audit" })}
+                >
+                  <span className="kprc-adm-nav-lead">
+                    <Icon name="clipboardCheck" className="kprc-adm-nav-ic" />
+                    <span>گزارش ممیزی</span>
+                  </span>
+                  {overview?.auditTotal ? <span className="kprc-adm-cnt">{faNum(overview.auditTotal)}</span> : null}
+                </button>
+              ) : null}
+              {allowRoles ? (
+                <button
+                  type="button"
+                  className={`kprc-adm-nav-item${view.kind === "roles" ? " is-active" : ""}`}
+                  aria-current={view.kind === "roles" ? "page" : undefined}
+                  onClick={() => selectView({ kind: "roles" })}
+                >
+                  <span className="kprc-adm-nav-lead">
+                    <Icon name="cogs" className="kprc-adm-nav-ic" />
+                    <span>نقش‌ها و سطوح دسترسی</span>
+                  </span>
+                  {overview?.rolesTotal ? <span className="kprc-adm-cnt">{faNum(overview.rolesTotal)}</span> : null}
+                </button>
+              ) : null}
+              {allowUsers ? (
                 <button
                   type="button"
                   className={`kprc-adm-nav-item${view.kind === "users" ? " is-active" : ""}`}
@@ -706,7 +766,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 >
                   <span className="kprc-adm-nav-lead">
                     <Icon name="key" className="kprc-adm-nav-ic" />
-                    <span>کاربران و نقش‌ها</span>
+                    <span>کاربران سامانه</span>
                   </span>
                   {overview?.usersTotal ? <span className="kprc-adm-cnt">{faNum(overview.usersTotal)}</span> : null}
                 </button>
@@ -758,13 +818,15 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                 {view.kind === "uploads" && "کتابخانه رسانه"}
                 {view.kind === "trash" && "سطل زباله و بازیابی محتوا"}
                 {view.kind === "audit" && "گزارش ممیزی (Audit Log)"}
-                {view.kind === "users" && "مدیریت کاربران و نقش‌ها (RBAC)"}
+                {view.kind === "roles" && "مدیریت نقش‌ها و ماتریس سطوح دسترسی (RBAC)"}
+                {view.kind === "users" && "مدیریت کاربران سامانه"}
                 {view.kind === "security" && "امنیت و رمز عبور"}
               </h1>
             </div>
           </div>
 
           <div className="kprc-adm-topbar-end">
+            <span className="kprc-adm-topbar-role">{user.roleName}</span>
             <span className="kprc-adm-avatar" aria-hidden="true">
               {getInitials(user.displayName)}
             </span>
@@ -780,165 +842,192 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
           {view.kind === "overview" && overview ? (
             <div className="kprc-adm-stack">
               <div className="kprc-adm-kpis">
-                <button
-                  type="button"
-                  className={`kprc-adm-kpi${overview.submissionsNew > 0 ? " is-alert" : ""}`}
-                  onClick={() => selectView({ kind: "submissions" })}
-                >
-                  <span className="kprc-adm-kpi-label">در انتظار بررسی</span>
-                  <strong className="kprc-adm-kpi-val">{faNum(overview.submissionsNew)}</strong>
-                  <span className="kprc-adm-kpi-meta">
-                    از کل {faNum(overview.submissionsTotal)} پیام دریافتی
-                  </span>
-                </button>
-                <div className="kprc-adm-kpi">
-                  <span className="kprc-adm-kpi-label">کل رکوردهای محتوا</span>
-                  <strong className="kprc-adm-kpi-val">{faNum(totalContentCount)}</strong>
-                  <span className="kprc-adm-kpi-meta">{faNum(COLLECTIONS.length)} کالکشن فعال</span>
-                </div>
-                <button
-                  type="button"
-                  className="kprc-adm-kpi"
-                  onClick={() => selectView({ kind: "collection", key: "events" })}
-                >
-                  <span className="kprc-adm-kpi-label">اخبار و رویدادها</span>
-                  <strong className="kprc-adm-kpi-val">{faNum(overview.collections.events ?? 0)}</strong>
-                  <span className="kprc-adm-kpi-meta">منتشرشده در سایت</span>
-                </button>
-                <button
-                  type="button"
-                  className="kprc-adm-kpi"
-                  onClick={() => selectView({ kind: "collection", key: "auctions" })}
-                >
-                  <span className="kprc-adm-kpi-label">مناقصات و مزایدات</span>
-                  <strong className="kprc-adm-kpi-val">{faNum(overview.collections.auctions ?? 0)}</strong>
-                  <span className="kprc-adm-kpi-meta">کل آگهی‌های ثبت‌شده</span>
-                </button>
-                <button
-                  type="button"
-                  className="kprc-adm-kpi"
-                  onClick={() => selectView({ kind: "uploads" })}
-                >
-                  <span className="kprc-adm-kpi-label">فایل‌های رسانه</span>
-                  <strong className="kprc-adm-kpi-val">{faNum(overview.uploadsTotal)}</strong>
-                  <span className="kprc-adm-kpi-meta">تصاویر و اسناد سایت</span>
-                </button>
-              </div>
-
-              <div className="kprc-adm-ov-grid">
-                <section className="kprc-adm-card" aria-label="توزیع محتوای پایگاه داده">
-                  <div className="kprc-adm-card-head">
-                    <div>
-                      <h2>توزیع محتوای سایت</h2>
-                      <p className="kprc-adm-sub">پرحجم‌ترین بخش‌ها بر اساس رکوردهای زنده SQLite</p>
-                    </div>
-                  </div>
-                  <div className="kprc-adm-bars">
-                    {distributionBars.map((row) => (
-                      <button
-                        key={row.key}
-                        type="button"
-                        className="kprc-adm-bar-row"
-                        onClick={() => selectView({ kind: "collection", key: row.key })}
-                      >
-                        <span className="kprc-adm-bar-label">{row.label}</span>
-                        <span className="kprc-adm-bar-track">
-                          <span
-                            className={`kprc-adm-bar-fill${row.isLead ? " is-lead" : ""}`}
-                            style={{ width: `${row.pct}%` }}
-                          />
-                        </span>
-                        <span className="kprc-adm-bar-num">{faNum(row.count)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="kprc-adm-card" aria-label="دسترسی سریع بخش‌های اصلی">
-                  <div className="kprc-adm-card-head">
-                    <h2>بخش‌های پرکاربرد</h2>
-                  </div>
-                  <div className="kprc-adm-quick-list">
-                    {COLLECTIONS.filter((c) => c.group === "content").map((c) => (
-                      <button
-                        key={c.key}
-                        type="button"
-                        className="kprc-adm-quick-row"
-                        onClick={() => selectView({ kind: "collection", key: c.key })}
-                      >
-                        <span className="kprc-adm-quick-name">{c.label}</span>
-                        <span className="kprc-adm-quick-end">
-                          <span className="kprc-adm-quick-cnt">
-                            {faNum(overview.collections[c.key] ?? 0)}
-                          </span>
-                          <Icon name="chevronLeft" className="w-4 h-4" />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-              <section className="kprc-adm-card" aria-label="آخرین فرم‌های ارسالی">
-                <div className="kprc-adm-card-head">
-                  <h2>آخرین فرم‌های ارسالی</h2>
+                {allowSubmissions ? (
                   <button
                     type="button"
-                    className="kprc-adm-act-btn"
+                    className={`kprc-adm-kpi${overview.submissionsNew > 0 ? " is-alert" : ""}`}
                     onClick={() => selectView({ kind: "submissions" })}
                   >
-                    مشاهده صندوق
+                    <span className="kprc-adm-kpi-label">در انتظار بررسی</span>
+                    <strong className="kprc-adm-kpi-val">{faNum(overview.submissionsNew)}</strong>
+                    <span className="kprc-adm-kpi-meta">
+                      از کل {faNum(overview.submissionsTotal)} پیام مجاز شما
+                    </span>
                   </button>
+                ) : null}
+                {visibleCollections.length > 0 ? (
+                  <div className="kprc-adm-kpi">
+                    <span className="kprc-adm-kpi-label">رکوردهای در دسترس</span>
+                    <strong className="kprc-adm-kpi-val">{faNum(totalContentCount)}</strong>
+                    <span className="kprc-adm-kpi-meta">
+                      در {faNum(visibleCollections.length)} بخش مجاز
+                    </span>
+                  </div>
+                ) : null}
+                {canViewCollection(user.permissions, "events") ? (
+                  <button
+                    type="button"
+                    className="kprc-adm-kpi"
+                    onClick={() => selectView({ kind: "collection", key: "events" })}
+                  >
+                    <span className="kprc-adm-kpi-label">اخبار و رویدادها</span>
+                    <strong className="kprc-adm-kpi-val">{faNum(overview.collections.events ?? 0)}</strong>
+                    <span className="kprc-adm-kpi-meta">منتشرشده در سایت</span>
+                  </button>
+                ) : null}
+                {canViewCollection(user.permissions, "auctions") ? (
+                  <button
+                    type="button"
+                    className="kprc-adm-kpi"
+                    onClick={() => selectView({ kind: "collection", key: "auctions" })}
+                  >
+                    <span className="kprc-adm-kpi-label">مناقصات و مزایدات</span>
+                    <strong className="kprc-adm-kpi-val">{faNum(overview.collections.auctions ?? 0)}</strong>
+                    <span className="kprc-adm-kpi-meta">کل آگهی‌های ثبت‌شده</span>
+                  </button>
+                ) : null}
+                {allowMedia ? (
+                  <button
+                    type="button"
+                    className="kprc-adm-kpi"
+                    onClick={() => selectView({ kind: "uploads" })}
+                  >
+                    <span className="kprc-adm-kpi-label">فایل‌های رسانه</span>
+                    <strong className="kprc-adm-kpi-val">{faNum(overview.uploadsTotal)}</strong>
+                    <span className="kprc-adm-kpi-meta">تصاویر و اسناد سایت</span>
+                  </button>
+                ) : null}
+                {allowRoles ? (
+                  <button
+                    type="button"
+                    className="kprc-adm-kpi"
+                    onClick={() => selectView({ kind: "roles" })}
+                  >
+                    <span className="kprc-adm-kpi-label">نقش‌های دسترسی</span>
+                    <strong className="kprc-adm-kpi-val">{faNum(overview.rolesTotal ?? 0)}</strong>
+                    <span className="kprc-adm-kpi-meta">مدیریت ماتریس RBAC</span>
+                  </button>
+                ) : null}
+              </div>
+
+              {visibleCollections.length > 0 ? (
+                <div className="kprc-adm-ov-grid">
+                  <section className="kprc-adm-card" aria-label="توزیع محتوای پایگاه داده">
+                    <div className="kprc-adm-card-head">
+                      <div>
+                        <h2>توزیع بخش‌های در دسترس شما</h2>
+                        <p className="kprc-adm-sub">آمار زنده SQLite مطابق سطح دسترسی نقش «{user.roleName}»</p>
+                      </div>
+                    </div>
+                    <div className="kprc-adm-bars">
+                      {distributionBars.map((row) => (
+                        <button
+                          key={row.key}
+                          type="button"
+                          className="kprc-adm-bar-row"
+                          onClick={() => selectView({ kind: "collection", key: row.key })}
+                        >
+                          <span className="kprc-adm-bar-label">{row.label}</span>
+                          <span className="kprc-adm-bar-track">
+                            <span
+                              className={`kprc-adm-bar-fill${row.isLead ? " is-lead" : ""}`}
+                              style={{ width: `${row.pct}%` }}
+                            />
+                          </span>
+                          <span className="kprc-adm-bar-num">{faNum(row.count)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="kprc-adm-card" aria-label="دسترسی سریع بخش‌های اصلی">
+                    <div className="kprc-adm-card-head">
+                      <h2>بخش‌های پرکاربرد</h2>
+                    </div>
+                    <div className="kprc-adm-quick-list">
+                      {(quickCollections.length > 0 ? quickCollections : visibleCollections).map((c) => (
+                        <button
+                          key={c.key}
+                          type="button"
+                          className="kprc-adm-quick-row"
+                          onClick={() => selectView({ kind: "collection", key: c.key })}
+                        >
+                          <span className="kprc-adm-quick-name">{c.label}</span>
+                          <span className="kprc-adm-quick-end">
+                            <span className="kprc-adm-quick-cnt">
+                              {faNum(overview.collections[c.key] ?? 0)}
+                            </span>
+                            <Icon name="chevronLeft" className="w-4 h-4" />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
                 </div>
-                {overview.recentSubmissions.length === 0 ? (
-                  <div className="kprc-adm-empty">
-                    <Icon name="mail" className="kprc-adm-empty-ic" />
-                    <p>هنوز فرمی از سمت کاربران ثبت نشده است</p>
+              ) : null}
+
+              {allowSubmissions ? (
+                <section className="kprc-adm-card" aria-label="آخرین فرم‌های ارسالی">
+                  <div className="kprc-adm-card-head">
+                    <h2>آخرین فرم‌های ارسالی</h2>
+                    <button
+                      type="button"
+                      className="kprc-adm-act-btn"
+                      onClick={() => selectView({ kind: "submissions" })}
+                    >
+                      مشاهده صندوق
+                    </button>
                   </div>
-                ) : (
-                  <div className="kprc-adm-table-wrap">
-                    <table className="kprc-adm-table">
-                      <thead>
-                        <tr>
-                          <th>نوع فرم</th>
-                          <th>نام / شرکت</th>
-                          <th>کد رهگیری</th>
-                          <th>وضعیت</th>
-                          <th className="is-end">تاریخ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {overview.recentSubmissions.map((s) => (
-                          <tr
-                            key={s.id}
-                            className="is-clickable"
-                            onClick={() => setActiveSub(s)}
-                          >
-                            <td className="kprc-adm-strong">{FORM_TYPE_LABELS[s.formType] ?? s.formType}</td>
-                            <td>
-                              <bdi>{s.fullName || "—"}</bdi>
-                            </td>
-                            <td>
-                              <bdi dir="ltr" className="kprc-adm-mono">
-                                {s.trackingCode}
-                              </bdi>
-                            </td>
-                            <td>
-                              <span className={`kprc-adm-status is-${statusTone(s.status)}`}>
-                                <span className="kprc-adm-dot" aria-hidden="true" />
-                                {STATUS_LABELS[s.status] ?? s.status}
-                              </span>
-                            </td>
-                            <td className="is-end kprc-adm-muted kprc-adm-num">
-                              {formatJalali(s.createdAt)}
-                            </td>
+                  {overview.recentSubmissions.length === 0 ? (
+                    <div className="kprc-adm-empty">
+                      <Icon name="mail" className="kprc-adm-empty-ic" />
+                      <p>هنوز فرمی در بخش‌های مجاز شما ثبت نشده است</p>
+                    </div>
+                  ) : (
+                    <div className="kprc-adm-table-wrap">
+                      <table className="kprc-adm-table">
+                        <thead>
+                          <tr>
+                            <th>نوع فرم</th>
+                            <th>نام / شرکت</th>
+                            <th>کد رهگیری</th>
+                            <th>وضعیت</th>
+                            <th className="is-end">تاریخ</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
+                        </thead>
+                        <tbody>
+                          {overview.recentSubmissions.map((s) => (
+                            <tr
+                              key={s.id}
+                              className="is-clickable"
+                              onClick={() => setActiveSub(s)}
+                            >
+                              <td className="kprc-adm-strong">{FORM_TYPE_LABELS[s.formType] ?? s.formType}</td>
+                              <td>
+                                <bdi>{s.fullName || "—"}</bdi>
+                              </td>
+                              <td>
+                                <bdi dir="ltr" className="kprc-adm-mono">
+                                  {s.trackingCode}
+                                </bdi>
+                              </td>
+                              <td>
+                                <span className={`kprc-adm-status is-${statusTone(s.status)}`}>
+                                  <span className="kprc-adm-dot" aria-hidden="true" />
+                                  {STATUS_LABELS[s.status] ?? s.status}
+                                </span>
+                              </td>
+                              <td className="is-end kprc-adm-muted kprc-adm-num">
+                                {formatJalali(s.createdAt)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              ) : null}
             </div>
           ) : null}
 
@@ -970,14 +1059,18 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                   <span className="kprc-adm-count-meta">{faNum(filteredItems.length)} مورد</span>
                 </div>
 
-                <button
-                  type="button"
-                  className="kprc-adm-btn-primary"
-                  onClick={() => openCreate(activeMeta.key)}
-                >
-                  <Icon name="plusCircle" className="w-4 h-4" />
-                  <span>افزودن مورد</span>
-                </button>
+                {canManageActiveCol ? (
+                  <button
+                    type="button"
+                    className="kprc-adm-btn-primary"
+                    onClick={() => openCreate(activeMeta.key)}
+                  >
+                    <Icon name="plusCircle" className="w-4 h-4" />
+                    <span>افزودن مورد</span>
+                  </button>
+                ) : (
+                  <span className="kprc-adm-status is-info">فقط مشاهده</span>
+                )}
               </div>
 
               {Object.keys(statusCounts).length > 1 ? (
@@ -1015,13 +1108,13 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                       <th>وضعیت</th>
                       <th>ترتیب</th>
                       <th>به‌روزرسانی</th>
-                      <th className="is-end">عملیات</th>
+                      {canManageActiveCol ? <th className="is-end">عملیات</th> : null}
                     </tr>
                   </thead>
                   <tbody>
                     {filteredItems.length === 0 ? (
                       <tr>
-                        <td colSpan={activeMeta.hasImage ? 6 : 5}>
+                        <td colSpan={(activeMeta.hasImage ? 5 : 4) + (canManageActiveCol ? 1 : 0)}>
                           <div className="kprc-adm-empty">
                             <p>
                               {search || statusFilter
@@ -1039,7 +1132,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                               >
                                 پاک کردن فیلترها
                               </button>
-                            ) : (
+                            ) : canManageActiveCol ? (
                               <button
                                 type="button"
                                 className="kprc-adm-btn-primary"
@@ -1048,7 +1141,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                                 <Icon name="plusCircle" className="w-4 h-4" />
                                 <span>افزودن اولین مورد</span>
                               </button>
-                            )}
+                            ) : null}
                           </div>
                         </td>
                       </tr>
@@ -1081,26 +1174,28 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
                             <td className="kprc-adm-muted kprc-adm-num">
                               {formatJalali(item.updatedAt)}
                             </td>
-                            <td className="is-end">
-                              <div className="kprc-adm-row-acts">
-                                <button
-                                  type="button"
-                                  className="kprc-adm-act-btn"
-                                  onClick={() => openEdit(item)}
-                                >
-                                  <Icon name="edit" className="w-3.5 h-3.5" />
-                                  <span>ویرایش</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  className={`kprc-adm-act-btn is-danger${armed ? " is-armed" : ""}`}
-                                  onClick={() => removeItem(item.id)}
-                                >
-                                  <Icon name="trash" className="w-3.5 h-3.5" />
-                                  <span>{armed ? "تأیید حذف" : "حذف"}</span>
-                                </button>
-                              </div>
-                            </td>
+                            {canManageActiveCol ? (
+                              <td className="is-end">
+                                <div className="kprc-adm-row-acts">
+                                  <button
+                                    type="button"
+                                    className="kprc-adm-act-btn"
+                                    onClick={() => openEdit(item)}
+                                  >
+                                    <Icon name="edit" className="w-3.5 h-3.5" />
+                                    <span>ویرایش</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={`kprc-adm-act-btn is-danger${armed ? " is-armed" : ""}`}
+                                    onClick={() => removeItem(item.id)}
+                                  >
+                                    <Icon name="trash" className="w-3.5 h-3.5" />
+                                    <span>{armed ? "تأیید حذف" : "حذف"}</span>
+                                  </button>
+                                </div>
+                              </td>
+                            ) : null}
                           </tr>
                         );
                       })
@@ -1119,7 +1214,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
               setSettingJson={setSettingJson}
               onSave={saveSetting}
               saving={savingSetting}
-              canEdit={user.role === "admin" || user.role === "editor"}
+              canEdit={canManageSetting(user.permissions, view.key)}
               jsonValid={jsonCheck.ok}
               jsonError={!jsonCheck.ok ? jsonCheck.error : undefined}
               onFormat={formatSettingJson}
@@ -1128,9 +1223,9 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             />
           ) : null}
 
-          {view.kind === "submissions" ? (
+          {view.kind === "submissions" && allowSubmissions ? (
             <SubmissionsPanel
-              userRole={user.role}
+              permissions={user.permissions}
               submissions={submissions}
               subFilter={subFilter}
               setSubFilter={setSubFilter}
@@ -1141,9 +1236,9 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             />
           ) : null}
 
-          {view.kind === "uploads" ? (
+          {view.kind === "uploads" && allowMedia ? (
             <MediaPanel
-              userRole={user.role}
+              permissions={user.permissions}
               uploads={uploads}
               uploadingMedia={uploadingMedia}
               confirmId={confirmId}
@@ -1154,19 +1249,28 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
             />
           ) : null}
 
-          {view.kind === "trash" ? (
+          {view.kind === "trash" && allowTrash ? (
             <TrashPanel
-              userRole={user.role}
+              permissions={user.permissions}
               onNotify={(kind, msg) => show(msg, kind === "ok" ? "success" : "error")}
               onRefreshOverview={loadOverview}
             />
           ) : null}
 
-          {view.kind === "audit" ? <AuditPanel /> : null}
+          {view.kind === "audit" && allowAudit ? <AuditPanel /> : null}
 
-          {view.kind === "users" && user.role === "admin" ? (
+          {view.kind === "roles" && allowRoles ? (
+            <RolesPanel
+              onNotify={(kind, msg) => show(msg, kind === "ok" ? "success" : "error")}
+              onRefreshOverview={loadOverview}
+            />
+          ) : null}
+
+          {view.kind === "users" && allowUsers ? (
             <UsersPanel
               currentUserId={user.id}
+              canOpenRoles={allowRoles}
+              onOpenRoles={() => selectView({ kind: "roles" })}
               onNotify={(kind, msg) => show(msg, kind === "ok" ? "success" : "error")}
               onRefreshOverview={loadOverview}
             />
@@ -1178,13 +1282,14 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
         </div>
       </main>
 
-      {editing && activeMeta ? (
+      {editing && activeMeta && canManageActiveCol ? (
         <ItemEditorModal
           mode={editing.mode}
           meta={activeMeta}
           formState={formState}
           setFormState={setFormState}
           saving={saving}
+          canUpload={canUploadMedia(user.permissions)}
           uploadingField={uploadingField}
           onUploadField={uploadForField}
           onSubmit={saveItem}
@@ -1195,7 +1300,7 @@ export function AdminDashboard({ initialUser }: { initialUser: AdminUser | null 
       {activeSub ? (
         <SubmissionDetailModal
           submission={activeSub}
-          userRole={user.role}
+          permissions={user.permissions}
           confirmId={confirmId}
           onClose={() => setActiveSub(null)}
           onChangeStatus={setSubStatus}

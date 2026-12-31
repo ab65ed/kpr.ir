@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { canUpload, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import {
+  canUploadMedia,
+  canViewMedia,
+  forbiddenResponse,
+  requireAdmin,
+} from "@/lib/cms/auth";
 import { logAudit } from "@/lib/cms/repo";
 import { listUploads, saveUploadedFile } from "@/lib/cms/uploads";
 
@@ -9,6 +14,9 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
+  if (!canViewMedia(auth.user.permissions)) {
+    return forbiddenResponse("شما مجوز مشاهده کتابخانه رسانه را ندارید.");
+  }
 
   return NextResponse.json({ data: listUploads(150) });
 }
@@ -16,7 +24,9 @@ export async function GET() {
 export async function POST(req: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
-  if (!canUpload(auth.user.role)) return forbiddenResponse();
+  if (!canUploadMedia(auth.user.permissions)) {
+    return forbiddenResponse("شما مجوز بارگذاری فایل در کتابخانه رسانه را ندارید.");
+  }
 
   try {
     const fd = await req.formData();

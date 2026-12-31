@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { canPurge, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import { canDeleteMedia, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
 import { logAudit } from "@/lib/cms/repo";
 import { deleteUpload } from "@/lib/cms/uploads";
 
@@ -12,7 +12,9 @@ export async function DELETE(
 ) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
-  if (!canPurge(auth.user.role)) return forbiddenResponse("حذف فایل از کتابخانه رسانه فقط برای مدیر ارشد مجاز است.");
+  if (!canDeleteMedia(auth.user.permissions)) {
+    return forbiddenResponse("حذف فایل از کتابخانه رسانه برای نقش شما مجاز نیست.");
+  }
 
   const { id } = await params;
   const ok = await deleteUpload(id);

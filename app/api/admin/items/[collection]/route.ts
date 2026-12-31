@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { canEditCollection, forbiddenResponse, requireAdmin } from "@/lib/cms/auth";
+import {
+  canManageCollection,
+  canViewCollection,
+  forbiddenResponse,
+  requireAdmin,
+} from "@/lib/cms/auth";
 import { COLLECTION_MAP, isValidCollection } from "@/lib/cms/collections";
 import { listItems, createItem, logAudit } from "@/lib/cms/repo";
 
@@ -16,6 +21,9 @@ export async function GET(
   const { collection } = await params;
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
+  }
+  if (!canViewCollection(auth.user.permissions, collection)) {
+    return forbiddenResponse("شما مجوز مشاهده این بخش را ندارید.");
   }
 
   const { searchParams } = new URL(req.url);
@@ -40,7 +48,9 @@ export async function POST(
   if (!isValidCollection(collection)) {
     return NextResponse.json({ error: "کالکشن معتبر نیست." }, { status: 404 });
   }
-  if (!canEditCollection(auth.user.role, collection)) return forbiddenResponse();
+  if (!canManageCollection(auth.user.permissions, collection)) {
+    return forbiddenResponse("شما مجوز ایجاد یا ویرایش در این بخش را ندارید.");
+  }
 
   try {
     const body = (await req.json()) as Record<string, unknown>;
