@@ -1,0 +1,141 @@
+# پورتال رسمی شرکت پتروپالایش کنگان (KPRC)
+
+پورتال سازمانی و سیستم مدیریت محتوای یکپارچه (CMS + CRM Inbox) **شرکت پتروپالایش کنگان (سهامی خاص)** — ساخته‌شده با **Next.js 15 App Router**، **React 19**، **TypeScript 5.9** و دیتابیس داخلی **`node:sqlite`**.
+
+> دامنه رسمی سایت `https://kpr-co.com` است (`kpr.ir` صرفاً نام مخزن گیت است) و معماری سایت به‌صورت **تک‌زبانه فارسی (`fa-IR` RTL خالص)** طراحی شده است.
+
+---
+
+## ویژگی‌های کلیدی
+
+- **پورتال عمومی کامل (۲۱ صفحه فعال):** صفحه اصلی (اسلایدر هیرو، سخن مدیرعامل، اخبار 3D Coverflow، اطلاعیه‌ها، سامانه‌ها، روایت اعداد، کارت‌های ارزش و شمارنده‌های آماری)، معرفی جامع، پیام مدیرعامل، ارکان جهت‌ساز، گواهینامه‌ها، افتخارات، فازهای عملیاتی، مسئولیت اجتماعی، اخبار و رویدادها، گالری نمایشگاهی چندرسانه‌ای، مناقصات و مزایدات، فرصت‌های شغلی و ارسال رزومه، دعوت از شرکت‌ها، خدمات الکترونیک، نظرسنجی و تماس با ما.
+- **پنل مدیریت یکپارچه (`/admin`):** مدیریت **۲۳ کلکسیون محتوایی**، **۹ بخش تنظیمات فرم‌محور (+ JSON پیشرفته)**، **۵ نوع فرم دریافتی مخاطبان با کد رهگیری**، کتابخانه رسانه، سطل زباله (Soft Delete / Restore / Purge)، گزارش ممیزی (Audit Log) و **۵ نقش کاربری (RBAC)**.
+- **بدون وابستگی به دیتابیس خارجی:** استفاده مستقیم از `node:sqlite` در Node.js 22+ با حالت `WAL`، اعمال آنی تغییرات بدون نیاز به بیلد مجدد.
+- **هویت بصری اختصاصی و امنیت تولید:** فونت داخلی `IRANSansX`، بافت گرانج رویه‌ای (`GrungeTexture`)، هدرهای امنیتی کامل (`CSP`، `X-Frame-Options`، `Permissions-Policy`) و احراز هویت `scrypt` + کوکی نشست سرورساید.
+
+---
+
+## نقشه مستندات پروژه
+
+| سند | موضوع و پوشش |
+|---|---|
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | معماری فنی، نقشه کامل صفحات، جریان داده، فهرست تمام کامپوننت‌ها و ماژول‌های `lib/` |
+| [`docs/CMS-AND-ADMIN.md`](./docs/CMS-AND-ADMIN.md) | راهنمای جامع پنل `/admin`، ساختار دیتابیس SQLite، هر ۲۳ کلکسیون، ۹ تنظیم، فرم‌های CRM و ماتریس RBAC |
+| [`docs/API-REFERENCE.md`](./docs/API-REFERENCE.md) | مرجع کامل تمام ۲۲ مسیر API (احراز هویت، خواندن عمومی CMS، ثبت فرم‌ها، آپلود و مدیریت ادمین) |
+| [`docs/DESIGN-SYSTEM.md`](./docs/DESIGN-SYSTEM.md) | پالت رنگی برند KPRC، اصول شفافیت نوری بالا، تایپوگرافی، بافت گرانج، دسترس‌پذیری و قواعد `Ponytail Ultra` |
+| [`docs/DEPLOYMENT-AND-SECURITY.md`](./docs/DEPLOYMENT-AND-SECURITY.md) | راهنمای استقرار، متغیرهای محیطی، بکاپ و بازیابی SQLite، و معماری امنیتی و CSP |
+
+---
+
+## معماری کلان در یک نگاه
+
+```mermaid
+flowchart LR
+  User["کاربران عمومی سایت"] --> NextApp["Next.js 15 App Router<br/>(21 صفحه عمومی)"]
+  Admin["مدیران و اپراتورها<br/>(/admin)"] --> AdminAPI["Admin & Auth APIs<br/>(RBAC + Session Cookie)"]
+  User --> PubAPI["Public Forms & Media APIs<br/>(/api/submissions, /api/uploads)"]
+  NextApp --> ApiLayer["lib/api.ts + lib/page-headers.ts"]
+  ApiLayer --> Repo["lib/cms/repo.ts"]
+  AdminAPI --> Repo
+  PubAPI --> Repo
+  Repo --> SQLite[("data/kprc-cms.sqlite<br/>(node:sqlite · WAL)")]
+  AdminAPI --> Uploads[("data/uploads/")]
+  PubAPI --> Uploads
+```
+
+---
+
+## پشته فناوری (Tech Stack)
+
+| لایه | فناوری و نسخه |
+|---|---|
+| فریم‌ورک | Next.js `^15.5.31` (App Router، رندر پویا `force-dynamic`) |
+| رابط کاربری | React `19.1.1`، TypeScript `5.9.2`، Tailwind CSS `^4.3.5` (`@tailwindcss/postcss`) |
+| دیتابیس | SQLite داخلی از طریق ماژول بومی `node:sqlite` (نیازمند **Node.js 22+**) |
+| ابزارهای کمکی | `clsx`، `tailwind-merge`، تقویم شمسی اختصاصی (`lib/jalali.ts`) |
+| فونت و رسانه | فونت داخلی `IRANSansX` (`woff2`/`woff`)، تصاویر در `public/images/` و آپلودهای CMS در `data/uploads/` |
+
+---
+
+## راه‌اندازی سریع (Quick Start)
+
+### پیش‌نیازها
+- **Node.js 22** یا بالاتر (به‌دلیل استفاده از `node:sqlite`)
+- **npm 10+**
+
+### نصب و اجرا
+```bash
+# ۱. نصب وابستگی‌ها
+npm ci
+
+# ۲. اجرای محیط توسعه (پورت 3002)
+npx next dev -p 3002
+
+# ۳. بررسی تایپ‌ها و بیلد تولید
+npx tsc --noEmit
+npm run build
+
+# ۴. اجرای سرور تولید روی پورت 3002
+npx next start -p 3002
+```
+
+### ورود اولیه به پنل مدیریت (`/admin`)
+در اولین اجرا، اگر دیتابیس `data/kprc-cms.sqlite` خالی باشد، جدول‌ها و یک حساب مدیر ارشد به‌صورت خودکار ساخته می‌شوند:
+- اگر `KPRC_ADMIN_USER` و `KPRC_ADMIN_PASSWORD` در محیط تنظیم شده باشند، از همان مقادیر استفاده می‌شود.
+- در غیر این صورت نام کاربری پیش‌فرض `admin` و رمز عبور تصادفی در فایل `data/.admin-bootstrap.txt` ذخیره می‌شود (پس از اولین ورود و تغییر رمز در بخش «امنیت» پنل، این فایل را حذف کنید).
+
+---
+
+## متغیرهای محیطی
+
+| متغیر | مقدار پیش‌فرض | توضیح |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://kpr-co.com` | دامنه اصلی سایت برای `metadataBase`، `robots.txt` و `sitemap.xml` |
+| `KPRC_ADMIN_USER` | `admin` | نام کاربری مدیر اولیه هنگام ساخت دیتابیس خالی |
+| `KPRC_ADMIN_PASSWORD` | *(تصادفی در `.admin-bootstrap.txt`)* | رمز عبور مدیر اولیه (حداقل ۸ کاراکتر) |
+| `KPRC_SECURE_COOKIE` | `0` (غیرفعال) | در محیط تولید پشت HTTPS مقدار `1` قرار دهید تا کوکی نشست `Secure` شود |
+| `NODE_ENV` | `development` / `production` | در حالت `production` سیاست CSP سخت‌گیرانه بدون `'unsafe-eval'` اعمال می‌شود |
+
+---
+
+## ساختار پوشه‌های مخزن
+
+```text
+kpr.ir/
+├── app/                     # صفحات App Router، لایه‌بندی‌ها، استایل‌ها و ۲۲ مسیر API
+│   ├── about/               # introduce، manager-note، routing-basis، certificate، honors
+│   ├── admin/               # پنل مدیریت CMS/CRM و admin.css
+│   ├── api/                 # auth/، cms/، admin/، submissions/، uploads/
+│   ├── auction/             # فهرست و جزئیات مناقصات و مزایدات + فرم ارسال فیش
+│   ├── events/              # آرشیو اخبار/رویدادها و صفحه جزئیات خبر
+│   ├── jobs/                # فرصت‌های شغلی، جزئیات شغل و ارسال رزومه
+│   ├── multi-media/         # گالری نمایشگاهی چندرسانه‌ای
+│   ├── phases/              # فازهای عملیاتی و جداول ظرفیت
+│   ├── social/              # مسئولیت اجتماعی (CSR)
+│   ├── e-service/           # درگاه خدمات الکترونیک
+│   ├── invite-companies/    # دعوت از شرکت‌ها و تأمین‌کنندگان
+│   ├── survey/              # نظرسنجی مشتریان
+│   ├── contact-us/          # تماس با ما و نقشه
+│   ├── globals.css          # سیستم طراحی و استایل‌های اصلی
+│   └── scales.css           # استایل قاب‌های معماری Scales
+├── components/              # ۵۰ کامپوننت UI، فرم‌ها، اسلایدرها، دیاگرام‌ها و پنل ادمین
+│   ├── admin/               # AdminDashboard، SettingsFormEditor، EnterprisePanels
+│   └── ui/                  # کامپوننت‌های پایه (scales)
+├── lib/                     # لایه داده، تاریخ شمسی، دارایی‌ها، تیتر صفحات و هسته CMS
+│   └── cms/                 # db.ts، repo.ts، collections.ts، auth.ts، uploads.ts
+├── public/                  # فونت‌های IRANSansX، تصاویر استاتیک، سیلوئت‌های SVG و app.apk
+├── docs/                    # مستندات تخصصی معماری، CMS، API، دیزاین سیستم و استقرار
+├── data/                    # (gitignored) دیتابیس kprc-cms.sqlite و فایل‌های آپلودشده
+├── graphify-out/            # گراف AST پروژه و گزارش GRAPH_REPORT.md
+├── AGENTS.md / CLAUDE.md    # قواعد حاکمیتی و استانداردهای مهندسی پروژه
+└── next.config.ts           # تنظیمات Next.js، external بودن node:sqlite و هدرهای امنیتی CSP
+```
+
+---
+
+## قوانین حاکمیتی پروژه
+
+ساختار توسعه این مخزن تابع قواعد مندرج در [`AGENTS.md`](./AGENTS.md)، [`CLAUDE.md`](./CLAUDE.md) و [`.agents/rules/kprc-ui-ux-palette-invariant.md`](./.agents/rules/kprc-ui-ux-palette-invariant.md) است:
+- پایبندی به **Ponytail Ultra & YAGNI** (حذف قبل از افزودن و پرهیز از رپرهای تودرتوی اضافی)
+- **شفافیت نوری بالا (Luminous High Contrast)** و پرهیز از هاله‌های کدر روی تصاویر
+- وفاداری کامل به پالت سبز سازمانی برند KPRC و معماری تک‌زبانه فارسی (`fa-IR` RTL)

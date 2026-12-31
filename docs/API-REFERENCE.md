@@ -1,0 +1,109 @@
+# مرجع کامل APIها (`app/api/`)
+
+تمام ۲۲ مسیر API پروژه با `runtime = "nodejs"` و `dynamic = "force-dynamic"` اجرا می‌شوند. مسیرهای مدیریتی از طریق کوکی نشست `HttpOnly` (`kprc_admin_session`) و کنترل دسترسی مبتنی بر نقش (`RBAC`) محافظت می‌شوند.
+
+---
+
+## ۱. احراز هویت و نشست (`/api/auth/*`)
+
+| متد | مسیر | دسترسی | شرح و پارامترها |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | عمومی (محدودیت نرخ) | ورود با `{ username, password }`؛ محدودیت **۵ تلاش ناموفق در ۱۵ دقیقه** به ازای هر `IP:username` (کد `429` با `Retry-After`)؛ ست کردن کوکی نشست ۱۲ ساعته |
+| `POST` | `/api/auth/logout` | نشست فعال | حذف نشست از جدول `admin_sessions` و پاک کردن کوکی |
+| `GET` | `/api/auth/me` | عمومی / نشست | بازگرداندن اطلاعات کاربر واردشده (`{ user }`) یا `null` |
+| `POST` | `/api/auth/password` | هر کاربر واردشده | تغییر رمز عبور کاربر جاری با `{ currentPassword, newPassword }` (حداقل ۸ کاراکتر) |
+
+---
+
+## ۲. خواندن عمومی محتوای CMS و رسانه (`/api/cms/*` و `/api/uploads/*`)
+
+| متد | مسیر | شرح و پارامترها |
+|---|---|---|
+| `GET` | `/api/cms/[collection]` | دریافت لیست آیتم‌های فعال کلکسیون (`?id=` برای یک آیتم خاص، `?q=` برای جستجو) |
+| `GET` | `/api/cms/settings` | دریافت کلیه تنظیمات عمومی سایت |
+| `GET` | `/api/cms/settings/[key]` | دریافت مقدار یک کلید تنظیم مشخص (`nav`، `footer`، `contact`، `page_headers` و …) |
+| `GET` | `/api/uploads/[name]` | سرو فایل‌های آپلودشده از `data/uploads/` با محافظت در برابر Path Traversal، هدر `nosniff`، کش ۱ ساله و `CSP sandbox` برای فایل‌های `SVG` |
+
+---
+
+## ۳. ثبت فرم‌های عمومی مخاطبان (`/api/submissions`)
+
+| متد | مسیر | محدودیت نرخ | فرمت ورودی |
+|---|---|---|---|
+| `POST` | `/api/submissions` | **۲۰ درخواست در ۱۰ دقیقه** به ازای هر IP | `application/json` (برای `contact`، `survey`) یا `multipart/form-data` (برای `resume`، `invite_company`، `auction_bid` همراه با فایل) |
+
+- **انواع مجاز (`formType`):** `contact`، `survey`، `resume`، `invite_company`، `auction_bid`.
+- **پاسخ موفق (`201 Created`):**
+  ```json
+  { "ok": true, "id": "...", "trackingCode": "KPRC-..." }
+  ```
+- **اعتبارسنجی‌های اجباری:**
+  - فرمت ایمیل معتبر (در صورت ارسال)
+  - `resume`: `fullName`، `phoneNumber`، `email` و فایل رزومه
+  - `invite_company`: `nationalId`، `economicCode`، `email` و فایل روزنامه رسمی (`newspaper`)
+  - `auction_bid`: `fullName`، `companyName`، `nationalID`، `email` و فیش واریزی (`file`) — همراه با `auctionId`، `auctionNumber` و `auctionSubject`
+  - `contact`: `firstName`، `lastName`، `phoneNumber`، `description`
+  - `survey`: `companyName`
+
+---
+
+## ۴. مسیرهای مدیریتی پنل (`/api/admin/*`)
+
+> تمام مسیرهای زیر در صورت نداشتن نشست معتبر پاسخ `401` و در صورت کافی نبودن نقش، پاسخ `403` برمی‌گردانند.
+
+### الف) داشبورد و گزارش‌ها
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/overview` | همه نقش‌ها | آمار تعداد رکورد هر ۲۳ کلکسیون، تعداد فرم‌های جدید/کل، آپلودها، سطل زباله، ممیزی، کاربران و آخرین فرم‌های دریافتی |
+| `GET` | `/api/admin/audit` | همه نقش‌ها | لیست گزارش ممیزی (پشتیبانی از `?action=` برای فیلتر نوع عملیات) |
+
+### ب) مدیریت ۲۳ کلکسیون محتوایی
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/items/[collection]` | همه نقش‌ها | لیست رکوردهای کلکسیون (پشتیبانی از `?q=` برای جستجو و `?status=`) |
+| `POST` | `/api/admin/items/[collection]` | `admin`، `editor` (و `hr`/`procurement` در کلکسیون‌های مجاز خود) | ایجاد آیتم جدید + ثبت خودکار در `audit_logs` |
+| `GET` | `/api/admin/items/[collection]/[id]` | همه نقش‌ها | دریافت جزئیات یک رکورد |
+| `PATCH` | `/api/admin/items/[collection]/[id]` | مطابق مجوز کلکسیون | ویرایش رکورد + ثبت در `audit_logs` |
+| `DELETE` | `/api/admin/items/[collection]/[id]` | مطابق مجوز کلکسیون | انتقال به سطل زباله (Soft Delete) + ثبت در `audit_logs` |
+
+### پ) تنظیمات سایت
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/settings/[key]` | همه نقش‌ها | دریافت مقدار JSON کلید تنظیم |
+| `PUT` | `/api/admin/settings/[key]` | فقط `admin` و `editor` | ذخیره تنظیمات (اعمال آنی روی سایت) + ثبت در `audit_logs` |
+
+### ت) مدیریت فرم‌های دریافتی (CRM Inbox)
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/submissions` | همه نقش‌ها | لیست فرم‌ها (پشتیبانی از `?formType=` و `?status=`) |
+| `PATCH` | `/api/admin/submissions/[id]` | غیر از `viewer` | تغییر وضعیت بین `NEW` / `REVIEWED` / `ARCHIVED` |
+| `DELETE` | `/api/admin/submissions/[id]` | غیر از `viewer` | حذف رکورد فرم دریافتی |
+
+### ث) کتابخانه رسانه (Uploads)
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/uploads` | همه نقش‌ها | لیست تا ۳۰۰ فایل اخیر آپلودشده |
+| `POST` | `/api/admin/uploads` | غیر از `viewer` | آپلود فایل (`multipart/form-data`، حداکثر `10 MB`) و بازگرداندن لینک `/api/uploads/...` |
+| `DELETE` | `/api/admin/uploads/[id]` | غیر از `viewer` | حذف فایل از دیسک و جدول `uploads` |
+
+### ج) سطل زباله و بازیابی (Trash)
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/trash` | همه نقش‌ها | لیست همه آیتم‌های حذف نرم‌شده (`deleted_at IS NOT NULL`) |
+| `POST` | `/api/admin/trash/[collection]/[id]` | غیر از `viewer` | بازیابی آیتم از سطل زباله |
+| `DELETE` | `/api/admin/trash/[collection]/[id]` | **فقط `admin`** | حذف دائم و غیرقابل بازگشت (`Purge`) |
+
+### چ) مدیریت کاربران و نقش‌ها (RBAC)
+
+| متد | مسیر | نقش مجاز | توضیح |
+|---|---|---|---|
+| `GET` | `/api/admin/users` | **فقط `admin`** | فهرست تمام کاربران پنل |
+| `POST` | `/api/admin/users` | **فقط `admin`** | ایجاد کاربر جدید (`username`، `displayName`، `password >= 8`، `role`) |
+| `PATCH` | `/api/admin/users/[id]` | **فقط `admin`** | تغییر نقش، نام نمایشی یا فعال/غیرفعال‌سازی (`isActive`) |
+| `DELETE` | `/api/admin/users/[id]` | **فقط `admin`** | حذف کاربر (با محافظت از حذف حساب کاربری فعال خود ادمین) |
